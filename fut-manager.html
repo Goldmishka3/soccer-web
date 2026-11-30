@@ -1,0 +1,1420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate XI — футбольный менеджер</title>
+<style>
+:root{
+  --bg:#0b0e14; --panel:#161b26; --panel2:#1f2636; --line:#2b3450;
+  --text:#e8ecf6; --muted:#8b94ad; --accent:#22d3ee; --gold:#fbbf24;
+  --green:#34d399; --red:#f87171; --rare:#38bdf8; --epic:#a78bfa; --legend:#fbbf24;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;background:radial-gradient(1200px 600px at 50% -100px,#1c2740,var(--bg));color:var(--text);min-height:100vh}
+#app{max-width:960px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:0}
+.small{color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.topbar .title{display:flex;flex-direction:column}
+.resbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.res{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;transition:.15s}
+.res:hover{border-color:var(--accent)}
+.res .lbl{color:var(--muted);font-size:12px}
+.res .val{font-weight:700;color:var(--gold)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+nav button{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:9px;cursor:pointer;font-size:13px;transition:.15s}
+nav button:hover{border-color:var(--accent)}
+nav button.active{background:linear-gradient(180deg,var(--panel2),var(--panel));border-color:var(--accent);color:#fff;box-shadow:0 0 0 1px var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.panel h3{margin:0 0 10px;font-size:15px;color:var(--accent)}
+button.btn{background:linear-gradient(180deg,#2b3f6b,#223356);border:1px solid #3a548f;color:#fff;padding:9px 14px;border-radius:9px;cursor:pointer;font-size:14px;margin:4px 4px 0 0;transition:.15s}
+button.btn:hover{filter:brightness(1.15)}
+button.btn:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.4)}
+button.btn.primary{background:linear-gradient(180deg,#1e9bb8,#177f99);border-color:#2bc7e8}
+button.btn.danger{background:linear-gradient(180deg,#a33,#822);border-color:#c25}
+button.btn.gold{background:linear-gradient(180deg,#c98a1f,#a06d14);border-color:#e8b04a}
+button.btn.small{padding:5px 9px;font-size:12px}
+.grid .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.statc{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.statc .k{font-size:11px;color:var(--muted)}
+.statc .v{font-size:20px;font-weight:800}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
+.card{position:relative;border-radius:13px;cursor:pointer;overflow:hidden;transition:.15s;box-shadow:0 6px 18px -6px rgba(0,0,0,.65);display:flex;flex-direction:column;min-height:150px}
+.card:hover{transform:translateY(-3px)}
+.card .c-top{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 9px;position:relative;z-index:2}
+.card .c-top .c-league{color:#fff;font-size:10px;letter-spacing:.4px;opacity:.95;font-weight:800;text-transform:uppercase;background:rgba(0,0,0,.3);padding:2px 5px;border-radius:4px}
+.card .c-top .c-rating{font-size:26px;font-weight:900;line-height:1;text-shadow:0 2px 5px rgba(0,0,0,.7)}
+.card .c-photo{position:relative;height:88px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.card .c-photo img{width:100%;height:100%;object-fit:cover;object-position:center;display:block;filter:saturate(1.1) contrast(1.05)}
+.card .c-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%)}
+.card .c-photo .c-rating-float{position:absolute;left:8px;bottom:4px;font-size:30px;font-weight:900;line-height:1;z-index:2;text-shadow:0 2px 6px rgba(0,0,0,.85)}
+.card .c-body{display:flex;align-items:center;gap:8px;padding:7px 9px 4px;z-index:2;position:relative}
+.card .c-body .c-nation{font-size:20px;line-height:1}
+.card .c-body .c-name{font-weight:800;font-size:13px;flex:1;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.card .c-body .c-pos{border:1px solid rgba(255,255,255,.5);border-radius:4px;padding:2px 6px;font-size:11px;font-weight:800;letter-spacing:.3px;background:rgba(0,0,0,.3)}
+.card .c-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px 8px;font-size:11px;color:#fff;z-index:2;position:relative}
+.card .c-foot .c-club{font-weight:700;opacity:.94}
+.card .c-foot .c-price{font-weight:800}
+.card .c-evt{font-size:10px;color:#111;text-align:center;padding:3px 9px;font-weight:800;letter-spacing:.3px;z-index:2;position:relative;background:#ffd24a}
+.card .c-evt .c-evt-gem{display:inline-block;width:8px;height:8px;transform:rotate(45deg);margin:0 5px;vertical-align:1px;background:currentColor;border-radius:1px;box-shadow:0 0 6px currentColor}
+.card .c-evt .c-evt-plus{color:#9a3412;font-weight:900}
+.card .c-evt2{background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:2px 9px}
+.card .c-bonus{font-size:9px;color:#ffd24a;font-weight:700;text-align:center;padding:2px 6px 6px;background:rgba(0,0,0,.45);letter-spacing:.2px;position:relative;z-index:2}
+.card .c-sell{display:flex;gap:6px;align-items:center;margin-top:auto;padding:0 9px 8px;z-index:2;position:relative}
+.card.pick{cursor:pointer}
+.card.pick .c-pick{font-size:11px;color:#fff;padding:5px 9px 7px;background:rgba(0,0,0,.35);font-weight:600}
+.card.rar-N{background:linear-gradient(180deg,#6b6b78,#2a2a31);border:1px solid #8a8a96}
+.card.rar-N .c-rating,.card.rar-N .c-rating-float{color:#e2e2ea}
+.card.rar-R{background:linear-gradient(180deg,#e0b030,#7c5a08);border:1px solid #f0cd62}
+.card.rar-R .c-rating,.card.rar-R .c-rating-float{color:#fff2c4}
+.card.rar-E{background:linear-gradient(180deg,#35c0d6,#0e5c6b);border:1px solid #5fe0f4}
+.card.rar-E .c-rating,.card.rar-E .c-rating-float{color:#e6fdff}
+.card.rar-L{background:linear-gradient(180deg,#f0a322,#6e3f00);border:1px solid #ffc95c;box-shadow:0 6px 20px -4px rgba(240,160,30,.55)}
+.card.rar-L .c-rating,.card.rar-L .c-rating-float{color:#ffe7b5}
+.card.rar-X{background:linear-gradient(180deg,#ff3d6e,#7a0b2e);border:1px solid #ff7aa0;box-shadow:0 6px 24px -4px rgba(255,80,140,.6)}
+.card.rar-X .c-rating,.card.rar-X .c-rating-float{color:#ffe1ea}
+/* event-card styling: per-event background/glow + side gems */
+.card.evt{border-width:1px}
+.card.evt::before,.card.evt::after{content:"";position:absolute;top:30%;bottom:30%;width:3px;background:linear-gradient(180deg,transparent,var(--eg),transparent);border-radius:2px;z-index:3}
+.card.evt::before{left:-1px}
+.card.evt::after{right:-1px}
+.card.evt .c-top,.card.evt .c-photo::before{display:block}
+.card.evt .c-evt{background:var(--eg);color:#111}
+.card .gem-l,.card .gem-r{position:absolute;top:26px;bottom:auto;width:14px;height:14px;transform:rotate(45deg);z-index:4;pointer-events:none;filter:drop-shadow(0 0 5px var(--eg))}
+.card .gem-l{left:2px}
+.card .gem-r{right:2px}
+.card .gem-r::after{content:"";position:absolute;inset:2px;background:#fff;opacity:.65;transform:rotate(45deg)}
+.card .gem-l::after{content:"";position:absolute;inset:2px;background:#fff;opacity:.65;transform:rotate(45deg)}
+.card .coin{color:#ffe28a}
+.own-badge{position:absolute;top:8px;right:8px;font-size:10px;color:#111;font-weight:800;background:var(--gold);border-radius:4px;padding:1px 5px}
+.pitch{background:linear-gradient(180deg,#1d5a2e,#14602c);border:2px solid #2e8b4d;border-radius:12px;padding:10px;min-height:240px}
+.pitch .row{display:flex;justify-content:space-around;margin:6px 0;gap:6px;flex-wrap:wrap}
+.slot{width:74px;text-align:center}
+.slot .pcell{background:rgba(0,0,0,.45);border:1px solid #3d9e5a;border-radius:8px;padding:5px 2px;font-size:10px;min-height:52px;display:flex;flex-direction:column;justify-content:center;cursor:pointer}
+.slot .pcell.empty{color:var(--muted);border-color:#3a6b48}
+.slot .nm{font-weight:700;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chemdot{width:9px;height:9px;border-radius:50%;display:inline-block;margin:0 1px}
+.c-green{background:#22c55e}.c-amber{background:#f59e0b}.c-red{background:#ef4444}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+th{color:var(--muted);font-weight:600}
+tr:hover td{background:rgba(255,255,255,.03)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--accent);color:#fff;padding:10px 18px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:50;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:80vw;text-align:center}
+#toast.show{opacity:1}
+.tabs-chem{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tabs-chem button{background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:5px 10px;border-radius:7px;font-size:12px;cursor:pointer}
+.tabs-chem button.active{border-color:var(--accent)}
+.match-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.match-card .score{font-size:20px;font-weight:900;display:flex;justify-content:space-between;align-items:center}
+.coin{color:var(--gold);font-weight:700}
+.sub{font-size:11px;color:var(--muted)}
+#simwrap{position:relative;width:100%}
+#simcanvas{width:100%;height:auto;display:block;border:2px solid #2e8b4d;border-radius:12px;background:#1d5a2e}
+.sim-hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.sim-clock{font-size:20px;font-weight:900;color:var(--accent)}
+.sim-score{font-size:26px;font-weight:900;display:flex;gap:16px;align-items:center}
+.sim-team{font-size:14px}
+.sim-events{margin-top:8px;max-height:80px;overflow:auto;font-size:12px;color:var(--gold)}
+/* simplified squad picker */
+.squad-wrap{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+.squad-bench .pcell,.squad-pitch .pcell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;margin:6px 0;transition:.15s}
+.squad-bench .pcell:hover,.squad-pitch .pcell:hover{border-color:var(--accent)}
+.squad-bench .pcell.empty,.squad-pitch .pcell.empty{color:var(--muted);border-style:dashed}
+.srow .sline{font-size:11px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.4px}
+.srow .nm{font-weight:700;font-size:13px}
+.srow .ovr{font-weight:900;font-size:16px}
+.srow .cl,.srow .pos{font-size:11px;color:var(--muted)}
+.squad-pitch h3{font-size:15px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}
+.formcell{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px;cursor:pointer;text-align:center;transition:.15s}
+.formcell:hover{border-color:var(--accent)}
+.formcell.active{border-color:var(--accent);background:linear-gradient(180deg,#1e9bb8,#177f99)}
+.formcell .fname{font-weight:700;font-size:13px}
+@media(max-width:640px){.squad-wrap{grid-template-columns:1fr}}
+.goal-flash{animation:gflash 1s}
+@keyframes gflash{0%{background:rgba(34,211,238,.25)}100%{background:transparent}}
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const FB={};
+FB.config={ apiKey:"AIzaSyANL25ZrHf0IbH3mp0nxiOJWgg2pKQSla4", authDomain:"soccer-web-5e644.firebaseapp.com", projectId:"soccer-web-5e644", storageBucket:"soccer-web-5e644.firebasestorage.app", messagingSenderId:"53065232831", appId:"1:53065232831:web:713d84bd57ffb64175310a" };
+try{ FB.app=initializeApp(FB.config); FB.db=getFirestore(FB.app);
+  FB.collection=collection; FB.doc=doc; FB.getDoc=getDoc; FB.getDocs=getDocs; FB.setDoc=setDoc; FB.query=query; FB.orderBy=orderBy; FB.limit=limit;
+  FB.ready=true; console.log("firebase online");
+}catch(e){ FB.ready=false; console.log("firebase fail",e); }
+window.FB=FB;
+</script>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="title"><h1>⚽ Ultimate XI</h1><div class="small">Футбольный менеджер в стиле FUT</div></div>
+    <div style="flex:1"></div>
+    <div class="small" id="saveInfo"></div>
+  </div>
+  <div class="resbar">
+    <div class="res" onclick="page('dashboard')"><span class="lbl">Кредиты</span><span class="val" id="rCredits">0</span></div>
+    <div class="res" onclick="page('club')"><span class="lbl">Клуб</span><span class="val" id="rCount">0</span></div>
+    <div class="res" onclick="page('rank')"><span class="lbl">Уровень</span><span class="val" id="rLevel">1</span></div>
+    <div class="res" onclick="page('arena')"><span class="lbl">Ярлыки</span><span class="val" id="rTrophies">0</span></div>
+  </div>
+  <nav id="nav"></nav>
+  <div id="content"></div>
+</div>
+<div id="toast"></div>
+<script src="fc27/portrait-map.js"></script>
+<script>
+"use strict";
+/* ============ CLUBS & LEAGUES ============ */
+const CLUBS={
+  RMA:{n:"Реал Мадрид"},FCB:{n:"Барселона"},ATM:{n:"Атлетико"},LIV:{n:"Ливерпуль"},
+  MCI:{n:"Ман Сити"},MUN:{n:"Ман Юнайтед"},ARS:{n:"Арсенал"},CHE:{n:"Челси"},
+  BAY:{n:"Бавария"},BVB:{n:"Боруссия Д"},JUV:{n:"Ювентус"},INT:{n:"Интер"},
+  MIL:{n:"Милан"},NAP:{n:"Наполи"},PSG:{n:"ПСЖ"},ROM:{n:"Рома"},LAZ:{n:"Лацио"},
+  ATA:{n:"Аталанта"},FIO:{n:"Фиорентина"},MON:{n:"Монако"},LYO:{n:"Лион"},
+  POR:{n:"Порту"},SLB:{n:"Бенфика"},SPK:{n:"Спортинг"},BRA:{n:"Брага"},MIA:{n:"Интер Майами"},
+  AJX:{n:"Аякс"},PSV:{n:"ПСВ"},FEY:{n:"Фейеноорд"},GAL:{n:"Галатасарай"},
+  FEN:{n:"Фенербахче"},RBL:{n:"Лейпциг"},SEV:{n:"Севилья"},TOT:{n:"Тоттенхэм"},
+  SLC:{n:"Зальцбург"},CEL:{n:"Селтик"},RAN:{n:"Рейнджерс"},BRU:{n:"Брюгге"},
+  SHA:{n:"Шахтёр"},ZEN:{n:"Зенит"},CSK:{n:"ЦСКА"},SP:{n:"Спартак"},
+  KRA:{n:"Краснодар"},DYN:{n:"Динамо М"},LOK:{n:"Локомотив"},B04:{n:"Леверкузен"},
+  BOL:{n:"Болонья"},VIL:{n:"Вильярреал"},SOC:{n:"Реал Сосьедад"},BET:{n:"Бетис"},
+  FRA:{n:"Айнтрахт"},STU:{n:"Штутгарт"},VER:{n:"Вердер"},HUW:{n:"Хоффенхайм"},
+  NCF:{n:"Ньюкасл"},OMA:{n:"Марсель"},VAL:{n:"Валенсия"},ESP:{n:"Эспаньол"},
+  BRI:{n:"Брайтон"},WHU:{n:"Вест Хэм"},AVL:{n:"Астон Вилла"},EVE:{n:"Эвертон"},FUL:{n:"Фулхэм"},
+  WOL:{n:"Вольфсбург"},MOE:{n:"Мёнхенгладбах"},SCF:{n:"Фрайбург"},MAI:{n:"Майнц"},
+  TOR:{n:"Торино"},GEN:{n:"Дженоа"},UDI:{n:"Удинезе"},PRM:{n:"Парма"},HVE:{n:"Верона"},
+  NIC:{n:"Ницца"},LIL:{n:"Лилль"},REN:{n:"Ренн"},STR:{n:"Страсбур"},LENS:{n:"Ланс"},
+  BES:{n:"Бешикташ"},TRA:{n:"Трабзонспор"},
+  ANW:{n:"Антверпен"},GNT:{n:"Гент"},KAR:{n:"Карабах"},
+  DZG:{n:"Динамо Загреб"},PAR:{n:"Партизан"},CZV:{n:"Црвена Звезда"},
+  SGM:{n:"Штурм Грац"},MDK:{n:"Мидтьюлланд"},COP:{n:"Копенгаген"},SLV:{n:"Слован"}
+};
+const LEAGUES={RFPL:"Россия Премьер",EPL:"АПЛ",LaLiga:"Ла Лига",Bundesliga:"Бундеслига",SerieA:"Серия А",Ligue1:"Лига 1",Primeira:"Примейра",Eredivisie:"Эредивизи",SuperLig:"Суперлига",Championship:"Чемпионшип",Jupiler:"Жупилер"};
+const CLUB_LEAGUE={
+  RMA:"LaLiga",FCB:"LaLiga",ATM:"LaLiga",SEV:"LaLiga",VIL:"LaLiga",SOC:"LaLiga",BET:"LaLiga",VAL:"LaLiga",ESP:"LaLiga",
+  LIV:"EPL",MCI:"EPL",MUN:"EPL",ARS:"EPL",CHE:"EPL",TOT:"EPL",NCF:"EPL",BRI:"EPL",WHU:"EPL",AVL:"EPL",EVE:"EPL",FUL:"EPL",
+  BAY:"Bundesliga",BVB:"Bundesliga",RBL:"Bundesliga",B04:"Bundesliga",FRA:"Bundesliga",STU:"Bundesliga",VER:"Bundesliga",HUW:"Bundesliga",WOL:"Bundesliga",MOE:"Bundesliga",SCF:"Bundesliga",MAI:"Bundesliga",
+  JUV:"SerieA",INT:"SerieA",MIL:"SerieA",NAP:"SerieA",ROM:"SerieA",LAZ:"SerieA",ATA:"SerieA",FIO:"SerieA",BOL:"SerieA",TOR:"SerieA",GEN:"SerieA",UDI:"SerieA",PRM:"SerieA",HVE:"SerieA",
+  PSG:"Ligue1",OMA:"Ligue1",LYO:"Ligue1",MON:"Ligue1",NIC:"Ligue1",LIL:"Ligue1",REN:"Ligue1",STR:"Ligue1",LENS:"Ligue1",
+  POR:"Primeira",SLB:"Primeira",BRA:"Primeira",SPK:"Primeira",
+  AJX:"Eredivisie",PSV:"Eredivisie",FEY:"Eredivisie",
+  GAL:"SuperLig",FEN:"SuperLig",BES:"SuperLig",TRA:"SuperLig",
+  SLC:"Championship",CEL:"Championship",RAN:"Championship",
+  BRU:"Jupiler",ANW:"Jupiler",GNT:"Jupiler",
+  KAR:"RFPL",DZG:"Championship",PAR:"Championship",CZV:"Championship",SGM:"Championship",MDK:"Championship",COP:"Championship",SLV:"Championship",
+  SHA:"RFPL",
+  ZEN:"RFPL",CSK:"RFPL",SP:"RFPL",KRA:"RFPL",DYN:"RFPL",LOK:"RFPL"
+};
+const NATIONS=["Россия","Аргентина","Бразилия","Франция","Англия","Испания","Португалия","Германия","Италия","Нидерланды","Бельгия","Уругвай","Хорватия","Норвегия","Польша","Сенегал","Марокко","Швейцария","Дания","Колумбия","Нигерия","Египет","Корея","Япония","Мексика"];
+const FLAG_BY_NAT={"Россия":"🇷🇺","Аргентина":"🇦🇷","Бразилия":"🇧🇷","Франция":"🇫🇷","Англия":"🏴󠁧󠁢󠁥󠁮󠁧󠁿","Испания":"🇪🇸","Португалия":"🇵🇹","Германия":"🇩🇪","Италия":"🇮🇹","Украина":"🇺🇦","Нидерланды":"🇳🇱","Бельгия":"🇧🇪","Уругвай":"🇺🇾","Хорватия":"🇭🇷","Норвегия":"🇳🇴","Польша":"🇵🇱","Сенегал":"🇸🇳","Марокко":"🇲🇦","Швейцария":"🇨🇭","Дания":"🇩🇰","Колумбия":"🇨🇴","Нигерия":"🇳🇬","Египет":"🇪🇬","Корея":"🇰🇷","Япония":"🇯🇵","Мексика":"🇲🇽","Ирландия":"🇮🇪","Австрия":"🇦🇹","Камерун":"🇨🇲","Шотландия":"🏴󠁧󠁢󠁳󠁣󠁴󠁿","Словакия":"🇸🇰","Нигерия":"🇳🇬","Кот-д’Ивуар":"🇨🇮","Словения":"🇸🇮","Греция":"🇬🇷","Турция":"🇹🇷"};
+function natFlag(n){ return FLAG_BY_NAT[n]||"🏳️"; }
+const PORTRAITS={GK:"fc27/gk.jpg",DEF:"fc27/def.jpg",MID:"fc27/mid.jpg",WF:"fc27/wf.jpg",ST:"fc27/st.jpg"};
+function portraitFor(p){
+  // personal portrait for real players listed in the manifest (fc27/portrait-map.js)
+  try{
+    const mp=window.FC27_PORTS||{};
+    if(p&&p.real&&mp[p.real]) return "fc27/img/"+mp[p.real];
+  }catch(e){}
+  const pos=p?p.pos:"";
+  if(pos==="GK")return PORTRAITS.GK;
+  if(["LB","LWB","CB","RB","RWB"].includes(pos))return PORTRAITS.DEF;
+  if(["LM","LW","RM","RW"].includes(pos))return PORTRAITS.WF;
+  if(["ST","CF"].includes(pos))return PORTRAITS.ST;
+  return PORTRAITS.MID;
+}
+const NAME_BY_NAT={
+  "Россия":["Иванов","Смирнов","Кузнецов","Попов","Соколов","Лебедев","Козлов","Волков","Орлов","Никитин","Тихонов"],
+  "Аргентина":["Гомес","Перес","Бланко","Морено","Ромеро","Диас","Лопес","Кабрера","Варгас"],
+  "Бразилия":["Силва","Оливейра","Сантос","Перейра","Коста","Рибейро","Барбоза","Фернандес"],
+  "Франция":["Мартен","Бернар","Дюбуа","Гарнье","Руссо","Море","Жирар","Клеман","Рено"],
+  "Англия":["Смит","Джонсон","Уокер","Тейлор","Робинсон","Харрис","Кларк","Льюис","Мур"],
+  "Испания":["Гарсия","Мартинес","Фернандес","Лопес","Санчес","Рамирес","Торрес","Моралес","Гарридо"],
+  "Португалия":["Силва","Феррейра","Родригес","Соуза","Кошта","Кардозу","Мендеш","Тейшейра"],
+  "Германия":["Мюллер","Шмидт","Шнайдер","Фишер","Хоффман","Вебер","Беккер","Краузе","Шульц"],
+  "Италия":["Росси","Бьянки","Романо","Коломбо","Риччи","Галли","Конти","Манчини","Эспозито"],
+  "Нидерланды":["де Йонг","Куйперс","Баккер","Вермёлен","Янссен","Хендрикс","Тилеманс"],
+  "Бельгия":["Пейрс","Декслер","ван Аккер","Баув","Дюмон","Клер","Мертенс"],
+  "Уругвай":["Перейра","Гонсалес","Сильва","Нуньес","Акунья","Вальдес"],
+  "Хорватия":["Ковач","Модрич","Баришич","Вид","Перич","Хорват"],
+  "Норвегия":["Хансен","Ольсен","Берг","Юхансен","Нильсен","Сольберг"],
+  "Польша":["Ковальски","Новак","Вишневски","Возняк","Мазур","Зелински"],
+  "Сенегал":["Диалло","Мбенге","Сиссе","Файе","Ндай","Диоп","Камара"],
+  "Марокко":["Эль-Амини","Бен Али","Сабоуни","Тахири","Будель","Захир"],
+  "Швейцария":["Норберг","Цюрхер","Гублер","Айгнер","Фрей","Висман"],
+  "Дания":["Йенсен","Педерсен","Расмуссен","Кристенсен","Мёллер"],
+  "Колумбия":["Рамирес","Кастро","Варгас","Хименес","Мехия","Соса"],
+  "Нигерия":["Адебайо","Олафеми","Чукву","Балоун","Эменике","Окоча"],
+  "Египет":["Мохамед","Хасан","Ахмед","Абдель","Фарук","Юссеф"],
+  "Корея":["Ким","Ли","Пак","Хён","Со","Чхве"],
+  "Япония":["Танака","Сато","Сузуки","Такахаси","Накамура","Кобаяши"],
+  "Мексика":["Хименес","Моралес","Перес","Диас","Руис","Нава"]
+};
+const FIRST=["Лука","Марко","Джеймс","Карло","Нико","Рафи","Кенни","Рубен","Освальд","Тьяго","Дени","Эмиль","Фабио","Гюнтер","Осман","Джамал","Юри","Ларс","Педро","Жуан","Джузеппе","Филип","Кристиан","Хавьер","Иван","Дмитрий","Артём","Никита","Сергей","Алексей","Роман","Олег","Павел"];
+const POSITIONS=["GK","GK","LB","LWB","CB","CB","RB","RWB","CDM","CDM","CM","CM","CAM","LM","LW","RM","RW","CF","ST","ST"];
+
+/* ============ NAME OBFUSCATION ============ */
+const AB="АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЫЭЮЯ";
+function obfuscateName(real){
+  const parts=real.trim().split(/\s+/);
+  const fn=parts.shift(); const ln=parts.join(" ");
+  if(!ln) return fn;
+  const ch=ln.split(""); const idx=1+Math.floor(Math.random()*(ch.length-2));
+  const orig=ch[idx].toUpperCase(); let repl=orig,guard=0;
+  while((repl===orig||repl==="")&&guard<30){ repl=AB[Math.floor(Math.random()*AB.length)]; guard++; }
+  ch[idx]=repl; return fn+" "+ch.join("");
+}
+
+/* ============ ROSTER (real FC-style players; names get obfuscated) ============ */
+const ROSTER=[
+  // Russia
+  ["Матвей","Сафонов","Россия","GK",83],["Игорь","Акинфеев","Россия","GK",80],["Александр","Головин","Россия","CAM",85],
+  ["Артём","Дзюба","Россия","ST",81],["Далер","Кузяев","Россия","CDM",83],["Алексей","Миранчук","Россия","CAM",82],
+  ["Даниил","Фомин","Россия","CDM",81],["Максим","Мухин","Россия","CM",79],["Фёдор","Смолов","Россия","ST",80],
+  ["Дмитрий","Баринов","Россия","CDM",82],["Марио","Фернандес","Россия","RB",82],["Генрих","Жиго","Россия","CB",81],
+  ["Руслан","Литвинов","Россия","CM",82],["Сергей","Песьяков","Россия","GK",77],["Константин","Тюкавин","Россия","ST",80],
+  ["Роман","Зобнин","Россия","CM",79],["Илья","Ахметов","Россия","CAM",78],["Андрей","Лунев","Россия","GK",79],
+  ["Николай","Нуэуно","Россия","CB",80],["Денис","Чернышев","Россия","RB",78],["Павел","Маслов","Россия","LB",77],
+  ["Артур","Юсупов","Россия","CM",78],["Зелимхан","Бакаев","Россия","LM",79],["Владимир","Ильин","Россия","ST",77],
+  // Real Madrid
+  ["Тибо","Куртуа","Бельгия","GK",90],["Андрей","Лунин","Украина","GK",82],["Эдер","Милитао","Бразилия","CB",86],
+  ["Антонио","Рюдигер","Германия","CB",86],["Давид","Алаба","Австрия","CB",85],["Дани","Карвахаль","Испания","RB",84],
+  ["Ферлан","Менди","Франция","LB",83],["Франсис","Гарсия","Испания","LB",81],["Аурель","Тяуамен","Франция","CDM",84],
+  ["Феде","Вальверде","Уругвай","CM",87],["Эдуардо","Камавинга","Франция","CDM",85],["Джуди","Беллингем","Англия","CAM",89],
+  ["Лука","Модрич","Хорватия","CM",87],["Рики","Титораси","Бразилия","ST",88],["Винзиус","Жуниор","Бразилия","LW",91],
+  ["Родинго","Гоис","Бразилия","RW",87],["Килиан","Мбаппе","Франция","ST",92],["Фрейджет","Альварес","Аргентина","ST",88],
+  ["Брахим","Диас","Марокко","CAM",84],["Хоселу","Малатор","Испания","ST",83],
+  // Barcelona
+  ["Марк-Андре","Тер-Стеген","Германия","GK",88],["Инерки","Пена","Испания","GK",81],["Роналд","Араухо","Уругвай","CB",85],
+  ["Андреас","Кристенсен","Дания","CB",83],["Пау","Кубарси","Испания","CB",82],["Жулэс","Кунде","Франция","RB",83],
+  ["Алехандро","Бальде","Испания","LB",83],["Френк","де Йонг","Нидерланды","CM",86],["Гави","Перес","Испания","CM",84],
+  ["Педри","Гонкас","Испания","CM",87],["Рамин","Ямал","Испания","RW",88],["Роберт","Левандольски","Польша","ST",88],
+  ["Раффинья","Фин","Бразилия","RW",85],["Ферран","Торрес","Испания","ST",82],["Дони","Ольмо","Испания","CAM",84],
+  ["Жоау","Фелиш","Португалия","CAM",84],
+  // Man City
+  ["Мануэл","Эдерсон","Бразилия","GK",86],["Стефан","Ортега","Германия","GK",81],["Рюбен","Двис","Португалия","CB",87],
+  ["Джошанко","Гвардиол","Хорватия","CB",84],["Кайл","Уокер","Англия","RB",84],["Натан","Аке","Нидерланды","CB",81],
+  ["Йошко","Ска","Словакия","LB",83],["Родри","Фернандес","Испания","CDM",90],["Кевин","Де Брюйне","Бельгия","CAM",90],
+  ["Бернардо","Силва","Португалия","CAM",88],["Фил","Фодец","Англия","CAM",88],["Джек","Грилаиш","Англия","LW",85],
+  ["Эрлинг","Хааланд","Норвегия","ST",89],["Жхюринг","Дорту","Нидерланды","ST",84],["Джулиан","Альвес","Аргентина","ST",84],
+  // Liverpool
+  ["Алисон","Беккер","Бразилия","GK",88],["Квивин","Келлер","Ирландия","GK",79],["Виргил","ван Дейк","Нидерланды","CB",89],
+  ["Теунт","Александро-Арнольд","Англия","RB",87],["Ибрагима","Конаате","Франция","CB",84],["Эмордн","Робертсон","Шотландия","LB",85],
+  ["Алис","Мак Аллистер","Аргентина","CM",86],["Доминик","Созобоски","Англия","CM",84],["Кэртис","Джоунс","Англия","CM",82],
+  ["Мохамед","Салах","Египет","RW",89],["Луис","Диас","Колумбия","LW",86],["Луис","Гаппо","Нидерланды","LM",83],
+  ["Дарвин","Нуньес","Уругвай","ST",84],["Дейна","Жота","Португалия","ST",84],
+  // Arsenal
+  ["Далвл","Райа","Испания","GK",83],["Бен","Уайт","Англия","RB",82],["Вильям","Салиба","Франция","CB",87],
+  ["Габриел","Магалиньеш","Бразилия","CB",84],["Юрриен","Тиберс","Нидерланды","CB",82],["Александр","Зининко","Украина","LB",83],
+  ["Деклап","Райс","Англия","CDM",87],["Мартин","Одегорд","Норвегия","CAM",88],["Дене","Райс","Норвегия","CM",83],
+  ["Букрайо","Сара","Кот-д’Ивуар","RW",84],["Лилм","Троссард","Бельгия","LW",83],["Габрилео","Жезус","Бразилия","ST",83],
+  ["Эдисон","Холто","Англия","ST",85],["Кая","Хаверц","Германия","ST",83],
+  // Man United
+  ["Андре","Онана","Камерун","GK",82],["Лисандр","Мартине","Аргентина","CB",84],["Рафаэль","Варан","Франция","CB",84],
+  ["Люк","Шоу","Англия","LB",84],["Казинаду","Меру","Бразилия","CDM",84],["Бренно","Фернандес","Португалия","CAM",86],
+  ["Маркус","Рашорн","Англия","ST",84],["Расмус","Хойлун","Дания","ST",82],["Александро","Гаргачо","Аргентина","LW",83],
+  ["Аморик","Юниор","Португалия","ST",84,"MUN"],["Масон","Маунт","Англия","CAM",83,"MUN"],
+  // Chelsea
+  ["Роберт","Саудзин","Испания","GK",83],["Марк","Кюкурелья","Испания","LB",82],["Бадиакса","Чиллвила","Англия","LB",81],
+  ["Леви","Кольвилль","Англия","CB",82],["Аксель","Дисаси","Франция","CB",83],["Риз","Джеймз","Англия","RB",83],
+  ["Энцо","Фернандес","Аргентина","CM",84],["Конен","Галагэр","Англия","CM",82],["Колменить","Палмер","Англия","CAM",85],
+  ["Нисин","Мардуе","Англия","RW",82],["Рахилег","Стерлинг","Англия","LW",82],["Кристофер","Ндрини","Сенегал","ST",80],
+  ["Никлаас","Джексон","Сенегал","ST",80],["Михаил","Мудрак","Украина","LW",82],
+  // Bayern
+  ["Мануэл","Нойер","Германия","GK",86],["Свен","УРлрейк","Германия","GK",79],["Дейон","Упамекано","Франция","CB",84],
+  ["Ким","Мин-Джэ","Корея","CB",84],["Альфонса","Дейвис","Канада","LB",84],["Джошуа","Кимик","Германия","CDM",85],
+  ["Леонирд","Горетцка","Германия","CM",85],["Джамал","Мусиала","Германия","CAM",86],["Майдхаэль","Олисе","Франция","RW",85],
+  ["Лерой","Сане","Германия","LM",85],["Серж","Гнастри","Германия","RM",83],["Гарри","Кейн","Англия","ST",90],
+  ["Томас","Мюлдер","Германия","CAM",84],["Матис","Тель","Франция","ST",81],
+  // Dortmund
+  ["Грегор","Кобен","Бельгия","GK",80],["Никлоас","Шлюгербек","Германия","CB",83],["Себастиер","Келль","Германия","CB",83],
+  ["Юлиян","Рвелерсон","Бразилия","RB",82],["Ника","Шлюомер","Австрия","LB",81],["Эмирк","Джортан","Бельгия","ST",84],
+  ["Джулло","Бранда","Германия","RW",83],["Джеймз","Бенон","Испания","LW",84],["Паскаль","Гросс","Германия","CM",83],
+  ["Сепру","Гуирасси","Гвинея","ST",85],["Джоэль","Ватр","Германия","CDM",79],["Марлон","Забитцер","Австрия","CM",82],
+  // Juventus
+  ["Моччелер","Ди Григорио","Италия","GK",84],["Дзанники","Стратид","Италия","GK",82],["Глейзен","Бремер","Бразилия","CB",84],
+  ["Фитеррико","Гатти","Италия","CDM",84],["Федеррико","Димарро","Италия","LB",85],["Мануэль","Лучиатило","Италия","RB",82],
+  ["Маркус","Тьерам","Франция","ST",85],["Душан","Влахч","Сербия","ST",84],["Гёнчило","Госы","Сербия","RW",82],
+  ["Кенан","Юлмидак","Турция","CAM",83],["Андрeа","Кедеваки","Италия","CM",81],["Пауль","Погуч","Франция","CM",83],
+  // Inter
+  ["Янн","Зомамер","Швейцария","GK",82],["Диверт","Онтарт","Нидерланды","GK",84],["Алессандер","Барелл","Италия","CM",86],
+  ["Никколия","Барелла","Италия","CM",83],["Генрих","Мхинавян","Армения","CAM",84],["ЛАутаро","Мартинес","Аргентина","ST",87],
+  ["Маркенус","Тьердам","Франция","ST",83],["Фарадереко","ДиМарко","Италия","LB",85],["Стефан","де Форбеён","Франция","RM",83],
+  ["Матсно","Ди пельт","Италия","CB",82],
+  // Milan
+  ["Майк","Менян","Франция","GK",86],["Тео","Коернан","Франция","LB",85],["Филэфо","Томирау","Нидерланды","CB",83],
+  ["Фикарио","Томори","Англия","CB",82],["Тцилджер","Рюранс","Нидерланды","CM",83],["Руис","Ларьес","Нидерланды","CDM",83],
+  ["Кристан","Пулишу","США","CAM",83],["Леонель","Леано","Франция","LW",86],["Рафаэль","Лейон","Португалия","ST",84],
+  // Napoli
+  ["Алекс","Меренти","Италия","GK",82],["Джованни","Ди Лорензо","Италия","RB",83],["Амир","Радинти","Марокко","CB",82],
+  ["Жоан","Жесу","Бразилия","CB",84],["Станислав","Кастелини","Италия","GK",81],
+  ["Андлон","Лобдата","Словакия","CDM",83],["Станислор","Лобвин","Польша","CAM",82],["Хверчиша","Квашелия","Грузия","LW",87],
+  ["Виктор","Осимен","Нигерия","ST",85],["Джама","Распадола","Италия","ST",81],
+  // PSG
+  ["Гианлансин","Доннарумма","Италия","GK",88],["Маркинюс","Моно","Бразилия","CB",86],["Ашраф","Хакими","Марокко","RB",85],
+  ["Луску","Шкыниар","Словакия","CB",83],["Нуно","Мендиш","Португалия","LB",81],["Фабаина","Рендес","Португалия","CM",84],
+  ["Витинья","Лоуие","Португалия","CM",83],["Уоррен","Заир-Эмир","Франция","CM",82],["Оюсемánt","Дембеле","Франция","RW",86],
+  ["Баледо","Бакоре","Сенегал","LW",84],["Гонсалло","Рамос","Португалия","ST",84],["Бредли","Баркола","Франция","LW",83],
+  // Marseille
+  ["Пау","Лопес","Испания","GK",81],["Члбеуи","Конопой","Марокко","RB",80],["Леонардо","Балопьми","Бразилия","CB",80],
+  ["Чултаж","Конди","Марокко","CB",82],["Жеффрин","Канди","Мали","CDM",80],["Амине","Гакуп","Франция","CAM",82],
+  ["Пьер-Амил","Амберй","Франция","ST",82],["Аледиз","Альбер","Франция","ST",79],
+  // Roma
+  ["Милорд","Свиллер","Аргентина","GK",78],
+  ["Милэс","Свиллер","Аргентина","GK",82],["Джанлерто","Манчини","Италия","CB",82],["Томмасо","Кристянти","Италия","CDM",81],
+  ["Лоренро","Пеллегрино","Италия","CAM",80],["Дарэви","Дибала","Аргентина","ST",85],["Артем","Дунарик","Бельгия","CAM",83],
+  ["Паул","Дройбю","Бельгия","ST",83],["Зантолой","Эль Шадири","Марокко","RM",80],
+  // Atalanta
+  ["Масин","Хлинкарн","Словения","GK",83],["Стейн","СКодхасем","Италия","CB",82],["Гберто","Дромера","Италия","CB",81],
+  ["Адриёвер","Кондле","Словакия","CDM",84],["Шарко","Лукаман","Нигерия","ST",83],["Маитео","Ретерия","Италия","ST",83],
+  ["Пьер Луйс","Себеца","Италия","ST",79],["Жьеререми","Докекан","Словения","LB",82],
+// Arsenal-type extra, others
+  ["Хулио","Эннсису","Испания","CAM",81],["Конрад","Лаймер","Австрия","CDM",82],["Матейон","Кнули","Швейцария","CM",80],
+
+  // ===== FC 25/26/27 & FIFA 22/23/24 added cards (real clubs embedded) =====
+  // A. Pl
+  ["Экреб","Холович","Норвегия","ST",90,"MCI"],["Фил","Фоддин","Англия","CAM",87,"MCI"],["Джок","Грильиш","Англия","LW",85,"MCI"],
+  ["Мехмад","Салах","Египет","RW",89,"LIV"],["Льюис","Диаз","Колумбия","LW",86,"LIV"],["Райан","Графенберх","Нидерланды","CM",83,"LIV"],
+  ["Алексис","Макард","Франция","CAM",88,"ARS"],["Букасай","Саке","Англия","RW",88,"ARS"],["Уильям","Солийба","Франция","CB",87,"ARS"],
+  ["Коби","Мейно","Англия","CM",82,"MUN"],["Алехладо","Гонглич","Аргентина","LW",84,"MUN"],["Расму","Хойолун","Дания","ST",82,"MUN"],
+  ["Кодтл","Палмер","Англия","CAM",86,"CHE"],["Эндре","Гами","Сенегал","ST",80,"CHE"],["Мойсей","Каимедо","Эквадор","CDM",81,"CHE"],
+  ["Дейнан","Холясс","Нидерланды","ST",78,"NCF"],["Алекасандро","Исак","Швеция","ST",85,"NCF"],["Бруно","Лигамеш","Португалия","LW",84,"NCF"],
+  ["Джермейн","Дэмсон","Исландия","CB",84,"AVL"],["Олай","Тислей","Эквадор","RB",84,"AVL"],["Леон","Брэйли","США","CAM",83,"AVL"],
+  // B. LaLiga
+  ["Виниси","Жунио","Бразилия","LW",91,"RMA"],["Рикел","Титораси","Бразилия","ST",88,"RMA"],["Джуд","Бейнел","Англия","CAM",89,"RMA"],
+  ["джб","Беллин","Англия","CM",88,"RMA"],["Ард","Голо","Польша","ST",88,"FCB"],["Левмине","Ямал","Испания","RW",88,"FCB"],
+  ["Габи","Пере","Испания","CM",85,"FCB"],["Ронельнд","Араухо","Уругвай","CB",85,"FCB"],["Антуан","Гризлион","Франция","CAM",86,"ATM"],
+  ["Юлиана","Альвес","Аргентина","ST",85,"ATM"],["Родриго","Дер де Полан","Аргентина","CM",84,"ATM"],["Наёль","Моко","Франция","ST",83,"SOC"],
+  ["Майл","Очарт","Испания","LW",82,"VIL"],["Нико","Уиль-Сорту","Испания","RW",84,"VIL"],
+  // C. Bundesliga
+  ["Джама","Псил","Германия","CAM",86,"BAY"],["Гарри","Кетюн","Англия","ST",90,"BAY"],["Джошуа","Киеко","Германия","CDM",85,"BAY"],
+  ["Майка","Олисе","Франция","RW",85,"BAY"],["Марог","Ридлзер","Бразилия","RB",84,"BVB"],["Нико","Стокер","Австрия","ST",82,"BVB"],
+  ["Флоферт","Вирц","Германия","CAM",88,"B04"],["Виктор","Бонигес","Франция","CB",85,"B04"],["Оуманг","Мбаппо","Франция","ST",92,"RMA"],
+  ["Хшинь","Логм","Япония","ST",82,"WOL"],["Бенья","Сикчаль","Франция","CDM",83,"MOE"],["Роман","Мурайн","Германия","ST",82,"SCF"],
+  // D. SerieA
+  ["Лавро","Мартинё","Аргентина","ST",87,"INT"],["Мелики","Турам","Франция","ST",85,"INT"],["Нико","Барела","Италия","CM",86,"INT"],
+  ["Душна","Вхлах","Сербия","ST",84,"JUV"],["Кенан","Юлды","Турция","CAM",83,"JUV"],["Федерико","Гатти","Италия","CB",83,"JUV"],
+  ["Рафель","Леате","Франция","LW",86,"MIL"],["Осимане","Оиемт","Нигерия","ST",85,"MIL"],["Кростро","Пулсул","США","CAM",84,"MIL"],
+  ["Кхвича","Кварене","Грузия","LW",87,"NAP"],["Скотла","Мактмо","Шотландия","CDM",84,"NAP"],["Джованто","Ди ди Мартино","Италия","RB",82,"NAP"],
+  ["Амри","Смоунел","Марокко","CB",83,"ROM"],["Бардеф","Консу","Нигерия","CDM",84,"ROM"],["Шарко","Лоукман","Нигерия","ST",83,"ATA"],
+  // E. Ligue1
+  ["Урромен","Дембале","Франция","RW",86,"PSG"],["Витеный","Ферн","Португалия","CM",83,"PSG"],["Ашраф","Хасини","Марокко","RB",85,"PSG"],
+  ["Александр","Лакасан","Франция","ST",80,"OMA"],["Джомба","Робин","Франция","ST",80,"MON"],["Алешка","Гул","Кения","ST",79,"NIC"],
+  // F. Primeira / Eredivisie / others
+  ["Гонсалло","Рамосль","Португалия","ST",84,"SLB"],["Жоао","Невеш","Португалия","CDM",83,"SLB"],["Фачо","Черсан","Португалия","RW",82,"POR"],
+  ["Горзин","Кналь","Небит","ST",80,"PSV"],["Йохан","Бакари","Марокко","CAM",81,"FEY"],["Дани","Олог","Нидерланды","CB",82,"AJX"],
+  // G. Latin / other cards (FIFA 22-24 classics)
+  ["Луис","Суарн","Уругвай","ST",83,"RMA"],["Карлим","Бензин","Франция","ST",84,"MCI"],["Гарес","Бэйд","Англия","LW",82,"WOL"],
+  ["Кристлан","Кристот","Канада","CB",83,"MCI"],["Эрлин","Хоней","Норвегия","ST",92,"MCI"],["Хекуан","Копьйо","Словакия","GK",82,"JUV"],
+  ["Эндзамбі","Педри","Испания","CM",87,"FCB"],["Франке","Берх","Австрия","RB",83,"RBL"],["Гарриган","Рокиль","Австрия","CB",81,"RBL"],
+  ["Александр","Луково","Польша","GK",80,"FEY"],["Ромео","Лкали","Италия","CAM",79,"JUV"],
+  // ===== +100 real players (FC 22-27) with embedded club keys =====
+  ["Алисон","Беккер","Бразилия","GK",87,"LIV"],["Трент","Александер-Арнольд","Англия","RB",86,"LIV"],["Вирджил","ван Дейк","Нидерланды","CB",89,"LIV"],["Эндрю","Робертсон","Шотландия","LB",85,"LIV"],
+  ["Доминик","Собослаи","Венгрия","CAM",85,"LIV"],["Алексис","Мак Аллистер","Аргентина","CM",85,"LIV"],["Диогу","Жота","Португалия","ST",85,"LIV"],["Дарвин","Нуньес","Уругвай","ST",84,"LIV"],
+  ["Мартин","Эдегор","Норвегия","CAM",87,"ARS"],["Деклан","Райс","Англия","CDM",87,"ARS"],["Габриэль","Магальяйнс","Бразилия","CB",85,"ARS"],["Кай","Хавертц","Германия","ST",85,"ARS"],
+  ["Бруно","Фернандеш","Португалия","CAM",87,"MUN"],["Каземиро","Феррейра","Бразилия","CDM",85,"MUN"],["Маркус","Рашфорд","Англия","LW",85,"MUN"],["Рафайя","Марин","Бразилия","RW",86,"MUN"],
+  ["Коул","Палмер","Англия","CAM",86,"CHE"],["Энцо","Фернандес","Аргентина","CM",85,"CHE"],["Риис","Джеймс","Англия","RB",84,"CHE"],["Кристофер","Нкунку","Франция","CAM",85,"CHE"],
+  ["Александр","Исак","Швеция","ST",85,"NCF"],["Бруно","Гимарайнс","Бразилия","CM",85,"NCF"],["Свен","Ботман","Нидерланды","CB",84,"NCF"],["Энтони","Гордон","Англия","LW",84,"NCF"],
+  ["Стив","Хейг","Франция","ST",82,"TOT"],["Джеймс","Мэддисон","Англия","CAM",84,"TOT"],["Педро","Пьетро","Испания","RW",82,"TOT"],
+  ["Джуд","Беллингем","Англия","CAM",89,"RMA"],["Винисиус","Жуниор","Бразилия","LW",91,"RMA"],["Феде","Вальверде","Уругвай","CM",87,"RMA"],["Тони","Кроос","Германия","CM",86,"RMA"],
+  ["Ламин","Ямал","Испания","RW",88,"FCB"],["Педри","Гонсалес","Испания","CM",87,"FCB"],["Гави","Перес","Испания","CM",84,"FCB"],["Рональд","Араухо","Уругвай","CB",85,"FCB"],
+  ["Антуан","Гризманн","Франция","CAM",86,"ATM"],["Юлиан","Альварес","Аргентина","ST",85,"ATM"],["Родриго","де Пауль","Аргентина","CM",84,"ATM"],
+  ["Нико","Уильямс","Испания","LW",84,"VIL"],["Майк","Оярсабаль","Испания","LW",84,"SOC"],["Наварро","Мората","Испания","ST",83,"ATM"],
+  ["Джамал","Мусиала","Германия","CAM",88,"BAY"],["Гарри","Кейн","Англия","ST",90,"BAY"],["Джошуа","Киммих","Германия","CDM",86,"BAY"],["Матейс","де Лигт","Нидерланды","CB",86,"BAY"],
+  ["Флориан","Вирц","Германия","CAM",88,"B04"],["Гранит","Джака","Швейцария","CDM",84,"B04"],["Хरिर","Люгман","Япония","ST",82,"WOL"],
+  ["Маркус","Шпёйлер","Германия","CAM",83,"BVB"],["Грегор","Кело","Германия","ST",85,"BVB"],["Яспер","Линднер","Дания","CB",83,"BVB"],
+  ["Лаутаро","Мартинес","Аргентина","ST",87,"INT"],["Марцело","Турам","Италия","ST",85,"INT"],["Николо","Барелла","Италия","CM",86,"INT"],["Алессандро","Бастони","Италия","CB",85,"INT"],
+  ["Душан","Влахович","Сербия","ST",84,"JUV"],["Кенан","Йылдыз","Турция","CAM",83,"JUV"],["Федерико","Кьеза","Италия","LW",84,"JUV"],
+  ["Рафаэль","Леао","Португалия","LW",86,"MIL"],["Майк","Меньян","Франция","GK",86,"MIL"],["Кристиан","Пулишич","США","RW",84,"MIL"],["Тео","Эрнандес","Франция","LB",85,"MIL"],
+  ["Хвича","Кварацхелия","Грузия","LW",87,"NAP"],["Виктор","Осимхен","Нигерия","ST",86,"NAP"],["Станислав","Лоботка","Словакия","CDM",84,"NAP"],
+  ["Лионель","Месси","Аргентина","RW",91,"MIA"],["Луис","Суарес","Уругвай","ST",83,"ATM"],["Анхель","Ди Мария","Аргентина","RW",85,"POR"],
+  ["Килиан","Мбаппе","Франция","ST",92,"PSG"],["Усман","Дембеле","Франция","RW",86,"PSG"],["Ашраф","Хакими","Марокко","RB",85,"PSG"],["Витрован","Жоакин","Португалия","CM",83,"PSG"],
+  ["Джонатан","Дэвид","Канада","ST",83,"NIC"],["Александр","Ляказетт","Франция","ST",81,"OMA"],["Пьер-Эмер","Акобиян","Канада","ST",82,"OMA"],
+  ["Мохамед","Салах","Египет","RW",89,"LIV"],["Садке","Мане","Сенегал","LW",86,"MCI"],["Рияд","Фернандес","Португалия","CAM",85,"SLB"],["Криштиану","Роналду","Португалия","ST",94,"SEV"],
+  ["Неймар","Сантос","Бразилия","LW",89,"PSG"],["Гарри","Макгвайр","Англия","CB",82,"MUN"],["Трент","Арнольд","Англия","RB",86,"LIV"],
+  ["Дзюба","Жоао","Португалия","CAM",83,"SEV"],["Ямал","Ламин","Испания","RW",88,"FCB"],["Голован","Иван","Россия","CAM",82,"CSK"],
+  ["Войпека","Вацлав","Чехия","CAM",84,"B04"],["Йошко","Гвардиол","Хорватия","CB",85,"MCI"],["Юлиан","Брандт","Германия","CAM",84,"BVB"],
+  ["Федерико","Вальверде","Уругвай","CB",84,"RMA"],["Эмилиан","Мартинес","Аргентина","GK",84,"AVL"],["Лоренцо","Инсинье","Италия","LW",84,"NAP"],
+  ["Джанлуиджи","Доннарумма","Италия","GK",89,"PSG"],["Юрген","Клопп","Германия","GK",82,"LIV"],["Андреас","Перейра","Бразилия","CAM",83,"MUN"],
+  ["Минут","Омар","Германия","ST",85,"BVB"],["Витинья","Дусер","Португалия","CM",84,"PSG"],["Матео","Ковачич","Словакия","CM",85,"MCI"]
+];
+function rarityKey(ovr){ return ovr>=94?"X":ovr>=90?"L":ovr>=84?"E":ovr>=76?"R":"N"; }
+/* 30 special card types from EA FC 22-27, each styled like its real FUT card:
+   bg = card gradient, bd = border, glow = shadow, accent = gems/accents colour,
+   gem = decorative crystals on the sides. Names/surnames stay on the card. */
+const CARD_TYPES=[
+  {k:"TOTW",name:"Команда недели",boost:3,bg:"linear-gradient(180deg,#8a6d1a,#1a1a1a)",bd:"#f5c542",accent:"#f5c542"},
+  {k:"TOTY",name:"Команда года",boost:6,bg:"linear-gradient(180deg,#1e5aa8,#0a1a35 60%,#05111f)",bd:"#ffd24a",glow:"0 6px 22px -4px rgba(255,210,74,.5)",accent:"#ffd24a",gem:true},
+  {k:"TOTS",name:"Команда сезона",boost:5,bg:"linear-gradient(180deg,#1f6bb0,#082c48)",bd:"#ffd24a",glow:"0 6px 20px -4px rgba(255,210,74,.35)",accent:"#7fd0ff"},
+  {k:"OTW",name:"Карта недели",boost:1,bg:"linear-gradient(180deg,#1b3a8f,#0a1230)",bd:"#8fb7ff",accent:"#bfd6ff"},
+  {k:"UCL",name:"Лига чемпионов",boost:3,bg:"linear-gradient(180deg,#2353a3,#0b1230)",bd:"#6ab6ff",accent:"#9fd1ff"},
+  {k:"RTTK",name:"Путь к ЛЧ",boost:3,bg:"linear-gradient(180deg,#3b82f6,#0f2a5e)",bd:"#9cc9ff",accent:"#c7d9ff"},
+  {k:"UEL",name:"Лига Европы",boost:3,bg:"linear-gradient(180deg,#f97316,#7c2d12)",bd:"#ffc28a",accent:"#ffd9ad"},
+  {k:"UECL",name:"Лига конференций",boost:3,bg:"linear-gradient(180deg,#14b8a6,#064e46)",bd:"#7ffce8",accent:"#b0fff2"},
+  {k:"FW",name:"Звёзды будущего",boost:4,bg:"linear-gradient(180deg,#3b82f6,#111827)",bd:"#c7d9ff",glow:"0 6px 20px -4px rgba(96,165,250,.4)",accent:"#93c5fd"},
+  {k:"WW",name:"Зимний джокер",boost:2,bg:"linear-gradient(180deg,#ec4899,#3b0764)",bd:"#f9a8d4",glow:"0 6px 20px -4px rgba(236,72,153,.4)",accent:"#f472b6",gem:true},
+  {k:"FB",name:"Флэшбек",boost:3,bg:"linear-gradient(180deg,#8b5cf6,#2e1065)",bd:"#c4b5fd",accent:"#ddd1ff"},
+  {k:"HL",name:"Хедлайн",boost:3,bg:"linear-gradient(180deg,#ef4444,#7f1d1d)",bd:"#fca5a5",accent:"#fecaca"},
+  {k:"FANT",name:"Фэнтези",boost:4,bg:"linear-gradient(180deg,#0ea5e9,#0c4a6e)",bd:"#7dd3fc",accent:"#bae6fd"},
+  {k:"SD",name:"Шоудаун",boost:2,bg:"linear-gradient(180deg,#dc2626,#7f1d1d)",bd:"#fca5a5",accent:"#fed7aa"},
+  {k:"RB",name:"Брейкер правил",boost:2,bg:"linear-gradient(180deg,#64748b,#0f172a)",bd:"#cbd5e1",accent:"#e2e8f0"},
+  {k:"BDAY",name:"День рождения",boost:4,bg:"linear-gradient(180deg,#f472b6,#b91c1c 60%,#7f1d1d)",bd:"#ffc28a",accent:"#fecdd3"},
+  {k:"TS",name:"Гром",boost:3,bg:"linear-gradient(180deg,#facc15,#854d0e)",bd:"#fde68a",glow:"0 6px 20px -4px rgba(250,204,21,.4)",accent:"#fef08a",gem:true},
+  {k:"CEN",name:"Центурион",boost:3,bg:"linear-gradient(180deg,#f59e0b,#78350f)",bd:"#fcd34d",accent:"#fde68a"},
+  {k:"TLA",name:"Первооткрыватель",boost:2,bg:"linear-gradient(180deg,#f43f5e,#881337)",bd:"#fda4af",accent:"#fecdd3"},
+  {k:"RAD",name:"Радиоактив",boost:3,bg:"linear-gradient(180deg,#fb923c,#7c2d12)",bd:"#fed7aa",accent:"#ffe4c4"},
+  {k:"HOPE",name:"Надежда",boost:2,bg:"linear-gradient(180deg,#22d3ee,#155e75)",bd:"#a5f3fc",accent:"#cffafe"},
+  {k:"VS",name:"Противостояние",boost:2,bg:"linear-gradient(180deg,#a855f7,#581c87)",bd:"#d8b4fe",accent:"#e9d5ff"},
+  {k:"CLUB",name:"Клуб мира",boost:3,bg:"linear-gradient(180deg,#2563eb,#1e3a8a)",bd:"#93c5fd",accent:"#bfdbfe"},
+  {k:"FUTBDAY",name:"Юбилей FUT",boost:3,bg:"linear-gradient(180deg,#f0abfc,#701a75)",bd:"#f5d0fe",accent:"#fae8ff"},
+  {k:"ROAD",name:"Дорога к славе",boost:2,bg:"linear-gradient(180deg,#38bdf8,#075985)",bd:"#bae6fd",accent:"#e0f2fe"},
+  {k:"HERO",name:"Герой",boost:4,bg:"linear-gradient(180deg,#f59e0b,#92400e)",bd:"#fcd34d",glow:"0 6px 20px -4px rgba(245,158,11,.4)",accent:"#fbbf24",gem:true},
+  {k:"GOAT",name:"Легенда",boost:5,bg:"linear-gradient(180deg,#caa14a,#1c1917)",bd:"#fde68a",glow:"0 6px 22px -4px rgba(250,204,21,.45)",accent:"#fcd34d",gem:true},
+  {k:"WC",name:"Чемпионат мира",boost:4,bg:"linear-gradient(180deg,#16a34a,#14532d)",bd:"#86efac",glow:"0 6px 20px -4px rgba(34,197,94,.35)",accent:"#fde68a",gem:true},
+  {k:"EURO",name:"Евро",boost:4,bg:"linear-gradient(180deg,#2563eb,#0f172a)",bd:"#bcd2ff",glow:"0 6px 20px -4px rgba(59,130,246,.4)",accent:"#e2e8f0",gem:true},
+  {k:"COPA",name:"Копа Америка",boost:4,bg:"linear-gradient(180deg,#e11d48,#7f1d1d)",bd:"#fda4af",glow:"0 6px 20px -4px rgba(225,29,72,.4)",accent:"#fde047",gem:true}
+];
+const EVENT_CHANCE=0.7; // share of non-base cards that become event cards (more event cards)
+/* each event can grant a match bonus when the card is in the starter:
+   coins=% к награде за победу, chem=+рейтинг химии, xp=% к опыту */
+const BONUS={
+  TOTY:{coins:[18,30]},
+  TOTS:{coins:[14,24]},
+  GOAT:{coins:[16,28],chem:[2,4]},
+  HERO:{coins:[10,20]},
+  FW:{coins:[8,16]},
+  WC:{coins:[10,20]},
+  EURO:{xp:[20,40]},
+  COPA:{xp:[20,40]},
+  UCL:{chem:[2,5]},
+  RTTK:{chem:[2,5]},
+  UEL:{chem:[1,4]},
+  UECL:{chem:[1,4]},
+  CLUB:{chem:[1,3]},
+  NAT:{chem:[1,3]},
+  TOTW:{xp:[15,30]},
+  WW:{xp:[12,25],coins:[5,12]},
+  BDAY:{xp:[15,30]},
+  TS:{xp:[12,25]},
+  RAD:{xp:[10,20]},
+  HOPE:{xp:[10,20]},
+  FUTBDAY:{xp:[15,30]},
+  ROAD:{xp:[15,30]},
+  OTW:{xp:[8,18]},
+  FB:{coins:[5,12],xp:[5,10]},
+  HL:{coins:[5,12]},
+  FANT:{coins:[6,14],xp:[5,10]},
+  SD:{coins:[4,10]},
+  RB:{coins:[4,10]},
+  CEN:{chem:[1,3]},
+  TLA:{xp:[8,18]},
+  VS:{xp:[8,18]}
+};
+function rollBonus(evt){
+  const b=BONUS[evt]; if(!b) return null;
+  const rng=(a)=>a[0]+Math.floor(Math.random()*(a[1]-a[0]+1));
+  const out={coins:b.coins?rng(b.coins):0, xp:b.xp?rng(b.xp):0, chem:b.chem?rng(b.chem):0};
+  return out;
+}
+function assignEvents(ovr){
+  // returns {events:[keys], boosts:[..], bonus:{coins,xp,chem}}. Premium cards may hold 2 events.
+  const events=[], boosts=[], bonus={coins:0,xp:0,chem:0};
+  let ovrNow=ovr;
+  if(ovrNow>=92){ events.push("TOTY"); }
+  else if(ovrNow>=90){ events.push(CARD_TYPES[Math.floor(Math.random()*3)].k); }
+  else if(Math.random()>EVENT_CHANCE||ovrNow<74){ return {events,boosts,bonus}; }
+  else { events.push(CARD_TYPES[Math.floor(Math.random()*CARD_TYPES.length)].k); }
+  // second event with ~40% chance for non-base cards, stacked bonus
+  if(events.length && Math.random()<0.4){ 
+    const e2=CARD_TYPES[Math.floor(Math.random()*CARD_TYPES.length)].k; if(e2!==events[0]) events.push(e2);
+  }
+  for(const e of events){ const t=CARD_TYPES.find(x=>x.k===e); if(!t)continue; const b=Math.min(t.boost,99-ovrNow); boosts.push(b); ovrNow+=b; const rb=rollBonus(e); if(rb){ bonus.coins+=rb.coins; bonus.xp+=rb.xp; bonus.chem+=rb.chem; } }
+  return {events,boosts,bonus};
+}
+function evtMeta(k){ const t=CARD_TYPES.find(t=>t.k===k); if(!t) return {name:"Базов",evt:false}; return {name:t.name,evt:true,accent:t.accent||t.bd||t.bg,bg:t.bg,bd:t.bd||t.accent,glow:t.glow,badge:t.accent||t.bd||t.bg,gem:!!t.gem,boost:t.boost}; }
+/* total bonus from all starter cards */
+function starterBonus(){
+  const out={coins:0,xp:0,chem:0}; let n=0;
+  for(const uid of S.starters){ if(!uid)continue; const p=SGO(uid); if(!p||!p.bonus)continue; n++; out.coins+=p.bonus.coins||0; out.xp+=p.bonus.xp||0; out.chem+=Math.round((p.bonus.chem||0)*S.starters.filter(Boolean).length/11); }
+  return {coins:out.coins, xp:out.xp, chem:out.chem, count:n};
+}
+/* event cards sell at a premium over base cards of the same OVR */
+function evtPriceMul(boost){
+  if(boost>=6) return 3.0;   // TOTY / top elites
+  if(boost>=5) return 2.4;
+  if(boost>=4) return 1.9;
+  if(boost>=3) return 1.5;
+  if(boost>=2) return 1.25;
+  return 1.1;
+}
+/* Transfermarkt-style market value: strictly increasing with OVR,
+   exponential near the top so elite cards cost far more than mid-tier.
+   Values in game credits. */
+function marketValue(ovr){
+  ovr=Math.max(46,Math.min(99,ovr));
+  if(ovr<80){ const b=ovr-60; return Math.round(300+b*b*26); }
+  return Math.round(13000*Math.pow(1.38,ovr-80));
+}
+/* real clubs per roster player, keyed by their real club (filled in ROSTER below) */
+const ROSTER_CLUB=[
+  // Russia (24 real RPL players) -> RPL club keys
+  "KRA","CSK","MON","LOK","ZEN","ATM","DYN","SP","LOK","DYN","CSK","SP","SP","DYN","DYN",
+  "SP","CSK","ZEN","CSK","SP","LOK","ZEN","SP","KRA",
+  // Real Madrid
+  "RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA","RMA",
+  // Barcelona
+  "FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB","FCB",
+  // Man City
+  "MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI","MCI",
+  // Liverpool
+  "LIV","LIV","LIV","LIV","LIV","LIV","LIV","LIV","LIV","LIV","LIV","LIV","LIV","LIV",
+  // Arsenal
+  "ARS","ARS","ARS","ARS","ARS","ARS","ARS","ARS","ARS","ARS","ARS","ARS","ARS","ARS",
+  // Man United
+  "MUN","MUN","MUN","MUN","MUN","MUN","MUN","MUN","MUN","MUN","MUN",
+  // Chelsea
+  "CHE","CHE","CHE","CHE","CHE","CHE","CHE","CHE","CHE","CHE","CHE","CHE","CHE","CHE",
+  // Bayern
+  "BAY","BAY","BAY","BAY","BAY","BAY","BAY","BAY","BAY","BAY","BAY","BAY","BAY","BAY",
+  // Dortmund
+  "BVB","BVB","BVB","BVB","BVB","BVB","BVB","BVB","BVB","BVB","BVB","BVB",
+  // Juventus
+  "JUV","JUV","JUV","JUV","JUV","JUV","JUV","JUV","JUV","JUV","JUV","JUV",
+  // Inter
+  "INT","INT","INT","INT","INT","INT","INT","INT","INT","INT",
+  // Milan
+  "MIL","MIL","MIL","MIL","MIL","MIL","MIL","MIL","MIL",
+  // Napoli
+  "NAP","NAP","NAP","NAP","NAP","NAP","NAP","NAP","NAP","NAP",
+  // PSG
+  "PSG","PSG","PSG","PSG","PSG","PSG","PSG","PSG","PSG","PSG","PSG","PSG",
+  // Marseille
+  "OMA","OMA","OMA","OMA","OMA","OMA","OMA","OMA",
+  // Roma
+  "ROM","ROM","ROM","ROM","ROM","ROM","ROM","ROM","ROM",
+  // Atalanta
+  "ATA","ATA","ATA","ATA","ATA","ATA","ATA","ATA",
+  // extras
+  "SEV","RBL","SLC"
+];
+function makePlayers(){
+  const pool=[]; let pid=0;
+  ROSTER.forEach((r,ri)=>{
+    if(!r[0]||!r[1]) return;
+    const full=(r[0].trim()+" "+r[1].trim());
+    const name=obfuscateName(full);
+    // embedded club key in tuple position 5, fallback to parallel ROSTER_CLUB (existing rows)
+    const clubKey = r[5] || ROSTER_CLUB[ri] || "SEV";
+    const club=CLUBS[clubKey]||CLUBS.SEV||CLUBS[Object.keys(CLUBS)[0]];
+    const ovrBase=Math.min(99,r[4]||70);
+    const ev=assignEvents(ovrBase);
+    const ovr=Math.min(99,ovrBase+ev.boosts.reduce((a,b)=>a+b,0));
+    const id="p"+(pid++);
+    const val=Math.round(marketValue(ovr)*evtPriceMul(ev.boosts.reduce((a,b)=>a+b,0)));
+    pool.push({id,name,club:clubKey,clubName:club.n,league:CLUB_LEAGUE[clubKey]||"EPL",nat:r[2],pos:r[3],ovr,ovrBase,tier:rarityKey(ovr),val,season:r[6]||"FC27",evt:ev.events[0]||null,evts:ev.events,bonus:ev.bonus,rare:ovr>=74,form:0,real:full});
+  });
+  let guard=0;
+  while(pool.length<950&&guard<5000){
+    guard++;
+    // weighted spread closer to FC base-card distribution: mostly mid, rarer high
+    const roll=Math.random();
+    const ovr= roll<0.45?(62+Math.floor(Math.random()*8))       // 62-69 bulk
+             : roll<0.8?(70+Math.floor(Math.random()*6))        // 70-75 solid
+             : roll<0.94?(76+Math.floor(Math.random()*5))       // 76-80 good
+             : (81+Math.floor(Math.random()*9));                // 81-89 rare boost
+    const clubKey=Object.keys(CLUBS)[Math.floor(Math.random()*Object.keys(CLUBS).length)];
+    const nat=NATIONS[Math.floor(Math.random()*NATIONS.length)];
+    const poolN=NAME_BY_NAT[nat]||NAME_BY_NAT["Россия"];
+    const fn=FIRST[Math.floor(Math.random()*FIRST.length)];
+    const ln=poolN[Math.floor(Math.random()*poolN.length)];
+    const id="p"+(pid++);
+    const pos=POSITIONS[Math.floor(Math.random()*POSITIONS.length)];
+    const ev=assignEvents(ovr);
+    const val=Math.round(marketValue(Math.min(99,ovr+ev.boosts.reduce((a,b)=>a+b,0)))*evtPriceMul(ev.boosts.reduce((a,b)=>a+b,0)));
+    pool.push({id,name:fn+" "+ln,club:clubKey,clubName:CLUBS[clubKey].n,league:CLUB_LEAGUE[clubKey]||"RFPL",nat,pos,ovr,ovrBase:ovr,tier:rarityKey(Math.min(99,ovr+ev.boosts.reduce((a,b)=>a+b,0))),val,season:"FC27",evt:ev.events[0]||null,evts:ev.events,bonus:ev.bonus,rare:false,form:0});
+  }
+  return pool;
+}
+const GLOBAL_POOL=makePlayers();
+
+/* ============ GAME STATE ============ */
+/* FC 27 full formation base (all official FC27 formations) */
+const FORMATIONS={
+  // ===== Back 4 =====
+  "4-4-2":      {GK:1,LB:1,CB:2,RB:1,LM:1,CM:2,RM:1,ST:2},
+  "4-4-2 (2)":  {GK:1,LB:1,CB:2,RB:1,LW:1,CM:2,RW:1,ST:2},
+  "4-5-1":      {GK:1,LB:1,CB:2,RB:1,LM:1,CM:2,CAM:1,RM:1,ST:1},
+  "4-5-1 (2)":  {GK:1,LB:1,CB:2,RB:1,LM:1,CM:3,RM:1,ST:1},
+  "4-3-3":      {GK:1,LB:1,CB:2,RB:1,CM:3,LW:1,ST:1,RW:1},
+  "4-3-3 (2)":  {GK:1,LB:1,CB:2,RB:1,CDM:1,CM:2,LW:1,ST:1,RW:1},
+  "4-3-3 (3)":  {GK:1,LB:1,CB:2,RB:1,CDM:2,CM:1,LW:1,ST:1,RW:1},
+  "4-3-3 (4)":  {GK:1,LB:1,CB:2,RB:1,CDM:1,CM:1,CAM:1,LW:1,ST:1,RW:1},
+  "4-2-3-1":    {GK:1,LB:1,CB:2,RB:1,CDM:2,CAM:3,ST:1},
+  "4-2-3-1 (2)":{GK:1,LB:1,CB:2,RB:1,CDM:2,LM:1,CAM:1,RM:1,ST:1},
+  "4-2-2-2":    {GK:1,LB:1,CB:2,RB:1,CDM:2,CAM:2,ST:2},
+  "4-1-2-1-2":  {GK:1,LB:1,CB:2,RB:1,CDM:1,CM:2,CAM:1,ST:2},
+  "4-1-2-1-2 (2)":{GK:1,LB:1,CB:2,RB:1,CDM:1,CM:1,LW:1,CAM:1,RW:1,ST:1},
+  "4-1-4-1":    {GK:1,LB:1,CB:2,RB:1,CDM:1,LM:1,CM:2,RM:1,ST:1},
+  "4-3-2-1":    {GK:1,LB:1,CB:2,RB:1,CM:3,CF:2,ST:1},
+  "4-3-2-1 (2)":{GK:1,LB:1,CB:2,RB:1,CDM:1,CM:2,CF:2,ST:1},
+  // ===== Back 3 =====
+  "3-4-3":      {GK:1,CB:3,LM:1,CM:2,RM:1,LW:1,ST:1,RW:1},
+  "3-4-2-1":    {GK:1,CB:3,LM:1,CM:2,RM:1,CF:2,ST:1},
+  "3-5-2":      {GK:1,CB:3,LM:1,CM:3,RM:1,ST:2},
+  "3-4-3 (2)":  {GK:1,CB:3,LM:1,CDM:1,CM:1,RM:1,LW:1,ST:1,RW:1},
+  "3-5-1-1":    {GK:1,CB:3,LM:1,CM:3,RM:1,CAM:1,ST:1},
+  "3-1-4-2":    {GK:1,CB:3,CDM:1,LM:1,CM:2,RM:1,ST:2},
+  // ===== Back 5 =====
+  "5-3-2":      {GK:1,LWB:1,CB:3,RWB:1,CM:3,ST:2},
+  "5-3-1-1":    {GK:1,LWB:1,CB:3,RWB:1,CM:3,CAM:1,ST:1},
+  "5-2-1-2":    {GK:1,LWB:1,CB:3,RWB:1,CDM:2,CAM:1,ST:2},
+  "5-2-2-1":    {GK:1,LWB:1,CB:3,RWB:1,CDM:2,CF:2,ST:1},
+  "5-4-1":      {GK:1,LWB:1,CB:3,RWB:1,LM:1,CM:2,RM:1,ST:1},
+  "5-4-1 (2)":  {GK:1,LB:1,CB:3,RB:1,LM:1,CM:2,RM:1,ST:1}
+};
+const FORM_KEYS=["GK","LB","LWB","CB","RB","RWB","CDM","CM","CAM","LM","LW","RM","RW","CF","ST"];
+function defaultState(){
+  return {credits:600,coins:0,level:1,xp:0,trophies:0,arenaWins:0,club:[],starters:[null,null,null,null,null,null,null,null,null,null,null],bench:[],formation:"4-4-2",history:[],lastClaim:null,lastDaily:null,lastFlip:0,packOpens:0,arenaStreak:0,bestStreak:0,ranking:[],name:"Менеджер",saved:[]
+  };
+}
+let S=defaultState();
+
+/* ============ CORE HELPERS ============ */
+const el=id=>document.getElementById(id);
+function toast(msg,color){ const t=el("toast"); t.textContent=msg; t.style.borderColor=color||"#22d3ee"; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2600); }
+function fmt(n){ return (Math.round(n)||0).toLocaleString("ru-RU"); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function SGO(uid){ const o=S.club.find(c=>c.uid===uid); if(!o)return null; return GLOBAL_POOL.find(p=>p.id===o.pid); }
+function formationOrder(){ const f=FORMATIONS[S.formation]; const order=[]; for(const k of FORM_KEYS){ for(let i=0;i<(f[k]||0);i++)order.push(k); } while(order.length<11)order.push("CM"); return order.slice(0,11); }
+function lineOf(pos){ if(!pos)return"MID"; if(pos==="GK")return"GK"; if(["LB","CB","RB","SW","LWB","RWB"].includes(pos))return"DEF"; if(["CDM","CM","CAM","LM","RM","LW","RW"].includes(pos))return"MID"; return"ATT"; }
+
+/* ============ SAVE ============ */
+const SAVED="fut_manager_v2";
+function save(){ S.savedAt=Date.now(); try{ localStorage.setItem(SAVED,JSON.stringify(S)); }catch(e){} const d=el("saveInfo"); if(d)d.textContent="💾 Сохранено "+new Date(Date.now()).toLocaleTimeString("ru-RU"); }
+function load(){ try{ const raw=localStorage.getItem(SAVED); if(raw){ const d=JSON.parse(raw); if(d&&typeof d.credits==="number")S=d; } }catch(e){ } if(!Array.isArray(S.bench))S.bench=[]; }
+function equipInitial(){
+  if(S.club.length>=11) return;
+  S.club=[];
+  const shuffled=[...GLOBAL_POOL].sort(()=>Math.random()-0.5);
+  const pick=shuffled.slice(0,11);
+  pick.forEach(p=>{ S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0}); });
+  S.starters=S.club.map(c=>c.uid);
+  for(let i=11;i>0;i--){} 
+  S.credits=600;
+}
+
+/* ============ CHEMISTRY (deck of cards) ============ */
+let chemistryCache=[null,null,null,null,null,null,null,null,null,null,null];
+let teamChem={score:0,glow:"red"};
+function benchList(){ if(!Array.isArray(S.bench))S.bench=[]; return S.bench.filter(u=>u&&!S.starters.includes(u)); }
+function computeChemistryNow(){
+  const order=formationOrder(); const glows=[];
+  for(let i=0;i<11;i++){
+    const uid=S.starters[i];
+    if(!uid){ glows.push(1); continue; }
+    const p=SGO(uid); if(!p){ glows.push(1); continue; }
+    const slotPos=order[i]||p.pos;
+    let linked=0;
+    for(let j=0;j<11;j++){ if(j===i)continue; const ju=S.starters[j]; if(!ju)continue; const jp=SGO(ju); if(!jp)continue; if(p.club&&p.club===jp.club){linked++;continue;} if(p.league&&p.league===jp.league){linked++;continue;} if(p.nat&&p.nat===jp.nat){linked++;continue;} }
+    const natural=p.pos===slotPos; const sameLine=lineOf(p.pos)===lineOf(slotPos);
+    const connections=(natural?2:0)+linked; let glow;
+    if(!sameLine) glow=1;
+    else if(natural) glow=connections>=5?3:connections>=3?2:1;
+    else glow=connections>=5?2:1;
+    glows.push(glow);
+  }
+  chemistryCache=glows;
+  let score=0; for(const g of glows) score+=g===3?7:g===2?5:0;
+  const sbonus=starterBonus();
+  if(sbonus.chem>0) teamChem.bonusChem=sbonus.chem; else teamChem.bonusChem=0;
+  score+=teamChem.bonusChem||0;
+  teamChem.score=score; teamChem.glow=score>=62?"green":score>=49?"yellow":"red";
+  return chemistryCache;
+}
+function effectiveOvr(uid,bench){ const c=S.club.find(x=>x.uid===uid); if(!c)return 0; const p=SGO(uid); if(!p)return 0; let st=p.ovr+(c.form||0)*0.3; if(bench)st*=0.5; return st; }
+function squadRating(){
+  computeChemistryNow();
+  const green=teamChem.glow==="green";
+  let sum=0,denom=0;
+  for(let i=0;i<11;i++){
+    const uid=S.starters[i]; if(!uid)continue;
+    let eff=effectiveOvr(uid,false);
+    if(!green){ const g=chemistryCache[i]||2; eff*= g===3?1.0:g===2?0.88:0.76; }
+    sum+=eff; denom++;
+  }
+  for(const u of benchList()){ sum+=effectiveOvr(u,true); denom+=0.5; }
+  if(denom===0)return 55;
+  const base=sum/denom;
+  const bonus=green?3:teamChem.glow==="yellow"?1:-2;
+  return Math.max(40,Math.min(99,base+bonus));
+}
+
+/* ============ MATCH RESOLUTION (instant: rating+chem+luck) ============ */
+function simulateMatch(oppRating){
+  const myR=squadRating();
+  const diff=myR-oppRating;
+  const luck=Math.random()*2-1;
+  const myGoals=Math.max(0,Math.round(1.3+diff*0.16+luck*0.9+Math.random()*0.4));
+  const oppGoals=Math.max(0,Math.round(1.1-diff*0.06+Math.random()*1.0-Math.abs(luck)*0.2));
+  return {myGoals,oppGoals,myR,oppRating,chem:teamChem.glow};
+}
+function pushMatch(res,type,won){
+  S.history.unshift({type,my:res.myGoals,opp:res.oppGoals,myR:Math.round(res.myR),oppR:Math.round(res.oppRating),won,at:Date.now()});
+  if(S.history.length>30)S.history.pop();
+}
+
+/* ============ TEXT MATCH SIMULATION ============ */
+/* 1 real minute = 5 game minutes. */
+const SIM_REAL_TO_GAME=12;  // 1 real sec = 12 game sec  → 90 мин ≈ 7.5 реальных минут
+let sim={running:false,mode:"бот",myName:"Вы",oppName:"Соперник",myGoals:0,oppGoals:0,gameMin:0,myRating:0,oppRating:0,chem:"green",events:[],timer:0,chain:null};
+
+function simMyStarters(){
+  return S.starters.map(uid=>uid?SGO(uid):null).filter(Boolean);
+}
+function actionPhrase(p,side){
+  const who=side===0?"Вы":sim.oppName;
+  const nm=p?esc(p.name):(side===0?"Ваш игрок":"игрок соперника");
+  const acts=[
+    `Сделал передачу`, `Дриблинг через центр`, `Отдал пас на фланг`, `Борется за мяч`,
+    `Отдал разрезающий пас`, `Принял мяч в центре поля`, `Навесил в штрафную`,
+    `Обыграл соперника`, `Отдал дальний пас`, `Сместился с фланга в центр`, `Разыграл комбинацию накоротке`
+  ];
+  return who+": "+nm+" "+(acts[Math.floor(Math.random()*acts.length)]);
+}
+/* start a new attack chain occupying D game-minutes (5..15) */
+function chainBegin(mFrom){
+  const D=5+Math.floor(Math.random()*11);   // 5..15 game minutes
+  sim.chain={start:mFrom, end:mFrom+D, side:Math.random()<0.5?0:1, stepIdx:-1};
+}
+/* resolve end of a chain -> a goal-moment */
+function chainResolve(c){
+  const m=Math.floor(c.end);
+  const diff=sim.myRating-sim.oppRating;
+  if(c.side===0){ // my attack
+    const keeper=simMyStarters().find(p=>p.pos==="GK");
+    simEvent({m,txt:`🟢 Голевой момент у ваших ворот: ${actionGoldMoment()} удару по воротам ${sim.oppName}.`});
+    const chance=0.30+Math.max(0,diff)*0.012;
+    if(Math.random()<chance){
+      sim.myGoals++; simEvent({m,txt:`⚽ ГОЛ! Ваша команда забивает — ${sim.myGoals}:${sim.oppGoals}`});
+    } else {
+      const save=Math.random()<0.4?"вратарь отражает!":"мяч уходит мимо!";
+      simEvent({m,txt:`🧤 ${save} ${sim.oppName} отбивает опасный удар.`});
+    }
+  } else { // opp attack
+    simEvent({m,txt:`🔵 Голевой момент у ворот ${sim.oppName}: удар по воротам Вашей команды.`});
+    const chance=0.30+Math.max(0,-diff)*0.012;
+    if(Math.random()<chance){
+      sim.oppGoals++; simEvent({m,txt:`⚽ ${sim.oppName} забивает — ${sim.myGoals}:${sim.oppGoals}`});
+    } else {
+      simEvent({m,txt:`🧤 Ваш вратарь спасает! Опасный момент с нейтрализован.`});
+    }
+  }
+}
+function actionGoldMoment(){ return "острому"; }
+function pickScorer(mine){
+  const starters=simMyStarters();
+  if(!starters.length) return null;
+  const attackers=starters.filter(p=>lineOf(p.pos)==="ATT").concat(starters).slice(0,5);
+  return attackers[Math.floor(Math.random()*attackers.length)];
+}
+function simulateStart(oppName,oppRating,mode){
+  sim={running:true,mode:mode||"бот",myName:"Вы",oppName,myGoals:0,oppGoals:0,gameMin:0,
+    myRating:Math.round(squadRating()),oppRating:Math.round(oppRating),chem:teamChem.glow,
+    events:[{m:0,txt:"🚩 Игра началась!"}],timer:0,chain:null};
+  chainBegin(0);
+  return sim;
+}
+function simEvent(line){
+  sim.events.unshift(line);
+  if(sim.events.length>25) sim.events.pop();
+}
+function simStep(){
+  if(!sim.running) return;
+  sim.gameMin += SIM_REAL_TO_GAME*0.12/60; // 12 сек игры за 0.12 реальной секунды
+  const m=Math.floor(sim.gameMin);
+  const c=sim.chain;
+  // chain ended -> resolve goal-moment, then open next chain
+  if(c && sim.gameMin>=c.end){
+    chainResolve(c);
+    if(sim.gameMin>=90){ sim.gameMin=90; simFinishNow(); return; }
+    chainBegin(sim.gameMin);
+    // silence between chains: skip buildup, render only
+    simRenderInto();
+    return;
+  }
+  // inside chain: release a buildup event at ~40% and ~70% of the window
+  if(c){
+    const f=(sim.gameMin-c.start)/(Math.max(0.001,c.end-c.start));
+    const idx= f<0.6?0:1;
+    if(idx>c.stepIdx){
+      c.stepIdx=idx;
+      const side=c.side;
+      const p=(side===0?Math.random()<0.5?pickScorer(true):simMyStarters()[Math.floor(Math.random()*simMyStarters().length)]
+                   : pickScorer(false)) ;
+      simEvent({m,txt:actionPhrase(p,side)});
+    }
+  }
+  if(sim.gameMin>=90){
+    sim.gameMin=90; simFinishNow(); return;
+  }
+  simRenderInto();
+}
+function simFinishNow(){
+  if(!sim.running) return;
+  sim.running=false;
+  if(sim.timer) clearInterval(sim.timer);
+  sim.gameMin=Math.max(sim.gameMin,90);
+  finishSimMatch();
+}
+function startSimTick(){
+  if(sim.timer) clearInterval(sim.timer);
+  // each tick advances game time; pace chosen so 90 min takes some real time
+  sim.timer=setInterval(simStep,120);
+}
+/* called by page to advance; render text feed */
+function simRenderInto(){
+  const v=el("simEvents"); if(v) v.innerHTML=sim.events.slice(0,12).map(e=>`<div><b>${String(e.m).padStart(2,"0")}′</b> — ${e.txt}</div>`).join("");
+  const clock=el("simClock"); if(clock) clock.textContent=String(Math.min(90,Math.floor(sim.gameMin))).padStart(2,"0")+"′";
+  const score=el("simScore"); if(score) score.textContent=sim.myGoals+" : "+sim.oppGoals;
+}
+function finishSimMatch(){
+  const won=sim.myGoals>sim.oppGoals, draw=sim.myGoals===sim.oppGoals;
+  const target=sim.oppRating;
+  const mode=sim.mode||"бот";
+  const sbonus=starterBonus();
+  let coins=0, xp=0;
+  if(mode==="бот"){
+    coins=won?Math.round(120+target*0.8):draw?60:30;
+    xp=won?15:draw?8:4;
+    if(won||draw)S.credits+=coins;
+  } else if(mode==="арена"){
+    if(won){
+      const pts=10+Math.floor(S.arenaWins/3);
+      S.trophies+=pts; S.arenaWins++; S.arenaStreak++;
+      if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak;
+      coins=Math.round(80+target*0.8); S.credits+=coins; xp=12;
+    } else { S.arenaStreak=0; xp=4; }
+  } else { xp=3; }
+  // apply event bonuses from starter cards (coins %, xp %)
+  if(won&&sbonus.coins>0){ const add=Math.round(coins*sbonus.coins/100); S.credits+=add; coins+=add; }
+  if(sbonus.xp>0){ const add=Math.round(xp*sbonus.xp/100); xp+=add; }
+  S.xp+=xp;
+  checkLevelUp();
+  const type=mode==="арена"?"арена":mode==="бот"?"бот":"товарищеский";
+  pushMatch(sim,type,won); save();
+  if(mode==="арена"){
+    currentPage="arena"; renderNav(); render();
+    const r=el("arenaResult"); if(r)r.innerHTML=resultHTML(sim,"Арена",won);
+    return;
+  }
+  if(mode==="бот"){
+    botResult={oppName:sim.oppName,myGoals:sim.myGoals,oppGoals:sim.oppGoals,myR:sim.myRating,oppRating:sim.oppRating,chem:sim.chem};
+  }
+  render();
+}
+let botResult=null;
+function startBotMatch(){
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  const opps=["⚙️ Мегатрон","🤖 Робо-Юн","📡 ТактоБот","🦾 Киборг-Халвер","🧠 НейроБот"];
+  const oppName=opps[Math.floor(Math.random()*opps.length)];
+  const myR=squadRating();
+  const target=Math.round(60+(myR-70)*1.1*(0.55+Math.random()*0.4));
+  botResult=null;
+  simulateStart(oppName,target,"бот");
+  startSimTick();
+  currentPage="bot"; renderNav(); render();
+}
+
+/* ============ ARENA ============ */
+function opponentRating(){ return Math.min(90, Math.max(60, 68+S.arenaWins*0.9+(Math.random()*8-4))); }
+const OPP_NAMES=["РБ Лейпциг","Спортинг","Бенфика","Брюгге","Галатасарай","Айнтрахт","Шахтёр"];
+function playArena(){
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  const oppR=opponentRating();
+  const oppName=OPP_NAMES[Math.floor(Math.random()*OPP_NAMES.length)] + " ("+oppR+")";
+  simulateStart(oppName,oppR,"арена");
+  startSimTick();
+  currentPage="arena"; renderNav(); render();
+}
+function friendly(){
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  const oppR=Math.round(60+Math.random()*25);
+  simulateStart("Товарищ-команда ("+oppR+")",oppR,"товарищеский");
+  startSimTick();
+  currentPage="arena"; renderNav(); render();
+}
+function resultHTML(res,title,won){
+  const draw=res.myGoals===res.oppGoals;
+  const col=draw?"var(--gold)":won?"var(--green)":"var(--red)";
+  return `<h3>${title}: ${res.myGoals}:${res.oppGoals} <span style="color:${col}">${draw?"Ничья":won?"Победа":"Поражение"}</span></h3>
+  <div class="small">Ваш рейтинг ${res.myR.toFixed(1)} против ${res.oppRating}. Химия команды: <b>${res.chem}</b>.</div>`;
+}
+
+/* ============ PACKS ============ */
+function openPack(tier){
+  const n=tier==="jumbo"?5:3;
+  const cards=[];
+  for(let i=0;i<n;i++){
+    const r=Math.random(); let min=72;
+    if(tier==="jumbo"){ if(r<0.05)min=84; else if(r<0.18)min=78; }
+    else { if(r<0.04)min=83; else if(r<0.12)min=77; }
+    const cands=GLOBAL_POOL.filter(p=>p.ovr>=min);
+    const p=cands.length?cands[Math.floor(Math.random()*cands.length)]:GLOBAL_POOL[Math.floor(Math.random()*GLOBAL_POOL.length)];
+    S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
+    cards.push(p);
+  }
+  S.packOpens++; S.xp+=n; checkLevelUp(); save(); refreshRes(); return cards;
+}
+function claimCard(){
+  const now=Date.now();
+  if(S.lastClaim&&now-S.lastClaim<20*60*1000){ const m=Math.ceil((20*60*1000-(now-S.lastClaim))/60000); toast("Бесплатная карта через "+m+" мин"); return; }
+  S.lastClaim=now;
+  const p=GLOBAL_POOL[Math.floor(Math.random()*GLOBAL_POOL.length)];
+  S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
+  S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("🎴 Бесплатная карта: "+p.name,"#34d399");
+}
+function daily(){
+  const today=new Date().toDateString();
+  if(S.lastDaily===today){ toast("Дневная награда уже получена"); return; }
+  S.lastDaily=today; S.credits+=500; S.xp+=5; checkLevelUp(); save(); refreshRes(); toast("💰 +500 кредитов","#fbbf24");
+}
+
+/* ============ LEVEL / RANK ============ */
+function xpNeed(lv){ return Math.floor(40*lv*Math.pow(1.18,lv/5)); }
+function levelName(lv){ if(lv>=30)return"Легенда"; if(lv>=20)return"Профессионал"; if(lv>=12)return"Опытный"; if(lv>=5)return"Начинающий"; return"Новичок"; }
+function checkLevelUp(){ while(S.xp>=xpNeed(S.level)){ S.xp-=xpNeed(S.level); S.level++; toast("📈 Уровень "+S.level+"!","#fbbf24"); } }
+
+/* ============ MINIGAMES ============ */
+function flip(){ if(S.credits<100){ toast("Нужно минимум 100 кредитов"); return; } const now=Date.now(); if(now-S.lastFlip<3000){ toast("Подождите секунду"); return; } S.lastFlip=now; const win=Math.random()<0.5; if(win){ S.credits+=Math.round(100*0.9); toast("🪙 Орёл! +90","#34d399"); } else { S.credits-=100; toast("🔻 Решка... −100","#f87171"); } S.xp+=1; checkLevelUp(); save(); refreshRes(); render(); }
+function gamble(){ if(S.credits<200){ toast("Нужно минимум 200 кредитов"); return; } const stake=Math.min(500,Math.floor(S.credits/2)); const win=Math.random()<0.45; if(win){ const pr=Math.round(stake*1.9); S.credits+=pr; toast("🎰 Выигрыш +"+pr,"#34d399"); } else { S.credits-=stake; toast("🎰 Проигрыш −"+stake,"#f87171"); } S.xp+=2; checkLevelUp(); save(); refreshRes(); render(); }
+function rob(){ if(S.credits<50){ toast("Мало кредитов"); return; } const win=Math.random()<0.5; const am=Math.round(100+Math.random()*300); if(win){ S.credits+=am; S.xp+=3; toast("🦹 Выкрал "+am+" кредитов","#34d399"); } else { S.credits-=Math.round(am*0.6); toast("🚨 Попался! −"+Math.round(am*0.6),"#f87171"); } checkLevelUp(); save(); refreshRes(); render(); }
+
+/* ============ BUY / SELL ============ */
+function buyById(pid){ const p=GLOBAL_POOL.find(x=>x.id===pid); if(!p)return false; if(S.credits<p.val){ toast("Недостаточно кредитов ("+fmt(p.val)+")"); return false; } S.credits-=p.val; S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0}); S.xp+=2; checkLevelUp(); save(); refreshRes(); return true; }
+function sell(uid){ const i=S.club.findIndex(c=>c.uid===uid); if(i<0)return; if(S.starters.includes(uid)){ toast("Сначала уберите из основного состава"); return; } if(benchList().includes(uid)){ toast("Сначала уберите со скамейки"); return; } const c=S.club[i]; const p=SGO(uid); if(!p)return; S.club.splice(i,1); const price=Math.round(p.val*0.55); S.credits+=price; S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("Продано: "+p.name+" +"+fmt(price),"#94a3b8"); }
+
+/* ============ SQUAD / BENCH ============ */
+function clearSlot(idx){ S.starters[idx]=null; save(); closeModal(); render(); toast("Слот очищен"); }
+function placePlayer(idx,uid){ S.starters.forEach((u,i)=>{ if(u===uid)S.starters[i]=null; }); S.starters[idx]=uid; if(Array.isArray(S.bench))S.bench=S.bench.filter(u=>u!==uid); save(); closeModal(); render(); toast("Игрок размещён"); }
+function benchIn(uid){ if(!Array.isArray(S.bench))S.bench=[]; if(S.bench.length>=5){ toast("Скамейка полна (макс 5)"); return; } S.starters=S.starters.map(x=>x===uid?null:x); S.bench.push(uid); save(); closeModal(); render(); toast("На скамейку"); }
+function benchOut(uid){ if(!Array.isArray(S.bench))S.bench=[]; S.bench=S.bench.filter(u=>u!==uid); const idx=S.starters.findIndex(x=>!x); if(idx>=0)S.starters[idx]=uid; else S.bench.push(uid); save(); render(); toast("В основной состав"); }
+/* picker for bench slot bi (or -1 to add). choose -> place on bench; occupied -> move to a free starter slot */
+function squadClickBench(bi){
+  const bench=benchList();
+  const curEl= bi>=0? bench[bi] : null;
+  const inUse=[...(S.starters||[]),...benchList()];
+  const options=curEl? S.club.filter(c=>c.uid===curEl) : S.club.filter(c=>!inUse.includes(c.uid));
+  const allForPick= curEl ? benchList() : S.club.filter(c=>!inUse.includes(c.uid));
+  let html=`<div class="panel"><h3>Скамейка (${bench.length}/5)</h3>`;
+  if(curEl){ const p=SGO(curEl); html+=`<button class="btn primary small" onclick="benchToStart('${curEl}')">➡ В основной (${p?p.name:""})</button><br>`; }
+  html+=`<div class="pcards" style="max-height:300px;overflow:auto">`;
+  allForPick.forEach(c=>{ const p=SGO(c.uid); if(!p)return;
+    if(curEl&&c.uid===curEl){ html+=`<div ${cardTag(p,"pick")} onclick="benchOut('${c.uid}')">${cardInner(p)}<div class="c-pick" style="color:var(--gold)">→ освободить слот</div></div>`; }
+    else { html+=`<div ${cardTag(p,"pick")} onclick="benchIn('${c.uid}')">${cardInner(p)}<div class="c-pick">→ на скамейку</div></div>`; }
+  });
+  if(!allForPick.length)html+='<div class="small">Нет свободных карт</div>';
+  html+=`</div></div>`;
+  showModal(html);
+}
+function benchToStart(uid){ if(!Array.isArray(S.bench))S.bench=[]; S.bench=S.bench.filter(u=>u!==uid); const idx=S.starters.findIndex(x=>!x); if(idx>=0){ S.starters[idx]=uid; save(); closeModal(); render(); toast("Переведён в основной состав"); } else { toast("Нет свободных слотов старта"); } }
+function squadClick(idx){
+  const inUse=[...(S.starters||[]),...benchList()];
+  const options=S.club.filter(c=>!inUse.includes(c.uid));
+  const pos=idx>=0?formationOrder()[idx]:"скамейку";
+  const cur=idx>=0?S.starters[idx]:null;
+  let html=`<div class="panel"><h3>Выберите игрока — ${pos}</h3>`;
+  if(cur){ const p=SGO(cur); html+=`<button class="btn danger small" onclick="clearSlot(${idx})">Убрать (${p.name})</button><br>`; }
+  html+=`<div class="pcards" style="max-height:300px;overflow:auto">`;
+  options.forEach(c=>{ const p=SGO(c.uid); if(!p)return;
+    if(idx<0){ html+=`<div ${cardTag(p,"pick")} onclick="benchIn('${c.uid}')">${cardInner(p)}<div class="c-pick">→ на скамейку</div></div>`; }
+    else { const m=p.pos===pos?1:0; html+=`<div ${cardTag(p,"pick")} onclick="placePlayer(${idx},'${c.uid}')">${cardInner(p)}<div class="c-pick">${m?"<span style='color:var(--green)'>✓ Подходит</span>":"Позиция: "+p.pos}</div></div>`; }
+  });
+  if(!options.length)html+='<div class="small">Нет свободных игроков</div>';
+  html+=`</div></div>`; showModal(html);
+}
+function setFormation(f){ S.formation=f; const order=formationOrder(); const owned=S.starters.filter(Boolean); const newLine=[]; const used=new Set(); for(const pos of order){ let bi=-1; for(let j=0;j<owned.length;j++){ if(used.has(j))continue; if(formationOf(owned[j])===pos){bi=j;break;} } if(bi<0){ for(let j=0;j<owned.length;j++){ if(!used.has(j)){bi=j;break;} } } if(bi>=0){used.add(bi);newLine.push(owned[bi]);} else newLine.push(null); } while(newLine.length<11)newLine.push(null); S.starters=newLine; save(); render(); toast("Схема "+f); }
+function formationOf(uid){ const p=SGO(uid); return p?p.pos:null; }
+function showModal(html){ let m=document.getElementById("modal"); if(!m){ m=document.createElement("div"); m.id="modal"; m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;z-index:60;overflow:auto"; document.body.appendChild(m); } m.innerHTML=`<div style="max-width:620px;width:100%"><div style="text-align:right"><button class="btn small" onclick="closeModal()">✕ Закрыть</button></div>${html}</div>`; m.style.display="flex"; }
+function closeModal(){ const m=document.getElementById("modal"); if(m)m.style.display="none"; }
+
+/* ============ PAGES ============ */
+const PAGES=["dashboard","club","squad","formations","bot","pack","market","arena","minigames","rank","leaderboard"];
+let currentPage="dashboard";
+const NAV_LABEL={dashboard:"🏠 Главная",club:"🎒 Клуб",squad:"⚽ Состав",formations:"📋 Расстановки",bot:"🤖 Бот-матч",pack:"📦 Паки",market:"🏷 Рынок",arena:"🏆 Арена",minigames:"🎲 Развлечения",rank:"⭐ Прогресс",leaderboard:"🏅 Лидеры"};
+function page(name){ currentPage=name; renderNav(); render(); window.scrollTo(0,0); }
+function renderNav(){ const n=el("nav"); n.innerHTML=""; for(const p of PAGES){ const b=document.createElement("button"); b.textContent=NAV_LABEL[p]; b.className=p===currentPage?"active":""; b.onclick=()=>page(p); n.appendChild(b); } }
+function refreshRes(){ el("rCredits").textContent=fmt(S.credits); el("rCount").textContent=S.club.length; el("rLevel").textContent=S.level; el("rTrophies").textContent=S.trophies; }
+function render(){
+  const c=el("content");
+  const fns={dashboard:viewDash,club:viewClub,squad:viewSquad,formations:viewFormations,bot:viewBot,pack:viewPack,market:viewMarket,arena:viewArena,minigames:viewMinigames,rank:viewRank,leaderboard:viewLeaderboard};
+  c.innerHTML=fns[currentPage]();
+  refreshRes();
+}
+function cardTag(p,extra){ const r=rarityKey(p.ovr); const ev=p.evt?evtMeta(p.evt):null; const evCls=ev&&ev.evt?" evt":""; const xt=extra?" "+extra:""; const st=ev&&ev.evt?`--eg:${ev.accent};background:${ev.bg};border-color:${ev.bd};${ev.glow?`box-shadow:${ev.glow}`:""}`:""; return `class="card rar-${r}${evCls}${xt}"${st?` style="${st}"`:""}`; }
+function cardInner(p){ const r=rarityKey(p.ovr); const src=portraitFor(p); const ev=p.evt?evtMeta(p.evt):null;
+  const gems=(ev&&ev.evt)?`<span class="gem-l"></span><span class="gem-r"></span>`:"";
+  const evLine=(ev&&ev.evt)?`<div class="c-evt"><span class="c-evt-gem"></span>${esc(ev.name)}${p.ovrBase&&p.ovr>p.ovrBase?` <span class="c-evt-plus">+${p.ovr-p.ovrBase}</span>`:""}<span class="c-evt-gem"></span></div>`:"";
+  let evtsLine="";
+  if(p.evts&&p.evts.length>1){ evtsLine=`<div class="c-evt c-evt2">${p.evts.slice(1).map(e=>esc(evtMeta(e).name)).join(" · ")}</div>`; }
+  let bonusLine="";
+  if(p.bonus&&(p.bonus.coins||p.bonus.xp||p.bonus.chem)){
+    const parts=[];
+    if(p.bonus.coins)parts.push(`💵 +${p.bonus.coins}% наград`);
+    if(p.bonus.xp)parts.push(`⭐ +${p.bonus.xp}% опыта`);
+    if(p.bonus.chem)parts.push(`🧪 +${p.bonus.chem} хим.`);
+    bonusLine=`<div class="c-bonus">${parts.join(" · ")}</div>`;
+  }
+  return `<div class="c-top"><div class="c-league">${esc(p.league||"FC27")}</div><div class="c-rating">${p.ovr}</div></div>${gems}<div class="c-photo"><img src="${src}" alt="" loading="lazy"><div class="c-rating-float">${p.ovr}</div></div><div class="c-body"><span class="c-nation">${natFlag(p.nat)}</span><div class="c-name">${esc(p.name)}</div><div class="c-pos">${p.pos}</div></div><div class="c-foot"><span class="c-club">${esc(p.clubName)}</span><span class="c-price">${fmt(p.val)} <span class="coin">¢</span></span></div>${evLine}${evtsLine}${bonusLine}`; }
+function cardHTML(p,ownUid,showSell){ const sell=showSell&&ownUid?`<div class="c-sell"><button class="btn danger small" style="width:100%" onclick="sell('${ownUid}')">Продать ${fmt(Math.round(p.val*0.55))} <span class="coin">¢</span></button></div>`:""; return `<div ${cardTag(p)}>${cardInner(p)}${sell}</div>`; }
+
+/* ============ VIEWS ============ */
+function formationLines(f){
+  // group formation dict keys into display order by line
+  const out=[];
+  const g=f.GK?"1. Вратарь: "+f.GK+" GK":"";
+  const def=[],mid=[],att=[];
+  Object.keys(f).forEach(k=>{
+    if(k==="GK")return;
+    const pos=lineOf(k);
+    if(pos==="DEF")def.push(k+(f[k]>1?"×"+f[k]:""));
+    else if(pos==="MID")mid.push(k+(f[k]>1?"×"+f[k]:""));
+    else att.push(k+(f[k]>1?"×"+f[k]:""));
+  });
+  return {g, def:def.join(" "), mid:mid.join(" "), att:att.join(" ")};
+}
+function viewFormations(){
+  computeChemistryNow();
+  const grp={"Защита (4)":[],"Атака (3)":[],"Защита (3)":[],"Защита (5)":[]};
+  let back4=[],back3=[],back5=[];
+  Object.keys(FORMATIONS).forEach(n=>{
+    const v=FORMATIONS[n];
+    const cb=v.CB||0; const lb=(v.LB||0)+(v.LWB||0)+(v.RB||0)+(v.RWB||0);
+    if(cb===2)back4.push(n); else if(cb===3&&!lb)back3.push(n); else if(cb===3&&lb)back5.push(n); else back4.push(n);
+  });
+  const block=(list,label)=>`<div class="panel"><h3>${label}</h3><div class="formgrid">${list.map(n=>`<div class="formcell ${n===S.formation?"active":""}" onclick="pickFormation('${n}')"><div class="fname">${esc(n)}</div></div>`).join("")}</div></div>`;
+  return `<div class="panel"><h3>📋 Расстановки FC27</h3>
+    <div class="small">Выберите расстановку — слоты стартового состава подстроятся под неё. Текущая: <b style="color:var(--accent)">${esc(S.formation)}</b></div>
+    <button class="btn primary" style="margin-top:8px" onclick="page('squad')">← Вернуться к составу</button></div>
+  ${block(back4,"Защита 4")}
+  ${block(back3,"Защита 3")}
+  ${block(back5,"Защита 5")}`;
+}
+function pickFormation(n){ if(!FORMATIONS[n])return; setFormation(n); page('squad'); }
+function chemDot(g){ return g===3?"c-green":g===2?"c-amber":"c-red"; }
+function viewDash(){
+  computeChemistryNow(); const myR=squadRating();
+  const claimNow=!S.lastClaim||(Date.now()-S.lastClaim>=20*60*1000);
+  const g=teamChem.glow;
+  return `<div class="panel"><h3>Приветствие, ${esc(S.name)}</h3>
+  <div class="grid stats">
+    <div class="statc"><div class="k">Рейтинг состава</div><div class="v" style="color:var(--accent)">${Math.round(myR)}</div></div>
+    <div class="statc"><div class="k">Химия команды</div><div class="v" style="color:${g==="green"?"var(--green)":g==="yellow"?"var(--gold)":"var(--red)"}">${teamChem.score} · ${g==="green"?"зелёная":g==="yellow"?"жёлтая":"красная"}</div></div>
+    <div class="statc"><div class="k">Кредиты</div><div class="v" style="color:var(--gold)">${fmt(S.credits)}</div></div>
+    <div class="statc"><div class="k">Уровень</div><div class="v">${S.level} · ${levelName(S.level)}</div></div>
+  </div></div>
+  <div class="panel"><h3>🚀 Действия</h3>
+    <button class="btn gold" onclick="daily();render()">💰 Дневная награда (+500)</button>
+    <button class="btn primary" ${claimNow?"":"disabled"} onclick="claimCard();render()">🎴 Забрать карту ${claimNow?"(готово)":"(через 20 мин)"}</button>
+    <button class="btn" onclick="page('pack')">📦 Открыть пак</button>
+    <button class="btn" onclick="page('arena')">🏆 Арена</button>
+    <button class="btn" onclick="page('bot')">🤖 Бот-матч</button>
+  </div>
+  <div class="panel"><h3>⚽ Стартовый состав (${S.starters.filter(Boolean).length}/11)</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+    ${S.starters.map((uid,i)=>{ const p=uid?SGO(uid):null; if(!p)return `<span class="sub">${i+1}: пусто</span>`; const g2=chemistryCache[i]||2; return `<span style="font-size:12px">${p.pos} · <b>${esc(p.name)}</b> <span class="chemdot ${chemDot(g2)}"></span></span>`; }).join(" ")}
+    </div>
+    <div style="margin-top:10px"><button class="btn" onclick="page('squad')">Управлять составом</button></div>
+  </div>
+  <div class="panel"><h3>📜 Последние матчи</h3>
+    ${S.history.length?S.history.slice(0,5).map(h=>`<div class="match-card"><div class="score"><span>${h.type}</span><span>${h.my}:${h.opp}</span><span style="color:${h.won?"var(--green)":"var(--red)"}">${h.won?"Победа":"Поражение"}</span></div></div>`).join(""):'<div class="small">Пока нет матчей</div>'}
+  </div>`;
+}
+function viewClub(){
+  const arr=benchList();
+  const bySort=[...S.club].sort((a,b)=>{ const pa=SGO(a.uid),pb=SGO(b.uid); return (pb?pb.ovr:0)-(pa?pa.ovr:0); });
+  return `<div class="panel"><h3>🎒 Клуб — ${S.club.length} карт (всего в игре ${GLOBAL_POOL.length})</h3>
+  <div class="pcards">${bySort.map(c=>{ const p=SGO(c.uid); return p?cardHTML(p,c.uid,true):"";}).join("")||'<div class="small">Пусто</div>'}</div></div>`;
+}
+/* squad slots derive from the selected FC27 formation */
+function starterPositions(){ return formationOrder(); }
+function viewSquad(){
+  computeChemistryNow();
+  const g=teamChem.glow;
+  const bench=benchList();
+  const inCount=S.starters.filter(Boolean).length;
+  const order=formationOrder();
+  const slotHTML=(uid,i,pos)=>{
+    const p=uid?SGO(uid):null; const cg=uid?chemistryCache[i]||2:1;
+    const line=i===0?"Вратарь":i<=4?"Защита":i<=8?"Полузащита":"Атака";
+    return `<div class="srow"><div class="sline">${line}</div>
+      <div class="pcell ${p?"":"empty"}" onclick="squadClick(${i})">
+        ${p?`<div class="nm">${esc(p.name)}</div><div class="ovr" style="font-size:15px">${p.ovr}</div><div class="cl">${p.pos} · ${esc(p.clubName)}</div><div><span class="chemdot ${chemDot(cg)}"></span></div>`:`<div class="pos">${pos}</div><div class="nm" style="color:var(--muted)">пусто</div>`}
+      </div></div>`;
+  };
+  const benchSlotHTML=(uid,bi)=>{
+    const p=uid?SGO(uid):null;
+    return `<div class="srow"><div class="pcell ${p?"":"empty"}" onclick="squadClickBench(${bi})">
+      ${p?`<div class="nm">${esc(p.name)}</div><div class="ovr" style="font-size:15px">${p.ovr}</div><div class="cl">${p.pos} · ${esc(p.clubName)}</div>`:`<div class="nm" style="color:var(--muted)">скамейка</div>`}
+    </div></div>`;
+  };
+  return `
+  <div class="squad-wrap">
+    <div class="squad-bench">
+      <div class="panel" style="margin-bottom:0"><h3>🪑 Скамейка (${bench.length}/5)</h3>
+        <div class="small">Половина статов, автозелёная химия.</div>
+        <div style="margin-top:8px">
+          ${[0,1,2,3,4].map(bi=>benchSlotHTML(bench[bi],bi)).join("")}
+          ${bench.length<5?`<button class="btn small" onclick="squadClickBench(-1)">➕ Добавить</button>`:""}
+        </div>
+      </div>
+    </div>
+    <div class="squad-pitch">
+      <div class="panel" style="margin-bottom:0"><h3>⚽ Стартовый состав (${inCount}/11)</h3>
+        <div style="margin-top:4px" class="small">Расстановка: <b style="color:var(--accent)">${esc(S.formation)}</b></div>
+        <div class="legend" style="margin-top:6px">
+          <span><span class="chemdot c-red"></span> Красное</span><span><span class="chemdot c-amber"></span> Жёлтое</span><span><span class="chemdot c-green"></span> Зелёное</span>
+          <span>Химия: <b style="color:${g==="green"?"var(--green)":g==="yellow"?"var(--gold)":"var(--red)"}">${teamChem.score} (${g==="green"?"зелёная":g==="yellow"?"жёлтая":"красная"})</b></span>
+          <span>Рейтинг: <b>${Math.round(squadRating())}</b></span>
+        </div>
+        <div class="tabs-chem" style="margin-top:8px">
+          <button class="btn small" onclick="page('formations')">📋 Выбрать расстановку (FC27)</button>
+        </div>
+        <div style="margin-top:10px">
+          ${order.map((pos,i)=>slotHTML(S.starters[i],i,pos)).join("")}
+        </div>
+        <div class="small" style="margin-top:8px">Клик по слоту, чтобы выбрать игрока.</div>
+      </div>
+    </div>
+  </div>`;
+}
+function viewBot(){
+  const filled=S.starters.filter(Boolean).length;
+  let inner;
+  if(sim.running && sim.mode==="бот"){
+    inner=`<div class="panel"><h3>🤖 Матч: <span style="color:var(--gold)">${sim.oppName}</span></h3>
+    <div class="sim-hud">
+      <span class="sim-team">Вы</span>
+      <span class="sim-score"><span id="simScore">0 : 0</span></span>
+      <span class="sim-team">${sim.oppName}</span>
+    </div>
+    <div class="sim-clock" id="simClock">00′</div>
+    <div class="small" style="margin-top:6px">Текстовая симуляция: матч (90 игровых минут) идёт ~7 минут реального времени.</div>
+    <div class="sim-events" id="simEvents"></div>
+    <button class="btn" onclick="simFinishNow()">⏭ Завершить матч</button></div>`;
+    setTimeout(()=>simRenderInto(),0);
+  } else if(botResult){
+    const r=botResult; const won=r.myGoals>r.oppGoals, draw=r.myGoals===r.oppGoals;
+    const col=draw?"var(--gold)":won?"var(--green)":"var(--red)";
+    inner=`<div class="panel"><h3>🤖 Итог: <span style="color:var(--gold)">${r.oppName}</span></h3>
+    <div class="score" style="font-size:34px;justify-content:center;gap:20px"><span>Вы</span><span>${r.myGoals}:${r.oppGoals}</span><span>${r.oppName}</span></div>
+    <div style="text-align:center;margin:10px;font-size:22px;font-weight:800;color:${col}">${draw?"Ничья":won?"Победа!":"Поражение"}</div>
+    <div style="text-align:center" class="small">Ваш рейтинг ${r.myR.toFixed(1)} против ${r.oppRating}. Химия: ${r.chem}.</div>
+    <div style="text-align:center;margin-top:10px"><button class="btn primary" onclick="botResult=null;render()">🔁 Сыграть ещё</button></div></div>`;
+  } else {
+    inner=`<div class="panel"><h3>🤖 Матч с ботом</h3>
+    <div class="small">Мгновенный расчёт: статы состава + химия + элемент удачи. Нужен полный состав из 11 игроков.</div>
+    <div class="grid stats" style="margin-top:10px">
+      <div class="statc"><div class="k">Рейтинг</div><div class="v" style="color:var(--accent)">${Math.round(squadRating())}</div></div>
+      <div class="statc"><div class="k">Состав</div><div class="v">${filled}/11</div></div>
+    </div>
+    <div style="margin-top:12px"><button class="btn primary" ${filled<11?"disabled":""} onclick="startBotMatch()">⚽ Начать матч с ботом</button></div>
+    ${filled<11?'<div class="small" style="margin-top:6px;color:var(--red)">Соберите 11 игроков в разделе «Состав»</div>':""}</div>`;
+  }
+  return inner;
+}
+function viewPack(){
+  const now=Date.now(); const claimNow=!S.lastClaim||(now-S.lastClaim>=20*60*1000);
+  return `<div class="panel"><h3>📦 Паки</h3>
+  <button class="btn primary" onclick="buyPack()">🎴 Стандартный (3 карты) — 500</button>
+  <button class="btn gold" onclick="buyPackJumbo()">💎 Джумбо (5 карт) — 1100</button></div>
+  <div class="panel"><h3>🎴 Бесплатная карта</h3>
+  <div class="small">Каждые 20 минут. ${claimNow?"Готово!":"Есть активный таймер."}</div>
+  <button class="btn gold" ${claimNow?"":"disabled"} onclick="claimCard();render()">Забрать карту</button></div>
+  <div class="panel" id="packResult"></div>`;
+}
+function buyPack(){ if(S.credits<500){ toast("Нужно 500"); return; } S.credits-=500; renderPackResult(openPack("standard")); save(); refreshRes(); }
+function buyPackJumbo(){ if(S.credits<1100){ toast("Нужно 1100"); return; } S.credits-=1100; renderPackResult(openPack("jumbo")); save(); refreshRes(); }
+function renderPackResult(cards){ const r=el("packResult"); if(!r)return; r.innerHTML=`<h3>Открыто: ${cards.length}</h3><div class="pcards">${cards.map(p=>cardHTML(p,null,false)).join("")}</div>`; r.scrollIntoView(); }
+function viewMarket(){
+  return `<div class="panel"><h3>🏷 Рынок игроков</h3>
+  <div class="small">Покупка конкретного игрока без рандома. Ищите по имени, фильтруйте по клубу и стране.</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">
+    <input id="mkQ" type="text" placeholder="🔎 Имя игрока..." oninput="renderMarket()" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px;flex:1;min-width:130px">
+    <select id="mkPos" onchange="renderMarket()" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px"><option value="">Все позиции</option>${POSITIONS.map(p=>`<option>${p}</option>`).join("")}</select>
+    <select id="mkClub" onchange="renderMarket()" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px"><option value="">Все клубы</option>${Object.keys(CLUBS).map(c=>`<option value="${c}">${CLUBS[c].n}</option>`).join("")}</select>
+    <select id="mkNat" onchange="renderMarket()" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px"><option value="">Все страны</option>${NATIONS.map(n=>`<option>${n}</option>`).join("")}</select>
+  </div>
+  <div class="small" style="margin-bottom:6px" id="mkCount"></div>
+  <div id="mkList" class="pcards"></div></div>`;
+}
+function nationList(){ const s=new Set(); GLOBAL_POOL.forEach(p=>{ if(p.nat)s.add(p.nat); }); return [...s]; }
+function renderMarket(){ const list=el("mkList"); if(!list)return; let arr=[...GLOBAL_POOL]; const q=(el("mkQ")?el("mkQ").value:"").trim().toLowerCase(); const pos=el("mkPos").value,club=el("mkClub").value,nat=el("mkNat").value;
+  if(q)arr=arr.filter(p=>(p.name||"").toLowerCase().includes(q)||(p.clubName||"").toLowerCase().includes(q));
+  if(pos)arr=arr.filter(p=>p.pos===pos); if(club)arr=arr.filter(p=>p.club===club); if(nat)arr=arr.filter(p=>p.nat===nat); arr.sort((a,b)=>b.ovr-a.ovr);
+  const cnt=el("mkCount"); if(cnt)cnt.textContent="Найдено: "+arr.length;
+  list.innerHTML=arr.slice(0,60).map(p=>`<div ${cardTag(p)}>${cardInner(p)}<div class="c-sell"><button class="btn primary small" style="width:100%" onclick="buy('${p.id}')">Купить ${fmt(p.val)} <span class="coin">¢</span></button></div></div>`).join("")+(arr.length>60?'<div class="small" style="grid-column:1/-1">Показаны первые 60 из '+arr.length+' (уточните фильтр)</div>':"");
+}
+function buy(pid){ buyById(pid); renderMarket(); render(); }
+function viewArena(){
+  const filled=S.starters.filter(Boolean).length;
+  let live="";
+  if(sim.running && (sim.mode==="арена"||sim.mode==="товарищеский"||sim.mode==="онлайн")){
+    live=`<div class="panel"><h3>⚔ Матч: <span style="color:var(--gold)">${sim.oppName}</span></h3>
+    <div class="sim-hud">
+      <span class="sim-team">Вы</span>
+      <span class="sim-score"><span id="simScore">0 : 0</span></span>
+      <span class="sim-team">${sim.oppName}</span>
+    </div>
+    <div class="sim-clock" id="simClock">00′</div>
+    <div class="small" style="margin-top:6px">Текстовая симуляция. Матч (90 игровых минут) идёт ~7 минут реального времени.</div>
+    <div class="sim-events" id="simEvents"></div>
+    <button class="btn" onclick="simFinishNow()">⏭ Завершить матч</button></div>`;
+    setTimeout(()=>simRenderInto(),0);
+  }
+  return `<div class="panel"><h3>🏆 Арена (против команд лиги)</h3>
+  <div class="grid stats">
+    <div class="statc"><div class="k">Ярлыки</div><div class="v" style="color:var(--gold)">${S.trophies}</div></div>
+    <div class="statc"><div class="k">Победы</div><div class="v">${S.arenaWins}</div></div>
+    <div class="statc"><div class="k">Серия</div><div class="v">${S.arenaStreak}</div></div>
+  </div>
+  <div class="small" style="margin:10px 0">Рейтинг состава: <b>${Math.round(squadRating())}</b>. Нужно 11 игроков.</div>
+  <button class="btn primary" ${filled<11?"disabled":""} onclick="playArena()">⚔ Играть в арене</button>
+  <button class="btn" ${filled<11?"disabled":""} onclick="friendly()">🤝 Товарищеский</button></div>
+  ${live}
+  <div class="panel" id="arenaResult"></div>
+  <div class="panel"><h3>📜 История</h3>
+  ${S.history.slice(0,10).map(h=>`<div class="match-card"><div class="score"><span>${h.type}</span><span><b>${h.my}</b>:${h.opp}</span><span style="color:${h.won?"var(--green)":"var(--red)"}">${h.won?"✅":"❌"}</span></div><div class="small">Рейтинг: вы ${h.myR} · соперник ${h.oppR}</div></div>`).join("")||'<div class="small">История пуста</div>'}</div>`;
+}
+function viewMinigames(){
+  return `<div class="panel"><h3>🎲 Мини-игры</h3><div class="statc"><div class="k">Баланс</div><div class="v" style="color:var(--gold)">${fmt(S.credits)}</div></div></div>
+  <div class="panel"><h3>🪙 Монетка (50/50)</h3><button class="btn" onclick="flip()">Ставка 100</button></div>
+  <div class="panel"><h3>🎰 Гемблинг (45%)</h3><button class="btn gold" onclick="gamble()">Рискнуть</button></div>
+  <div class="panel"><h3>🦹 Ограбление (50%)</h3><button class="btn danger" onclick="rob()">Попытаться</button></div>`;
+}
+function viewRank(){
+  const next=xpNeed(S.level);
+  return `<div class="panel"><h3>⭐ Уровень ${S.level} — ${levelName(S.level)}</h3>
+  <div class="grid stats"><div class="statc"><div class="k">Опыт</div><div class="v">${S.xp} / ${next}</div></div><div class="statc"><div class="k">До уровня</div><div class="v">${next-S.xp}</div></div></div>
+  <div style="height:12px;background:var(--panel2);border-radius:6px;margin-top:12px;overflow:hidden"><div style="height:100%;width:${Math.min(100,S.xp/next*100)}%;background:linear-gradient(90deg,var(--accent),#fff)"></div></div></div>
+  <div class="panel"><h3>🧮 Статистика</h3><table><tr><th>Показатель</th><th>Значение</th></tr>
+  <tr><td>Матчей</td><td>${S.history.length}</td></tr><tr><td>Побед в арене</td><td>${S.arenaWins}</td></tr><tr><td>Ярлыки</td><td>${S.trophies}</td></tr><tr><td>Паков открыто</td><td>${S.packOpens}</td></tr><tr><td>Карт в клубе</td><td>${S.club.length}</td></tr><tr><td>Лучшая серия</td><td>${S.bestStreak}</td></tr></table></div>`;
+}
+function viewLeaderboard(){
+  const ai=["CR7Fan","топ-менеджер","ИмперияМ","GOAT","Тактика","ПакМастер","Ультра","Фанат","Резерв","Легенда"];
+  const all=[{name:S.name+" (вы)",trophies:S.trophies,credits:S.credits,wins:S.arenaWins}];
+  ai.forEach(n=>{ const w=Math.round(S.arenaWins*(0.6+Math.random()*0.9)); all.push({name:n,trophies:w*11+(Math.random()*5|0),credits:Math.round(2000+Math.random()*15000),wins:w}); });
+  const byT=[...all].sort((a,b)=>b.trophies-a.trophies);
+  const byC=[...all].sort((a,b)=>b.credits-a.credits);
+  const myRank=byT.findIndex(x=>x.name.includes("(вы)"))+1;
+  function tbl(arr,key){ return `<table><tr><th>#</th><th>Менеджер</th><th>${key==="trophies"?"Ярлыки":key==="credits"?"Кредиты":"Победы"}</th></tr>${arr.map((x,i)=>`<tr ${x.name.includes("(вы)")?'style="background:rgba(251,191,36,.12)"':""}><td>${i+1}</td><td>${esc(x.name)}</td><td><b>${fmt(x[key])}</b></td></tr>`).join("")}</table>`; }
+  return `<div class="panel"><h3>🏅 Лидеры · ваш ранг по ярлыкам #${myRank}</h3></div>
+  <div class="panel"><h3>🔥 Ярлыки</h3>${tbl(byT,"trophies")}</div>
+  <div class="panel"><h3>💰 Кредиты</h3>${tbl(byC,"credits")}</div>`;
+}
+
+/* ============ ONLINE (Firebase, без общего рынка) ============ */
+const ONLINE_ID_KEY="fut_online_id";
+function onlineId(){ let id=localStorage.getItem(ONLINE_ID_KEY); if(!id){ id="p"+Math.random().toString(36).slice(2,10); localStorage.setItem(ONLINE_ID_KEY,id);} return id; }
+function fb(){ return (window.FB&&FB.ready)?FB:null; }
+
+function clbPid(uid){ const o=S.club.find(c=>c.uid===uid); return o?o.pid:null; }
+function pidPlayer(pid){ return GLOBAL_POOL.find(p=>p.id===pid)||null; }
+function squadPidsForCloud(){ const st=S.starters.map(u=>u?clbPid(u):null); const bn=(S.bench||[]).filter(u=>!S.starters.includes(u)).map(u=>clbPid(u)); return {st,bn,f:S.formation}; }
+function enemyRatingFromPids(st){
+  const ps=(st||[]).map(pid=>pid?pidPlayer(pid):null).filter(Boolean);
+  if(!ps.length) return 60;
+  return Math.min(90, Math.round(ps.reduce((a,p)=>a+p.ovr,0)/ps.length));
+}
+function onlineMySnapshot(){ return {name:S.name, trophies:S.trophies, wins:S.arenaWins, credits:S.credits, rating:Math.round(squadRating()), squad:squadPidsForCloud(), at:Date.now()}; }
+
+async function saveSquadCloud(){
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен (нет сети?)"); return; }
+  try{ await FB.setDoc(FB.doc(FB.db,"players",onlineId()), onlineMySnapshot()); toast("Состав загружен в облако ✅","#34d399"); }
+  catch(e){ toast("Ошибка облака ("+(e.message||"сеть")+")"); console.log(e); }
+}
+function onlineNameSubmit(){
+  const eln=el("onName"); if(!eln) return;
+  const nm=eln.value.trim().slice(0,24)||"Менеджер";
+  S.name=nm; save(); render();
+  toast("Ник сохранён: "+nm); if(window.FB&&FB.ready) saveSquadCloud();
+}
+
+/* матч против состава реального игрока */
+let onlineOpp=null;
+async function onlineOppPick(pid){
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,"players",pid));
+    if(!snap.exists()){ toast("Игрок не найден"); return; }
+    const d=snap.data();
+    const st=d.squad&&d.squad.st?d.squad.st.map(x=>x?String(x):null):[];
+    const rt=enemyRatingFromPids(st);
+    onlineOpp={name:(d.name||"Игрок"), rating:rt};
+    toast("Соперник: "+onlineOpp.name+" (рейтинг "+rt+")");
+    onlineStartMatch();
+  }catch(e){ toast("Ошибка загрузки"); console.log(e); }
+}
+function onlineStartMatch(){
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  if(!onlineOpp){ toast("Сначала выберите соперника"); return; }
+  simulateStart(onlineOpp.name+" (онлайн)", onlineOpp.rating, "онлайн");
+  startSimTick();
+  currentPage="arena"; renderNav(); render();
+}
+
+/* онлайн-лидерборды */
+async function onlineLoadLeaderboard(mine){
+  const box=el("lbOnline"); if(!box) return;
+  if(!(window.FB&&FB.ready)){ box.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; return; }
+  try{
+    const qref=FB.query(FB.collection(FB.db,"players"), FB.orderBy("trophies","desc"), FB.limit(30));
+    const snap=await FB.getDocs(qref);
+    const rows=snap.docs.map(d=>{ const x=d.data(); const isMe=d.id===onlineId(); const has=(x.squad&&x.squad.st&&x.squad.st.some(Boolean)); return {pid:d.id,name:x.name||"?",t:x.trophies||0,w:x.wins||0,c:x.credits||0,r:x.rating||0,isMe,has}; });
+    rows.sort((a,b)=>b.t-a.t);
+    if(!rows.length){ box.innerHTML='<tr><td colspan="6"><div class="small">Пока пусто — нажмите «Сохранить состав в облако».</div></td></tr>'; return; }
+    box.innerHTML= rows.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
+      <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""}</td><td><b>${fmt(x.t)}</b></td><td>${x.w}</td><td>${x.r}</td>
+      <td>${x.isMe?'<span class="small">—</span>':(x.has?`<button class="btn small" onclick="onlineOppPick('${x.pid}')">⚔ Играть</button>`:'<span class="small">нет состава</span>')}</td>
+    </tr>`).join("");
+  }catch(e){ box.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров.</div></td></tr>'; console.log(e); }
+}
+function viewLeaderboard(){
+  const mine=onlineMySnapshot();
+  const ai=["CR7Fan","ИмперияМ","GOAT","Тактика","ПакМастер","Ультра","Фанат","Резерв","Легенда","мега-тренер"];
+  const all=[{name:S.name+" (вы)",trophies:S.trophies,credits:S.credits,wins:S.arenaWins}];
+  ai.forEach(n=>{ const w=Math.round(S.arenaWins*(0.6+Math.random()*0.9)); all.push({name:n,trophies:w*11+(Math.random()*5|0),credits:Math.round(2000+Math.random()*15000),wins:w}); });
+  const byT=[...all].sort((a,b)=>b.trophies-a.trophies);
+  const byC=[...all].sort((a,b)=>b.credits-a.credits);
+  const myRank=byT.findIndex(x=>x.name.includes("(вы)"))+1;
+  function tbl(arr,key){ return `<table><tr><th>#</th><th>Менеджер</th><th>${key==="trophies"?"Ярлыки":key==="credits"?"Кредиты":"Победы"}</th></tr>${arr.map((x,i)=>`<tr ${x.name.includes("(вы)")?'style="background:rgba(251,191,36,.12)"':""}><td>${i+1}</td><td>${esc(x.name)}</td><td><b>${fmt(x[key])}</b></td></tr>`).join("")}</table>`; }
+  setTimeout(()=>onlineLoadLeaderboard(mine),0);
+  return `<div class="panel"><h3>🌐 Онлайн</h3>
+    <div class="small">Соревнование с реальными игроками: сохраните состав в облако, займите место в таблице и играйте против чужих составов. Общего рынка нет.</div>
+    <div style="margin-top:8px"><b>Ваш ник:</b> <input id="onName" type="text" value="${esc(S.name)}" maxlength="24" placeholder="Введите ник..." style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px;margin-left:6px"></div>
+    <div style="margin-top:10px"><button class="btn primary" onclick="onlineNameSubmit()">💾 Сохранить ник + состав в облако</button></div>
+    <div class="small" style="margin-top:6px">Ваш рейтинг: <b>${mine.rating}</b>, ярлыки: <b>${mine.trophies}</b>.</div></div>
+  <div class="panel"><h3>⚔ Играть против состава</h3>
+    <div class="small">Выберите реального игрока из онлайн-таблицы и нажмите «Играть». Матч считается локально против его команды.</div></div>
+  <div class="panel"><h3>🏅 Онлайн-лидеры · ваш ранг #${myRank}</h3>
+    <table><tr><th>#</th><th>Игрок</th><th>Ярлыки</th><th>Побед</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnline"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
+  <div class="panel"><h3>🔥 Локальные лидеры</h3>${tbl(byT,"trophies")}</div>
+  <div class="panel"><h3>💰 Кредиты</h3>${tbl(byC,"credits")}</div>`;
+}
+
+/* ============ INIT ============ */
+load();
+if(!Array.isArray(S.starters)||S.starters.filter(Boolean).length<11) equipInitial();
+computeChemistryNow();
+renderNav();
+render();
+</script>
+</body>
+</html>
