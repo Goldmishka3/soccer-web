@@ -1048,7 +1048,7 @@ function closeModal(){ const m=document.getElementById("modal"); if(m)m.style.di
 const PAGES=["dashboard","club","squad","formations","bot","pack","market","arena","minigames","rank","leaderboard"];
 let currentPage="dashboard";
 const NAV_LABEL={dashboard:"🏠 Главная",club:"🎒 Клуб",squad:"⚽ Состав",formations:"📋 Расстановки",bot:"🤖 Бот-матч",pack:"📦 Паки",market:"🏷 Рынок",arena:"🏆 Арена",minigames:"🎲 Развлечения",rank:"⭐ Прогресс",leaderboard:"🏅 Лидеры"};
-function page(name){ currentPage=name; renderNav(); render(); window.scrollTo(0,0); }
+function page(name){ currentPage=name; try{ localStorage.setItem("fut_last_page",name); }catch(e){} renderNav(); render(); window.scrollTo(0,0); }
 function renderNav(){ const n=el("nav"); n.innerHTML=""; for(const p of PAGES){ const b=document.createElement("button"); b.textContent=NAV_LABEL[p]; b.className=p===currentPage?"active":""; b.onclick=()=>page(p); n.appendChild(b); } }
 function refreshRes(){ el("rCredits").textContent=fmt(S.credits); el("rCount").textContent=S.club.length; el("rLevel").textContent=S.level; el("rTrophies").textContent=S.trophies; }
 function render(){
@@ -1371,12 +1371,15 @@ function onlineStartMatch(){
 }
 
 /* онлайн-лидерборды */
+let lbTries=0;
 async function onlineLoadLeaderboard(mine){
   const box=el("lbOnline"); if(!box) return;
   if(!(window.FB&&FB.ready)){ box.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; return; }
   try{
     const qref=FB.query(FB.collection(FB.db,"players"), FB.orderBy("trophies","desc"), FB.limit(30));
-    const snap=await FB.getDocs(qref);
+    const snap=await Promise.race([FB.getDocs(qref), new Promise(r=>setTimeout(()=>r("__TIMEOUT__"),8000))]);
+    if(snap==="__TIMEOUT__"){ throw new Error("timeout"); }
+    lbTries=0;
     const rows=snap.docs.map(d=>{ const x=d.data(); const isMe=d.id===onlineId(); const has=(x.squad&&x.squad.st&&x.squad.st.some(Boolean)); return {pid:d.id,name:x.name||"?",t:x.trophies||0,w:x.wins||0,c:x.credits||0,r:x.rating||0,isMe,has}; });
     rows.sort((a,b)=>b.t-a.t);
     if(!rows.length){ box.innerHTML='<tr><td colspan="6"><div class="small">Пока пусто — нажмите «Сохранить состав в облако».</div></td></tr>'; return; }
@@ -1384,7 +1387,12 @@ async function onlineLoadLeaderboard(mine){
       <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""}</td><td><b>${fmt(x.t)}</b></td><td>${x.w}</td><td>${x.r}</td>
       <td>${x.isMe?'<span class="small">—</span>':(x.has?`<button class="btn small" onclick="onlineOppPick('${x.pid}')">⚔ Играть</button>`:'<span class="small">нет состава</span>')}</td>
     </tr>`).join("");
-  }catch(e){ box.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров.</div></td></tr>'; console.log(e); }
+  }catch(e){
+    box.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
+    console.log(e);
+    // retry a few times in case rules were just opened / network hiccup
+    if(lbTries<3){ lbTries++; setTimeout(()=>{ if(el("lbOnline")) onlineLoadLeaderboard(mine); }, 3000); }
+  }
 }
 function viewLeaderboard(){
   const mine=onlineMySnapshot();
@@ -1414,6 +1422,7 @@ load();
 if(!Array.isArray(S.starters)||S.starters.filter(Boolean).length<11) equipInitial();
 computeChemistryNow();
 renderNav();
+try{ const lp=localStorage.getItem("fut_last_page"); if(lp&&typeof render==="function"&&lp!==currentPage) currentPage=lp; }catch(e){}
 render();
 </script>
 </body>
