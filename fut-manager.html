@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ultimate XI — футбольный менеджер</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%23fbbf24'/%3E%3Cstop%20offset='1'%20stop-color='%23e28a1d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle%20cx='32'%20cy='32'%20r='31'%20fill='%230b0e14'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='29'%20fill='none'%20stroke='%2322d3ee'%20stroke-width='2.5'%20opacity='.9'/%3E%3Ctext%20x='32'%20y='45'%20font-family='Arial,sans-serif'%20font-size='32'%20font-weight='bold'%20text-anchor='middle'%20fill='url(%23g)'%20stroke='%23000'%20stroke-width='1'%3EXI%3C/text%3E%3C/svg%3E">
 <style>
 :root{
   --bg:#0b0e14; --panel:#161b26; --panel2:#1f2636; --line:#2b3450;
@@ -637,6 +638,46 @@ function makePlayers(){
     const val=Math.round(marketValue(Math.min(99,ovr+ev.boosts.reduce((a,b)=>a+b,0)))*evtPriceMul(ev.boosts.reduce((a,b)=>a+b,0)));
     pool.push({id,name:fn+" "+ln,club:clubKey,clubName:CLUBS[clubKey].n,league:CLUB_LEAGUE[clubKey]||"RFPL",nat,pos,ovr,ovrBase:ovr,tier:rarityKey(Math.min(99,ovr+ev.boosts.reduce((a,b)=>a+b,0))),val,season:"FC27",evt:ev.events[0]||null,evts:ev.events,bonus:ev.bonus,rare:false,form:0});
   }
+  // ===== 200 event cards of top players (duplicates of elite ROSTER players, guaranteed 1-2 events + bonus) =====
+  const topCandidates=ROSTER.filter(r=>r[0]&&r[1]&&(r[4]||0)>=82);
+  if(topCandidates.length>=200){
+    const base={GK:["GK"],LB:["LB","LWB"],CB:["CB"],RB:["RB","RWB"],CDM:["CDM","CM"],CM:["CM","CAM"],CAM:["CAM"],LM:["LM","LW"],LW:["LW"],RM:["RM","RW"],RW:["RW"],CF:["CF","ST"],ST:["ST"]};
+    const pickEvent=()=>{ const e=CARD_TYPES[Math.floor(Math.random()*CARD_TYPES.length)].k; return e; };
+    let topGuard=0; const topShuffled=[...topCandidates].sort(()=>Math.random()-0.5);
+    while(pool.length<1150 && topGuard<20000 && topShuffled.length){
+      topGuard++; const r=topShuffled[Math.floor(Math.random()*topShuffled.length)];
+      const clubKey=r[5]||ROSTER_CLUB[ROSTER.indexOf(r)]||"SEV";
+      const club=CLUBS[clubKey]||CLUBS.SEV;
+      const baseOvr=Math.min(99,r[4]||82);
+      // force 1-2 events on top cards (they are "event cards")
+      const evSet=[pickEvent()]; if(Math.random()<0.5){ const e2=pickEvent(); if(e2!==evSet[0])evSet.push(e2); }
+      let ovrNow=baseOvr; const boosts=[]; const bonus={coins:0,xp:0,chem:0};
+      for(const e of evSet){ const t=CARD_TYPES.find(x=>x.k===e); if(!t)continue; const b=Math.min(t.boost,99-ovrNow); boosts.push(b); ovrNow+=b; const rb=rollBonus(e); if(rb){bonus.coins+=rb.coins;bonus.xp+=rb.xp;bonus.chem+=rb.chem;} }
+      const ovr=Math.min(99,ovrNow);
+      const nat=r[2], pos=r[3], full=r[0].trim()+" "+r[1].trim();
+      // slight variation so duplicates feel distinct
+      const id="p"+(pid++);
+      const name=obfuscateName(full);
+      const val=Math.round(marketValue(ovr)*evtPriceMul(boosts.reduce((a,b)=>a+b,0)));
+      pool.push({id,name,club:clubKey,clubName:club.n,league:CLUB_LEAGUE[clubKey]||"EPL",nat,pos,ovr,ovrBase:baseOvr,tier:rarityKey(ovr),val,season:"FC27",evt:evSet[0]||null,evts:evSet,bonus,rare:true,form:0,real:full,dupe:true});
+    }
+  }
+  // ===== 200 unreal low-rated (<70) cards =====
+  let lowGuard=0;
+  while(pool.length<1350 && lowGuard<3000){
+    lowGuard++;
+    const ovr=53+Math.floor(Math.random()*17);            // 53..69 (<70)
+    const clubKey=Object.keys(CLUBS)[Math.floor(Math.random()*Object.keys(CLUBS).length)];
+    const nat=NATIONS[Math.floor(Math.random()*NATIONS.length)];
+    const poolN=NAME_BY_NAT[nat]||NAME_BY_NAT["Россия"];
+    const fn=FIRST[Math.floor(Math.random()*FIRST.length)];
+    const ln=poolN[Math.floor(Math.random()*poolN.length)];
+    const id="p"+(pid++);
+    const pos=POSITIONS[Math.floor(Math.random()*POSITIONS.length)];
+    const ev=assignEvents(ovr);
+    const val=Math.round(marketValue(ovr)*evtPriceMul(ev.boosts.reduce((a,b)=>a+b,0)));
+    pool.push({id,name:fn+" "+ln,club:clubKey,clubName:CLUBS[clubKey].n,league:CLUB_LEAGUE[clubKey]||"RFPL",nat,pos,ovr,ovrBase:ovr,tier:rarityKey(Math.min(99,ovr+ev.boosts.reduce((a,b)=>a+b,0))),val,season:"FC27",evt:ev.events[0]||null,evts:ev.events,bonus:ev.bonus,rare:false,form:0});
+  }
   return pool;
 }
 const GLOBAL_POOL=makePlayers();
@@ -678,7 +719,7 @@ const FORMATIONS={
 };
 const FORM_KEYS=["GK","LB","LWB","CB","RB","RWB","CDM","CM","CAM","LM","LW","RM","RW","CF","ST"];
 function defaultState(){
-  return {credits:600,coins:0,level:1,xp:0,trophies:0,arenaWins:0,club:[],starters:[null,null,null,null,null,null,null,null,null,null,null],bench:[],formation:"4-4-2",history:[],lastClaim:null,lastDaily:null,lastFlip:0,packOpens:0,arenaStreak:0,bestStreak:0,ranking:[],name:"Менеджер",saved:[]
+  return {credits:600,coins:0,level:1,xp:0,trophies:0,arenaWins:0,club:[],starters:[null,null,null,null,null,null,null,null,null,null,null],bench:[],formation:"4-4-2",history:[],lastClaim:null,lastDaily:null,lastFlip:0,packOpens:0,arenaStreak:0,bestStreak:0,ranking:[],name:"Менеджер",saved:[],cups:0,leadStart:null,leadAwarded:0
   };
 }
 let S=defaultState();
@@ -769,8 +810,8 @@ function pushMatch(res,type,won){
 
 /* ============ TEXT MATCH SIMULATION ============ */
 /* 1 real minute = 5 game minutes. */
-const SIM_REAL_TO_GAME=12;  // 1 real sec = 12 game sec  → 90 мин ≈ 7.5 реальных минут
-let sim={running:false,mode:"бот",myName:"Вы",oppName:"Соперник",myGoals:0,oppGoals:0,gameMin:0,myRating:0,oppRating:0,chem:"green",events:[],timer:0,chain:null};
+const SIM_REAL_TO_GAME=30;  // 1 real sec = 30 game sec → 90 мин ≈ 3 реальных минуты (с доп. временем и пенальти ~5-6 мин)
+let sim={running:false,mode:"бот",myName:"Вы",oppName:"Соперник",myGoals:0,oppGoals:0,gameMin:0,endMin:90,overtime:false,penMy:null,penOpp:null,myRating:0,oppRating:0,chem:"green",events:[],timer:0,chain:null};
 
 function simMyStarters(){
   return S.starters.map(uid=>uid?SGO(uid):null).filter(Boolean);
@@ -800,17 +841,28 @@ function chainResolve(c){
     const chance=0.30+Math.max(0,diff)*0.012;
     if(Math.random()<chance){
       sim.myGoals++; simEvent({m,txt:`⚽ ГОЛ! Ваша команда забивает — ${sim.myGoals}:${sim.oppGoals}`});
+      const scorers=simMyStarters().filter(p=>p.pos!=="GK");
+      const ass=[...scorers];
+      const s=scorers[Math.floor(Math.random()*scorers.length)];
+      if(sim.perf[s.id]){ sim.perf[s.id].goals++; sim.perf[s.id].rating=Math.min(10,sim.perf[s.id].rating+2); }
+      if(ass.length>1){ const a=ass[Math.floor(Math.random()*ass.length)]; if(a.id!==s.id&&sim.perf[a.id]){ sim.perf[a.id].assists++; sim.perf[a.id].rating=Math.min(10,sim.perf[a.id].rating+1); } }
+      for(const id in sim.perf){ if(id!==s.id) sim.perf[id].rating=Math.min(10,Math.max(1,sim.perf[id].rating+(Math.random()<0.5?0.5:-0.5))); }
     } else {
       const save=Math.random()<0.4?"вратарь отражает!":"мяч уходит мимо!";
       simEvent({m,txt:`🧤 ${save} ${sim.oppName} отбивает опасный удар.`});
+      if(keeper&&sim.perf[keeper.id]){ sim.perf[keeper.id].rating=Math.min(10,sim.perf[keeper.id].rating+0.5); }
     }
   } else { // opp attack
     simEvent({m,txt:`🔵 Голевой момент у ворот ${sim.oppName}: удар по воротам Вашей команды.`});
     const chance=0.30+Math.max(0,-diff)*0.012;
     if(Math.random()<chance){
       sim.oppGoals++; simEvent({m,txt:`⚽ ${sim.oppName} забивает — ${sim.myGoals}:${sim.oppGoals}`});
+      const defs=simMyStarters().filter(p=>p.pos==="GK"||lineOf(p.pos)==="DEF");
+      defs.forEach(p=>{ if(sim.perf[p.id]) sim.perf[p.id].rating=Math.max(1,sim.perf[p.id].rating-0.5); });
     } else {
       simEvent({m,txt:`🧤 Ваш вратарь спасает! Опасный момент с нейтрализован.`});
+      const gk=simMyStarters().find(p=>p.pos==="GK");
+      if(gk&&sim.perf[gk.id]) sim.perf[gk.id].rating=Math.min(10,sim.perf[gk.id].rating+0.5);
     }
   }
 }
@@ -822,9 +874,10 @@ function pickScorer(mine){
   return attackers[Math.floor(Math.random()*attackers.length)];
 }
 function simulateStart(oppName,oppRating,mode){
-  sim={running:true,mode:mode||"бот",myName:"Вы",oppName,myGoals:0,oppGoals:0,gameMin:0,
+  sim={running:true,mode:mode||"бот",myName:"Вы",oppName,myGoals:0,oppGoals:0,gameMin:0,endMin:90,overtime:false,penMy:null,penOpp:null,
     myRating:Math.round(squadRating()),oppRating:Math.round(oppRating),chem:teamChem.glow,
-    events:[{m:0,txt:"🚩 Игра началась!"}],timer:0,chain:null};
+    events:[{m:0,txt:"🚩 Игра началась!"}],timer:0,chain:null,perf:{}};
+  const st=simMyStarters(); for(const p of st){ sim.perf[p.id]={name:p.name,pos:p.pos,ovr:p.ovr,goals:0,assists:0,rating:6}; }
   chainBegin(0);
   return sim;
 }
@@ -834,51 +887,98 @@ function simEvent(line){
 }
 function simStep(){
   if(!sim.running) return;
-  sim.gameMin += SIM_REAL_TO_GAME*0.12/60; // 12 сек игры за 0.12 реальной секунды
+  sim.gameMin += SIM_REAL_TO_GAME*0.12/60;
   const m=Math.floor(sim.gameMin);
   const c=sim.chain;
-  // chain ended -> resolve goal-moment, then open next chain
   if(c && sim.gameMin>=c.end){
     chainResolve(c);
-    if(sim.gameMin>=90){ sim.gameMin=90; simFinishNow(); return; }
     chainBegin(sim.gameMin);
-    // silence between chains: skip buildup, render only
-    simRenderInto();
-    return;
+    c=null;
   }
-  // inside chain: release a buildup event at ~40% and ~70% of the window
-  if(c){
-    const f=(sim.gameMin-c.start)/(Math.max(0.001,c.end-c.start));
+  if(sim.overtime){
+    // extra time: 2x15 min; then a winner is required → penalties
+    if(sim.gameMin>=120){ sim.gameMin=120; simEnterPenalties(); return; }
+  } else if(sim.gameMin>=90){
+    sim.gameMin=90;
+    if(sim.myGoals===sim.oppGoals){
+      // draw: go to extra time in competitive modes; bot friendly just ends
+      if(sim.mode==="онлайн"||sim.mode==="арена"){ simEnterOvertime(); return; }
+      simFinishNow(); return;
+    }
+    simFinishNow(); return;
+  }
+  // inside chain: release buildup events at ~40% and ~70% of window
+  if(sim.chain){
+    const c2=sim.chain;
+    const f=(sim.gameMin-c2.start)/(Math.max(0.001,c2.end-c2.start));
     const idx= f<0.6?0:1;
-    if(idx>c.stepIdx){
-      c.stepIdx=idx;
-      const side=c.side;
+    if(idx>c2.stepIdx){
+      c2.stepIdx=idx;
+      const side=c2.side;
       const p=(side===0?Math.random()<0.5?pickScorer(true):simMyStarters()[Math.floor(Math.random()*simMyStarters().length)]
                    : pickScorer(false)) ;
       simEvent({m,txt:actionPhrase(p,side)});
     }
   }
-  if(sim.gameMin>=90){
-    sim.gameMin=90; simFinishNow(); return;
-  }
   simRenderInto();
+}
+function simEnterOvertime(){
+  sim.overtime=true; sim.endMin=120;
+  sim.gameMin=90;
+  simEvent({m:90,txt:"⏱ Ничья! Назначено дополнительное время (2×15). Кто забьёт — тот победит."});
+  chainBegin(90);
+  simRenderInto();
+}
+function simPenaltyOutcome(){
+  const mine=sim.myGoals, theirs=sim.oppGoals;
+  // 5 kicks each; winner needed
+  let m=0,o=0;
+  const myP=q=>Math.min(1,0.55+sim.oppRating/100*0.2); // own team ~strong vs opp rating
+  for(let i=0;i<5;i++){
+    const ms=sim.myRating; if(Math.random()<0.70+Math.max(0,ms-sim.oppRating)*0.004) m++;
+    if(Math.random()<0.68-Math.max(0,ms-sim.oppRating)*0.004) o++;
+  }
+  let i=0;
+  while(m===o && i<10){
+    if(Math.random()<0.72) m++;
+    if(Math.random()<0.70) o++;
+    i++;
+  }
+  sim.penMy=m; sim.penOpp=o;
+}
+function simEnterPenalties(){
+  sim.penMy=0; sim.penOpp=0; simPenaltyOutcome();
+  simEvent({m:120,txt:`🥅 Серия пенальти: Вы ${sim.penMy} – ${sim.penOpp} ${sim.oppName}.`});
+  const myR=sim.myRating, oR=sim.oppRating;
+  // check who wins pen count
+  let penWin = sim.penMy>sim.penOpp;
+  if(sim.penMy===sim.penOpp){ penWin = (myR+Math.random()*10) >= (oR+Math.random()*10); }
+  // apply winner's decisive goal
+  if(penWin){
+    sim.myGoals++; simEvent({m:121,txt:`⚽ Решающий пенальти! Ваша команда побеждает ${sim.myGoals}:${sim.oppGoals} (пен. ${sim.penMy}:${sim.penOpp}).`});
+    const takers=simMyStarters().filter(p=>p.pos!=="GK");
+    if(takers.length){ const t=takers[Math.floor(Math.random()*takers.length)]; if(sim.perf[t.id]){ sim.perf[t.id].goals++; sim.perf[t.id].rating=Math.min(10,sim.perf[t.id].rating+1.5); } }
+  }
+  else { sim.oppGoals++; simEvent({m:121,txt:`⚽ ${sim.oppName} забивает решающий пенальти. Поражение ${sim.myGoals}:${sim.oppGoals} (пен. ${sim.penMy}:${sim.penOpp}).`}); }
+  sim.gameMin=121;
+  simFinishNow();
 }
 function simFinishNow(){
   if(!sim.running) return;
   sim.running=false;
   if(sim.timer) clearInterval(sim.timer);
-  sim.gameMin=Math.max(sim.gameMin,90);
+  sim.gameMin=Math.max(sim.gameMin,sim.endMin||90);
   finishSimMatch();
 }
 function startSimTick(){
   if(sim.timer) clearInterval(sim.timer);
-  // each tick advances game time; pace chosen so 90 min takes some real time
+  // each tick advances game time; pace chosen so 90 min takes ~3 real minutes
   sim.timer=setInterval(simStep,120);
 }
 /* called by page to advance; render text feed */
 function simRenderInto(){
   const v=el("simEvents"); if(v) v.innerHTML=sim.events.slice(0,12).map(e=>`<div><b>${String(e.m).padStart(2,"0")}′</b> — ${e.txt}</div>`).join("");
-  const clock=el("simClock"); if(clock) clock.textContent=String(Math.min(90,Math.floor(sim.gameMin))).padStart(2,"0")+"′";
+  const clock=el("simClock"); if(clock) clock.textContent=String(Math.min(120,Math.floor(sim.gameMin))).padStart(2,"0")+"′"+(sim.overtime?"+":"");
   const score=el("simScore"); if(score) score.textContent=sim.myGoals+" : "+sim.oppGoals;
 }
 function finishSimMatch(){
@@ -898,6 +998,10 @@ function finishSimMatch(){
       if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak;
       coins=Math.round(80+target*0.8); S.credits+=coins; xp=12;
     } else { S.arenaStreak=0; xp=4; }
+  } else if(mode==="онлайн"){
+    if(won){ S.trophies+=1; S.arenaWins++; if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak; }
+    else { S.arenaStreak=0; }
+    xp=3;
   } else { xp=3; }
   // apply event bonuses from starter cards (coins %, xp %)
   if(won&&sbonus.coins>0){ const add=Math.round(coins*sbonus.coins/100); S.credits+=add; coins+=add; }
@@ -912,11 +1016,14 @@ function finishSimMatch(){
     return;
   }
   if(mode==="бот"){
-    botResult={oppName:sim.oppName,myGoals:sim.myGoals,oppGoals:sim.oppGoals,myR:sim.myRating,oppRating:sim.oppRating,chem:sim.chem};
+    botResult={oppName:sim.oppName,myGoals:sim.myGoals,oppGoals:sim.oppGoals,myR:sim.myRating,oppRating:sim.oppRating,chem:sim.chem,perf:sim.perf};
+  } else if(mode==="онлайн"){
+    onlineResult={oppName:sim.oppName,myGoals:sim.myGoals,oppGoals:sim.oppGoals,myR:sim.myRating,oppRating:sim.oppRating,chem:sim.chem,perf:sim.perf};
   }
   render();
 }
 let botResult=null;
+let onlineResult=null;
 function startBotMatch(){
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
@@ -954,19 +1061,44 @@ function resultHTML(res,title,won){
   const draw=res.myGoals===res.oppGoals;
   const col=draw?"var(--gold)":won?"var(--green)":"var(--red)";
   return `<h3>${title}: ${res.myGoals}:${res.oppGoals} <span style="color:${col}">${draw?"Ничья":won?"Победа":"Поражение"}</span></h3>
-  <div class="small">Ваш рейтинг ${res.myR.toFixed(1)} против ${res.oppRating}. Химия команды: <b>${res.chem}</b>.</div>`;
+  <div class="small">Ваш рейтинг ${res.myR.toFixed(1)} против ${res.oppRating}. Химия команды: <b>${res.chem}</b>.</div>
+  ${squadPerfHTML(res)}`;
+}
+function squadPerfHTML(res){
+  if(!res.perf) return "";
+  const rows=Object.values(res.perf);
+  if(!rows.length) return "";
+  const valBg=r=> r>=9?"#22c55e":r>=7?"#84cc16":r>=5?"#eab308":"#ef4444";
+  const body=rows.map(p=>`<tr>
+    <td>${p.pos}</td><td>${p.name}</td><td>${p.ovr}</td>
+    <td style="text-align:center">${p.goals||0}</td>
+    <td style="text-align:center">${p.assists||0}</td>
+    <td style="text-align:center;font-weight:700;color:${valBg(Math.round(p.rating))}">${Math.round(p.rating)}</td>
+  </tr>`).join("");
+  return `<div class="panel"><h3>📊 Как сыграл ваш состав</h3>
+  <table><tr><th>Поз</th><th>Игрок</th><th>OVR</th><th>Голы</th><th>Ассисты</th><th>Оценка</th></tr>${body}</table></div>`;
 }
 
 /* ============ PACKS ============ */
+function packPick(){
+  // rarity: higher OVR → lower weight; event/bonus cards → extra penalty
+  let total=0; const ws=[];
+  for(const p of GLOBAL_POOL){
+    let w=1/(1+Math.pow(2,(p.ovr-75)/5));       // heavy tail above ~80
+    const isBonus = (p.evts&&p.evts.length>0);   // event cards carry bonuses
+    if(isBonus) w*=0.45;                         // bonus even rarer
+    w=Math.max(0.02,w);
+    ws.push(w); total+=w;
+  }
+  let r=Math.random()*total;
+  for(let i=0;i<GLOBAL_POOL.length;i++){ r-=ws[i]; if(r<=0) return GLOBAL_POOL[i]; }
+  return GLOBAL_POOL[GLOBAL_POOL.length-1];
+}
 function openPack(tier){
   const n=tier==="jumbo"?5:3;
   const cards=[];
   for(let i=0;i<n;i++){
-    const r=Math.random(); let min=72;
-    if(tier==="jumbo"){ if(r<0.05)min=84; else if(r<0.18)min=78; }
-    else { if(r<0.04)min=83; else if(r<0.12)min=77; }
-    const cands=GLOBAL_POOL.filter(p=>p.ovr>=min);
-    const p=cands.length?cands[Math.floor(Math.random()*cands.length)]:GLOBAL_POOL[Math.floor(Math.random()*GLOBAL_POOL.length)];
+    const p=packPick();
     S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
     cards.push(p);
   }
@@ -976,7 +1108,7 @@ function claimCard(){
   const now=Date.now();
   if(S.lastClaim&&now-S.lastClaim<20*60*1000){ const m=Math.ceil((20*60*1000-(now-S.lastClaim))/60000); toast("Бесплатная карта через "+m+" мин"); return; }
   S.lastClaim=now;
-  const p=GLOBAL_POOL[Math.floor(Math.random()*GLOBAL_POOL.length)];
+  const p=packPick();
   S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
   S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("🎴 Бесплатная карта: "+p.name,"#34d399");
 }
@@ -1001,9 +1133,21 @@ function buyById(pid){ const p=GLOBAL_POOL.find(x=>x.id===pid); if(!p)return fal
 function sell(uid){ const i=S.club.findIndex(c=>c.uid===uid); if(i<0)return; if(S.starters.includes(uid)){ toast("Сначала уберите из основного состава"); return; } if(benchList().includes(uid)){ toast("Сначала уберите со скамейки"); return; } const c=S.club[i]; const p=SGO(uid); if(!p)return; S.club.splice(i,1); const price=Math.round(p.val*0.55); S.credits+=price; S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("Продано: "+p.name+" +"+fmt(price),"#94a3b8"); }
 
 /* ============ SQUAD / BENCH ============ */
+function uidPid(uid){ const c=S.club.find(x=>x.uid===uid); return c?c.pid:null; }
+function samePidInSquad(pid, exceptUid){
+  const all=[...(S.starters||[]), ...benchList()];
+  for(const u of all){ if(!u||u===exceptUid)continue; if(uidPid(u)===pid)return true; }
+  return false;
+}
 function clearSlot(idx){ S.starters[idx]=null; save(); closeModal(); render(); toast("Слот очищен"); }
-function placePlayer(idx,uid){ S.starters.forEach((u,i)=>{ if(u===uid)S.starters[i]=null; }); S.starters[idx]=uid; if(Array.isArray(S.bench))S.bench=S.bench.filter(u=>u!==uid); save(); closeModal(); render(); toast("Игрок размещён"); }
-function benchIn(uid){ if(!Array.isArray(S.bench))S.bench=[]; if(S.bench.length>=5){ toast("Скамейка полна (макс 5)"); return; } S.starters=S.starters.map(x=>x===uid?null:x); S.bench.push(uid); save(); closeModal(); render(); toast("На скамейку"); }
+function placePlayer(idx,uid){
+  const pid=uidPid(uid);
+  if(pid!=null && samePidInSquad(pid,uid)){ toast("Такой игрок уже в старте или на скамейке"); return; }
+  S.starters.forEach((u,i)=>{ if(u===uid)S.starters[i]=null; }); S.starters[idx]=uid; if(Array.isArray(S.bench))S.bench=S.bench.filter(u=>u!==uid); save(); closeModal(); render(); toast("Игрок размещён"); }
+function benchIn(uid){
+  const pid=uidPid(uid);
+  if(pid!=null && samePidInSquad(pid,uid)){ toast("Такой игрок уже в старте или на скамейке"); return; }
+  if(!Array.isArray(S.bench))S.bench=[]; if(S.bench.length>=5){ toast("Скамейка полна (макс 5)"); return; } S.starters=S.starters.map(x=>x===uid?null:x); S.bench.push(uid); save(); closeModal(); render(); toast("На скамейку"); }
 function benchOut(uid){ if(!Array.isArray(S.bench))S.bench=[]; S.bench=S.bench.filter(u=>u!==uid); const idx=S.starters.findIndex(x=>!x); if(idx>=0)S.starters[idx]=uid; else S.bench.push(uid); save(); render(); toast("В основной состав"); }
 /* picker for bench slot bi (or -1 to add). choose -> place on bench; occupied -> move to a free starter slot */
 function squadClickBench(bi){
@@ -1011,7 +1155,7 @@ function squadClickBench(bi){
   const curEl= bi>=0? bench[bi] : null;
   const inUse=[...(S.starters||[]),...benchList()];
   const options=curEl? S.club.filter(c=>c.uid===curEl) : S.club.filter(c=>!inUse.includes(c.uid));
-  const allForPick= curEl ? benchList() : S.club.filter(c=>!inUse.includes(c.uid));
+  const allForPick= curEl ? benchList() : S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid));
   let html=`<div class="panel"><h3>Скамейка (${bench.length}/5)</h3>`;
   if(curEl){ const p=SGO(curEl); html+=`<button class="btn primary small" onclick="benchToStart('${curEl}')">➡ В основной (${p?p.name:""})</button><br>`; }
   html+=`<div class="pcards" style="max-height:300px;overflow:auto">`;
@@ -1026,7 +1170,7 @@ function squadClickBench(bi){
 function benchToStart(uid){ if(!Array.isArray(S.bench))S.bench=[]; S.bench=S.bench.filter(u=>u!==uid); const idx=S.starters.findIndex(x=>!x); if(idx>=0){ S.starters[idx]=uid; save(); closeModal(); render(); toast("Переведён в основной состав"); } else { toast("Нет свободных слотов старта"); } }
 function squadClick(idx){
   const inUse=[...(S.starters||[]),...benchList()];
-  const options=S.club.filter(c=>!inUse.includes(c.uid));
+  const options=S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid));
   const pos=idx>=0?formationOrder()[idx]:"скамейку";
   const cur=idx>=0?S.starters[idx]:null;
   let html=`<div class="panel"><h3>Выберите игрока — ${pos}</h3>`;
@@ -1205,9 +1349,8 @@ function viewBot(){
       <span class="sim-team">${sim.oppName}</span>
     </div>
     <div class="sim-clock" id="simClock">00′</div>
-    <div class="small" style="margin-top:6px">Текстовая симуляция: матч (90 игровых минут) идёт ~7 минут реального времени.</div>
-    <div class="sim-events" id="simEvents"></div>
-    <button class="btn" onclick="simFinishNow()">⏭ Завершить матч</button></div>`;
+    <div class="small" style="margin-top:6px">Текстовая симуляция: матч (90 игровых минут) идёт ~3 минуты, при ничьей — доп. время и пенальти.</div>
+    <div class="sim-events" id="simEvents"></div></div>`;
     setTimeout(()=>simRenderInto(),0);
   } else if(botResult){
     const r=botResult; const won=r.myGoals>r.oppGoals, draw=r.myGoals===r.oppGoals;
@@ -1216,6 +1359,7 @@ function viewBot(){
     <div class="score" style="font-size:34px;justify-content:center;gap:20px"><span>Вы</span><span>${r.myGoals}:${r.oppGoals}</span><span>${r.oppName}</span></div>
     <div style="text-align:center;margin:10px;font-size:22px;font-weight:800;color:${col}">${draw?"Ничья":won?"Победа!":"Поражение"}</div>
     <div style="text-align:center" class="small">Ваш рейтинг ${r.myR.toFixed(1)} против ${r.oppRating}. Химия: ${r.chem}.</div>
+    ${squadPerfHTML(r)}
     <div style="text-align:center;margin-top:10px"><button class="btn primary" onclick="botResult=null;render()">🔁 Сыграть ещё</button></div></div>`;
   } else {
     inner=`<div class="panel"><h3>🤖 Матч с ботом</h3>
@@ -1273,10 +1417,20 @@ function viewArena(){
       <span class="sim-team">${sim.oppName}</span>
     </div>
     <div class="sim-clock" id="simClock">00′</div>
-    <div class="small" style="margin-top:6px">Текстовая симуляция. Матч (90 игровых минут) идёт ~7 минут реального времени.</div>
-    <div class="sim-events" id="simEvents"></div>
-    <button class="btn" onclick="simFinishNow()">⏭ Завершить матч</button></div>`;
+    <div class="small" style="margin-top:6px">Текстовая симуляция. Матч (90 игровых минут) идёт ~3 минуты, при ничьей — доп. время и пенальти.</div>
+    <div class="sim-events" id="simEvents"></div></div>`;
     setTimeout(()=>simRenderInto(),0);
+  }
+  let onlineResHTML="";
+  if(onlineResult&&!sim.running){
+    const o=onlineResult; const won=o.myGoals>o.oppGoals, draw=o.myGoals===o.oppGoals;
+    const col=draw?"var(--gold)":won?"var(--green)":"var(--red)";
+    onlineResHTML=`<div class="panel"><h3>🌐 Онлайн-итог: <span style="color:var(--gold)">${esc(o.oppName)}</span></h3>
+    <div class="score" style="font-size:34px;justify-content:center;gap:20px"><span>Вы</span><span>${o.myGoals}:${o.oppGoals}</span><span>${esc(o.oppName)}</span></div>
+    <div style="text-align:center;margin:10px;font-size:22px;font-weight:800;color:${col}">${draw?"Ничья":won?"Победа!":"Поражение"}</div>
+    <div style="text-align:center" class="small">Ваш рейтинг ${o.myR.toFixed(1)} против ${o.oppRating}. Химия: ${o.chem}.</div>
+    ${squadPerfHTML(o)}
+    <div style="text-align:center;margin-top:10px"><button class="btn primary" onclick="onlineResult=null;render()">🔁 Сыграть ещё</button></div></div>`;
   }
   return `<div class="panel"><h3>🏆 Арена (против команд лиги)</h3>
   <div class="grid stats">
@@ -1288,6 +1442,7 @@ function viewArena(){
   <button class="btn primary" ${filled<11?"disabled":""} onclick="playArena()">⚔ Играть в арене</button>
   <button class="btn" ${filled<11?"disabled":""} onclick="friendly()">🤝 Товарищеский</button></div>
   ${live}
+  ${onlineResHTML}
   <div class="panel" id="arenaResult"></div>
   <div class="panel"><h3>📜 История</h3>
   ${S.history.slice(0,10).map(h=>`<div class="match-card"><div class="score"><span>${h.type}</span><span><b>${h.my}</b>:${h.opp}</span><span style="color:${h.won?"var(--green)":"var(--red)"}">${h.won?"✅":"❌"}</span></div><div class="small">Рейтинг: вы ${h.myR} · соперник ${h.oppR}</div></div>`).join("")||'<div class="small">История пуста</div>'}</div>`;
@@ -1365,6 +1520,7 @@ function onlineStartMatch(){
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   if(!onlineOpp){ toast("Сначала выберите соперника"); return; }
+  onlineResult=null;
   simulateStart(onlineOpp.name+" (онлайн)", onlineOpp.rating, "онлайн");
   startSimTick();
   currentPage="arena"; renderNav(); render();
@@ -1372,26 +1528,53 @@ function onlineStartMatch(){
 
 /* онлайн-лидерборды */
 let lbTries=0;
-async function onlineLoadLeaderboard(mine){
-  const box=el("lbOnline"); if(!box) return;
-  if(!(window.FB&&FB.ready)){ box.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; return; }
+const CUP_TOP_DAYS=3;
+function onlineCupCheck(rows){
   try{
-    const qref=FB.query(FB.collection(FB.db,"players"), FB.orderBy("trophies","desc"), FB.limit(30));
+    const id=onlineId();
+    const me=rows.find(r=>r.isMe);
+    const top=[...rows].sort((a,b)=>b.t-a.t)[0];
+    const holdDays=3*24*3600*1000;
+    const now=Date.now();
+    const isTop = me && top && (me.t>=top.t) && (me.t>0);
+    if(isTop){
+      if(!S.leadStart){ S.leadStart=now; save(); }
+      if(!S.leadAwarded && (now-S.leadStart)>=holdDays){
+        S.leadAwarded=1; S.cups=(S.cups||0)+1;
+        save();
+        toast("🏆 Вы продержались на 1-м месте 3 дня! Кубок вручён.","#fbbf24");
+      }
+    } else {
+      // lost top → reset the timer and allow future awards
+      if(S.leadStart){ S.leadStart=null; S.leadAwarded=0; save(); }
+    }
+  }catch(e){ console.log(e); }
+}
+function _renderOnlineRows(rows, sortKey, box){
+  if(!box) return;
+  if(!rows.length){ box.innerHTML='<tr><td colspan="6"><div class="small">Пока пусто — нажмите «Сохранить состав в облако».</div></td></tr>'; return; }
+  const sorted=[...rows].sort((a,b)=> (sortKey==="w" ? b.w-a.w : b.t-a.t) );
+  box.innerHTML= sorted.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
+    <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""}</td><td><b>${fmt(x.t)}</b></td><td>${x.w}</td><td>${x.r}</td>
+    <td>${x.isMe?'<span class="small">—</span>':(x.has?`<button class="btn small" onclick="onlineOppPick('${x.pid}')">⚔ Играть</button>`:'<span class="small">нет состава</span>')}</td>
+  </tr>`).join("");
+}
+async function onlineLoadLeaderboard(mine){
+  if(!(window.FB&&FB.ready)){ const b=el("lbOnline"); if(b) b.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; const b2=el("lbOnlineW"); if(b2) b2.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; return; }
+  try{
+    const qref=FB.query(FB.collection(FB.db,"players"), FB.limit(100));
     const snap=await Promise.race([FB.getDocs(qref), new Promise(r=>setTimeout(()=>r("__TIMEOUT__"),8000))]);
     if(snap==="__TIMEOUT__"){ throw new Error("timeout"); }
     lbTries=0;
     const rows=snap.docs.map(d=>{ const x=d.data(); const isMe=d.id===onlineId(); const has=(x.squad&&x.squad.st&&x.squad.st.some(Boolean)); return {pid:d.id,name:x.name||"?",t:x.trophies||0,w:x.wins||0,c:x.credits||0,r:x.rating||0,isMe,has}; });
-    rows.sort((a,b)=>b.t-a.t);
-    if(!rows.length){ box.innerHTML='<tr><td colspan="6"><div class="small">Пока пусто — нажмите «Сохранить состав в облако».</div></td></tr>'; return; }
-    box.innerHTML= rows.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
-      <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""}</td><td><b>${fmt(x.t)}</b></td><td>${x.w}</td><td>${x.r}</td>
-      <td>${x.isMe?'<span class="small">—</span>':(x.has?`<button class="btn small" onclick="onlineOppPick('${x.pid}')">⚔ Играть</button>`:'<span class="small">нет состава</span>')}</td>
-    </tr>`).join("");
+    _renderOnlineRows(rows,"t",el("lbOnline"));
+    _renderOnlineRows(rows,"w",el("lbOnlineW"));
+    onlineCupCheck(rows);
   }catch(e){
-    box.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
+    const b=el("lbOnline"); if(b) b.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
+    const b2=el("lbOnlineW"); if(b2) b2.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
     console.log(e);
-    // retry a few times in case rules were just opened / network hiccup
-    if(lbTries<3){ lbTries++; setTimeout(()=>{ if(el("lbOnline")) onlineLoadLeaderboard(mine); }, 3000); }
+    if(lbTries<3){ lbTries++; setTimeout(()=>onlineLoadLeaderboard(mine),3000); }
   }
 }
 function viewLeaderboard(){
@@ -1408,11 +1591,14 @@ function viewLeaderboard(){
     <div class="small">Соревнование с реальными игроками: сохраните состав в облако, займите место в таблице и играйте против чужих составов. Общего рынка нет.</div>
     <div style="margin-top:8px"><b>Ваш ник:</b> <input id="onName" type="text" value="${esc(S.name)}" maxlength="24" placeholder="Введите ник..." style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px;margin-left:6px"></div>
     <div style="margin-top:10px"><button class="btn primary" onclick="onlineNameSubmit()">💾 Сохранить ник + состав в облако</button></div>
-    <div class="small" style="margin-top:6px">Ваш рейтинг: <b>${mine.rating}</b>, ярлыки: <b>${mine.trophies}</b>.</div></div>
+    <div class="small" style="margin-top:6px">Ваш рейтинг: <b>${mine.rating}</b>, ярлыки: <b>${mine.trophies}</b>.</div>
+    ${S.cups>0?`<div class="small" style="margin-top:6px;color:var(--gold)">🏆 Кубков за 1-е место: <b>${S.cups}</b></div>`:''}</div>
   <div class="panel"><h3>⚔ Играть против состава</h3>
     <div class="small">Выберите реального игрока из онлайн-таблицы и нажмите «Играть». Матч считается локально против его команды.</div></div>
   <div class="panel"><h3>🏅 Онлайн-лидеры · ваш ранг #${myRank}</h3>
     <table><tr><th>#</th><th>Игрок</th><th>Ярлыки</th><th>Побед</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnline"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
+  <div class="panel"><h3>✅ Победы в онлайне</h3>
+    <table><tr><th>#</th><th>Игрок</th><th>Побед</th><th>Ярлыки</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnlineW"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
   <div class="panel"><h3>🔥 Локальные лидеры</h3>${tbl(byT,"trophies")}</div>
   <div class="panel"><h3>💰 Кредиты</h3>${tbl(byC,"credits")}</div>`;
 }
