@@ -1719,6 +1719,7 @@ function finishSimMatch(){
 let botResult=null;
 let onlineResult=null;
 function startBotMatch(){
+  if(!requireAuth()) return;
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   const opps=["⚙️ Мегатрон","🤖 Робо-Юн","📡 ТактоБот","🦾 Киборг-Халвер","🧠 НейроБот"];
@@ -1740,6 +1741,7 @@ function opponentRating(){
 }
 const OPP_NAMES=["РБ Лейпциг","Спортинг","Бенфика","Брюгге","Галатасарай","Айнтрахт","Шахтёр"];
 function playArena(){
+  if(!requireAuth()) return;
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   const oppR=opponentRating();
@@ -1749,6 +1751,7 @@ function playArena(){
   currentPage="arena"; renderNav(); render();
 }
 function friendly(){
+  if(!requireAuth()) return;
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   const oppR=Math.round(60+Math.random()*25);
@@ -2942,6 +2945,12 @@ function openXmasQuest(){
 }
 
 function authUid(){ try{ return (window.FB&&FB.auth&&FB.auth.currentUser)?FB.auth.currentUser.uid:null; }catch(e){ return null; } }
+// Требование регистрации: пока нет входа — показываем модалку и возвращаем false.
+function requireAuth(){
+  if(authUid()) return true;
+  openAuthModal("login");
+  return false;
+}
 function acctPanelHTML(){
   const u=authUid();
   if(!(window.FB&&FB.auth)) return '<span class="small">Онлайн недоступен</span>';
@@ -3087,11 +3096,13 @@ async function doChangeNick(){
 }
 
 async function saveSquadCloud(){
+  if(!requireAuth()) return;
   if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен (нет сети?)"); return; }
   try{ await FB.setDoc(FB.doc(FB.db,"players",onlineId()), onlineMySnapshot()); toast("Состав загружен в облако ✅","#34d399"); }
   catch(e){ toast("Ошибка облака ("+(e.message||"сеть")+")"); console.log(e); }
 }
 async function onlineNameSubmit(){
+  if(!requireAuth()) return;
   const eln=el("onName"); if(!eln) return;
   // ник уже задан — менять нельзя, но состав пересохранить можно
   const current=(S.name||"").trim();
@@ -3131,6 +3142,7 @@ async function onlineNameSubmit(){
 let onlineOpp=null;
 let onlineIsRandom=false; // случайный онлайн-матч (сложнее) — выше награды
 async function onlineOppPick(pid){
+  if(!requireAuth()) return;
   if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
   onlineIsRandom=false;
   try{
@@ -3145,6 +3157,7 @@ async function onlineOppPick(pid){
   }catch(e){ toast("Ошибка загрузки"); console.log(e); }
 }
 async function onlineRandomMatch(){
+  if(!requireAuth()) return;
   if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
   onlineIsRandom=true;
   try{
