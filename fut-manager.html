@@ -223,9 +223,9 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .xmas{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
 /* снежинки падают поверх ёлки (ёлке z-index:3) */
 .xmas .snowflake{position:absolute;top:-4vh;color:#e8f4ff;opacity:.85;animation:fall linear infinite;font-size:14px;text-shadow:0 0 6px rgba(255,255,255,.6);z-index:4}
-.xmas .snowflake.deco-trigger{cursor:pointer;text-shadow:0 0 4px rgba(255,255,255,.4);user-select:none;transition:transform .2s}
+.xmas .snowflake.deco-trigger{cursor:pointer;pointer-events:auto;text-shadow:0 0 4px rgba(255,255,255,.4);user-select:none;transition:transform .2s}
 /* расширенная зона клика: невидимая подложка вокруг секретной снежинки */
-.xmas .snowflake.deco-trigger::after{content:"";position:absolute;left:50%;top:50%;width:88px;height:88px;transform:translate(-50%,-50%);z-index:-1}
+.xmas .snowflake.deco-trigger::after{content:"";position:absolute;left:50%;top:50%;width:88px;height:88px;transform:translate(-50%,-50%);z-index:-1;pointer-events:auto}
 .xmas .snowflake.deco-trigger:hover{transform:scale(1.45);filter:brightness(1.6)}
 /* очень заметное серебряное свечение секретной снежинки (яркая пульсация, не мешает падению) */
 .xmas .snowflake.secret{color:#ffffff;opacity:1;text-shadow:0 0 10px #fff,0 0 20px rgba(191,219,254,.9),0 0 34px rgba(147,197,253,.75);animation-name:fall,secretGlow;animation-duration:40s,1.6s;animation-delay:0s,0s;animation-timing-function:linear,linear}
@@ -605,7 +605,7 @@ FB.config={ apiKey:"AIzaSyANL25ZrHf0IbH3mp0nxiOJWgg2pKQSla4", authDomain:"soccer
 try{ FB.app=initializeApp(FB.config); FB.db=getFirestore(FB.app);
   FB.collection=collection; FB.doc=doc; FB.getDoc=getDoc; FB.getDocs=getDocs; FB.setDoc=setDoc; FB.query=query; FB.orderBy=orderBy; FB.limit=limit; FB.onSnapshot=onSnapshot; FB.deleteDoc=deleteDoc; FB.runTransaction=runTransaction; FB.getAggregateFromServer=getAggregateFromServer; FB.count=count;
   FB.auth=getAuth(FB.app); FB.onAuth=onAuthStateChanged; FB.signUp=createUserWithEmailAndPassword; FB.signIn=signInWithEmailAndPassword; FB.signOut=signOut; FB.deleteUser=deleteUser; FB.GProv=GoogleAuthProvider; FB.signInPopup=signInWithPopup; FB.setPersistence=setPersistence; FB.browserLocalPersistence=browserLocalPersistence;
-  try{ FB.setPersistence(FB.auth, FB.browserLocalPersistence); }catch(e){ console.log("persistence",e); }
+  try{ setPersistence(FB.auth, browserLocalPersistence).then(()=>{ console.log("persistence: browserLocal ok"); }).catch(e=>console.log("persistence err",e)); }catch(e){ console.log("persistence throw",e); }
   FB.ready=true; console.log("firebase online");
 }catch(e){ FB.ready=false; console.log("firebase fail",e); }
 window.FB=FB;
@@ -1299,14 +1299,14 @@ function txlogWrite(kind, delta, reason){
     }
   }catch(e){}
 }
+/* слот формации -> допустимые позиции карты (линейная гибкость) */
+const SLOT_POS={GK:["GK"],LB:["LB","LWB"],LWB:["LWB","LB"],CB:["CB","SW","LB","RB"],RB:["RB","RWB"],RWB:["RWB","RB"],
+    CDM:["CDM","CM","CB"],CM:["CM","CDM","CAM"],CAM:["CAM","CM","CF"],LM:["LM","LW"],LW:["LW","LM"],
+    RM:["RM","RW"],RW:["RW","RM"],CF:["CF","ST","CAM"],ST:["ST","CF","LW","RW"]};
 function equipInitial(){
   if(S.club.length>=11) return;
   S.club=[];
   const weak=[...GLOBAL_POOL.filter(p=>p.ovr<57)];
-  // слот формации -> допустимые позиции карты (линейная гибкость)
-  const SLOT_POS={GK:["GK"],LB:["LB","LWB"],LWB:["LWB","LB"],CB:["CB","SW","LB","RB"],RB:["RB","RWB"],RWB:["RWB","RB"],
-    CDM:["CDM","CM","CB"],CM:["CM","CDM","CAM"],CAM:["CAM","CM","CF"],LM:["LM","LW"],LW:["LW","LM"],
-    RM:["RM","RW"],RW:["RW","RM"],CF:["CF","ST","CAM"],ST:["ST","CF","LW","RW"]};
   const order=formationOrder();
   const used=new Set(); const pick=[];
   for(const slot of order){
@@ -2585,6 +2585,34 @@ function renderSquadOptions(idx,options,pos,q){
 }
 function setFormation(f){ S.formation=f; const order=formationOrder(); const owned=S.starters.filter(Boolean); const newLine=[]; const used=new Set(); for(const pos of order){ let bi=-1; for(let j=0;j<owned.length;j++){ if(used.has(j))continue; if(formationOf(owned[j])===pos){bi=j;break;} } if(bi<0){ for(let j=0;j<owned.length;j++){ if(!used.has(j)){bi=j;break;} } } if(bi>=0){used.add(bi);newLine.push(owned[bi]);} else newLine.push(null); } while(newLine.length<11)newLine.push(null); S.starters=newLine; save(); render(); toast("Схема "+f); }
 function formationOf(uid){ const p=SGO(uid); return p?p.pos:null; }
+/* Автосостав: собрать старт по силе и позициям. Для каждого слота расстановки берём
+   сильнейшего подходящего игрока клуба (по прямой позиции или по линии), затем добиваем
+   лучшими оставшимися (скамейка — топ-5 не попавших в старт). */
+function autoSquad(){
+  computeChemistryNow();
+  const order=formationOrder();
+  const pool=Array.isArray(S.club)?S.club.slice():[];
+  const used=new Set(); const starters=[];
+  const ovrOf=c=>{ const p=SGO(c.uid); return p? (p.ovr+(c.up||0)) : (c.ovr||0); };
+  // 1) закрываем каждый слот строго подходящим игроком (прямая позиция → линия → любой)
+  for(const slotPos of order){
+    const ideal=(SLOT_POS[slotPos]||[]).slice();
+    const suitable=pool.filter(c=>!used.has(c.uid));
+    // подходящие: прямая позиция слота → линия слота → прочие
+    const natural=suitable.filter(c=>ideal.includes(formationOf(c.uid)));
+    const sameLine=suitable.filter(c=>!natural.includes(c)&&lineOf(formationOf(c.uid))===lineOf(slotPos));
+    const any=suitable.filter(c=>!natural.includes(c)&&!sameLine.includes(c));
+    const best=(arr=>arr.sort((a,b)=>ovrOf(b)-ovrOf(a))[0]);
+    const pick=best(natural)||best(sameLine)||best(any);
+    if(pick){ used.add(pick.uid); starters.push(pick.uid); } else starters.push(null);
+  }
+  // 2) свободные слоты (если мало игроков) — оставляем null; далее скамейка = топ-5 оставшихся
+  const bench=pool.filter(c=>!used.has(c.uid)).sort((a,b)=>ovrOf(b)-ovrOf(a)).slice(0,5).map(c=>c.uid);
+  S.starters=starters; S.bench=bench; save();
+  if(typeof computeChemistryNow==="function") computeChemistryNow();
+  render();
+  toast("Автосостав собран по силе и позициям ✅","#34d399");
+}
 function showModal(html){ let m=document.getElementById("modal"); if(!m){ m=document.createElement("div"); m.id="modal"; m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;z-index:60;overflow:auto"; document.body.appendChild(m); } m.innerHTML=`<div style="max-width:620px;width:100%"><div style="text-align:right"><button class="btn small" onclick="closeModal()">✕ Закрыть</button></div>${html}</div>`; m.style.display="flex"; }
 function closeModal(){ const m=document.getElementById("modal"); if(m)m.style.display="none"; }
 
@@ -2791,7 +2819,10 @@ function viewSquad(){
       <div class="panel" style="margin-bottom:0;background:none;border:none;padding:0">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px">
           <h3 style="margin:0">⚽ Состав (${inCount}/11)</h3>
-          <span style="font-size:12px">Рейтинг: <b style="color:var(--accent)">${Math.round(squadRating())}</b> · ${esc(S.formation)}</span>
+          <span style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <button class="btn small primary" onclick="autoSquad()">✨ Автосостав</button>
+            <span style="font-size:12px">Рейтинг: <b style="color:var(--accent)">${Math.round(squadRating())}</b> · ${esc(S.formation)}</span>
+          </span>
         </div>
         <div class="small" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:6px">
           <span>Расстановка:</span>
@@ -4773,31 +4804,33 @@ function initAuth(){
   if(!(window.FB&&FB.auth)) return;
   FB.onAuth(FB.auth, async (user)=>{
     if(user){
-      // Борьба с твинками: на устройстве может играть только один аккаунт.
-      // Если устройство уже привязано к другому аккаунту — не пускаем нового пользователя.
-      const other=await deviceClaimedByOther(user.uid);
-      if(other){
-        try{
-          load();
-          toast("На этом устройстве уже играет другой аккаунт 🚫. Один аккаунт на устройство.","#f87171");
-          document.title=document.title; // noop
-          await FB.signOut(FB.auth);
-        }catch(e){}
-        meRole=null; meBannedUntil=0; renderNav(); render(); refreshRes();
-        return;
-      }
-      await restoreFromCloud(user.uid);   // если localStorage потерян — вернуть состав из облака
-      syncProfileToCloud(user);
       // Мгновенно определяем роль создателя по email вошедшего пользователя —
       // не дожидаясь записи в players/{uid} и не завися от её заполненности.
       if(user.email && String(user.email).toLowerCase()===CREATOR_EMAIL){ meRole="creator"; }
       meRoleSub();
-      // после входа выпускаем из гейта: если стояли на dashboard — перерисовываем навигацию
+      // Сразу выпускаем из гейта и рисуем интерфейс — не ждём облачных проверок,
+      // чтобы восстановленная после перезагрузки сессия отображалась моментально.
       renderNav(); render();
+      // Облачные проверки и восстановление — в фоне, не блокируют UI.
+      (async ()=>{
+        try{
+          const other=await deviceClaimedByOther(user.uid);
+          if(other){
+            load();
+            toast("На этом устройстве уже играет другой аккаунт 🚫. Один аккаунт на устройство.","#f87171");
+            await FB.signOut(FB.auth);
+            meRole=null; meBannedUntil=0; renderNav(); render(); refreshRes();
+            return;
+          }
+          restoreFromCloud(user.uid);   // если localStorage потерян — вернуть состав из облака
+          syncProfileToCloud(user);
+        }catch(e){ console.log("initAuth bg",e); }
+        refreshRes();
+      })();
     } else {
       meRole=null; meBannedUntil=0; renderNav(); render();
+      refreshRes();
     }
-    refreshRes();
   });
 }
 async function doSignUp(email,pass,nick){
@@ -5891,7 +5924,9 @@ async function listOnMarket(type,item,price){
     if(S.starters.includes(item)){ toast("Сначала уберите карту из основного состава"); return; }
     if(benchList().includes(item)){ toast("Сначала уберите карту со скамейки"); return; }
     const p=SGO(item); if(!p){ toast("Нет такой карты"); return; }
-    playerObj={pid:p.id, ovr:p.ovr, name:p.name, pos:p.pos, nat:p.nat, club:p.club, clubName:p.clubName, val:p.val, rarity:p.rarity, league:p.league};
+    playerObj={pid:p.id, ovr:p.ovr, name:p.name, pos:p.pos, nat:p.nat, club:p.club, clubName:p.clubName, val:p.val, rarity:p.tier||rarityKey(p.ovr), league:p.league};
+    // Firestore не принимает поля со значением undefined — отбрасываем их
+    for(const k in playerObj){ if(playerObj[k]===undefined) delete playerObj[k]; }
     S.club.splice(i,1);
     save(); refreshRes();
     if(price==null||isNaN(price)){ price=prompt("Цена продажи (мин "+fmt(Math.round(p.val*0.55))+"):",""); if(price==null){ // отмена — вернуть
