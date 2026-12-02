@@ -64,6 +64,7 @@ button.btn.small{padding:5px 9px;font-size:12px}
 .card .c-evt2{background:rgba(0,0,0,.55);color:#fff;font-size:9px;padding:2px 9px}
 .card .c-bonus{font-size:9px;color:#ffd24a;font-weight:700;text-align:center;padding:2px 6px 6px;background:rgba(0,0,0,.45);letter-spacing:.2px;position:relative;z-index:2}
 .card .c-sell{display:flex;gap:6px;align-items:center;margin-top:auto;padding:0 9px 8px;z-index:2;position:relative}
+.c-up{position:absolute;top:8px;right:8px;background:rgba(14,165,233,.92);color:#fff;font-weight:900;font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid #7dd3fc;z-index:4;box-shadow:0 0 8px rgba(14,165,233,.6)}
 .card.pick{cursor:pointer}
 .card.pick .c-pick{font-size:11px;color:#fff;padding:5px 9px 7px;background:rgba(0,0,0,.35);font-weight:600}
 .card.rar-N{background:linear-gradient(180deg,#6b6b78,#2a2a31);border:1px solid #8a8a96}
@@ -76,6 +77,27 @@ button.btn.small{padding:5px 9px;font-size:12px}
 .card.rar-L .c-rating,.card.rar-L .c-rating-float{color:#ffe7b5}
 .card.rar-X{background:linear-gradient(180deg,#ff3d6e,#7a0b2e);border:1px solid #ff7aa0;box-shadow:0 6px 24px -4px rgba(255,80,140,.6)}
 .card.rar-X .c-rating,.card.rar-X .c-rating-float{color:#ffe1ea}
+/* injury badge on a club card */
+.c-inj{position:absolute;top:4px;left:4px;right:4px;z-index:3;pointer-events:none}
+.c-inj span{display:block;text-align:center;background:rgba(150,20,20,.92);color:#fff;font-size:11px;font-weight:800;padding:3px 6px;border-radius:6px;border:1px solid #ff8a8a;letter-spacing:.3px}
+.card .c-pick{font-size:11px;text-align:center;padding:3px 6px;color:#cbd5e1;font-weight:600}
+/* бейджи ролей рядом с ником (видны всем) */
+.rolebadge{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;font-size:10px;line-height:1;vertical-align:middle;margin-right:3px}
+.rolebadge.role-cr{background:rgba(251,191,36,.18);border:1px solid #fbbf24}
+.rolebadge.role-md{background:rgba(34,211,238,.16);border:1px solid #22d3ee}
+/* бейдж титула (по уровню) — виден всем и везде */
+.titlebadge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;line-height:1.4;vertical-align:middle;margin-right:4px;letter-spacing:.4px;text-transform:uppercase;box-shadow:0 1px 4px rgba(0,0,0,.35) inset,0 1px 2px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12)}
+.titlebadge.tb1{background:linear-gradient(180deg,#6b7280,#374151);color:#e5e7eb;text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.titlebadge.tb6{background:linear-gradient(180deg,#34d399,#059669);color:#d1fae5;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.titlebadge.tb11{background:linear-gradient(180deg,#60a5fa,#2563eb);color:#dbeafe;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.titlebadge.tb16{background:linear-gradient(180deg,#38bdf8,#0284c7);color:#e0f2fe;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.titlebadge.tb21{background:linear-gradient(180deg,#818cf8,#4f46e5);color:#e0e7ff;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.titlebadge.tb26{background:linear-gradient(180deg,#fb7185,#e11d48);color:#ffe4e6;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.titlebadge.tb31{background:linear-gradient(180deg,#c084fc,#9333ea);color:#f3e8ff;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.titlebadge.tb36{background:linear-gradient(180deg,#fbbf24,#d97706);color:#fef3c7;text-shadow:0 1px 1px rgba(0,0,0,.45)}
+.titlebadge.tb41{background:linear-gradient(180deg,#fcd34d,#b45309);color:#fffbeb;text-shadow:0 1px 1px rgba(0,0,0,.45);box-shadow:0 0 8px rgba(251,191,36,.45),0 1px 4px rgba(0,0,0,.4) inset,0 1px 2px rgba(0,0,0,.3)}
+.titlebadge.tb46{background:linear-gradient(180deg,#fde047,#ca8a04);color:#fefce8;text-shadow:0 1px 1px rgba(0,0,0,.45);box-shadow:0 0 10px rgba(250,204,21,.55),0 1px 4px rgba(0,0,0,.4) inset,0 1px 2px rgba(0,0,0,.3)}
+.titlebadge.tb51{background:linear-gradient(180deg,#fef08a,#a16207);color:#fffbeb;text-shadow:0 1px 2px rgba(0,0,0,.5);box-shadow:0 0 14px rgba(250,204,21,.75),0 1px 4px rgba(0,0,0,.4) inset,0 1px 2px rgba(0,0,0,.3)}
 /* event-card styling: per-event background/glow + side gems */
 .card.evt{border-width:1px}
 .card.evt::before,.card.evt::after{content:"";position:absolute;top:30%;bottom:30%;width:3px;background:linear-gradient(180deg,transparent,var(--eg),transparent);border-radius:2px;z-index:3}
@@ -119,6 +141,47 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .sim-score{font-size:26px;font-weight:900;display:flex;gap:16px;align-items:center}
 .sim-team{font-size:14px}
 .sim-events{margin-top:8px;max-height:80px;overflow:auto;font-size:12px;color:var(--gold)}
+/* ===== Редизайн симуляции матча ===== */
+.sim-scoreboard{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:linear-gradient(180deg,#12202e,#0a1220);border:1px solid var(--line);position:relative;overflow:hidden}
+.sim-scoreboard::after{content:"";position:absolute;inset:0;background:radial-gradient(600px 120px at 50% -40px,rgba(251,191,36,.18),transparent 60%);pointer-events:none}
+.sim-scoreline{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:1}
+.sim-side{flex:1;text-align:center;min-width:0}
+.sim-side .sim-side-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-side .sim-side-ovr{font-size:12px;color:var(--accent);font-weight:700}
+.sim-side .sim-side-name{font-size:15px;font-weight:800;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-side .sim-side-badge{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.sim-badge-my{background:rgba(34,211,238,.15);color:#67e8f9;border:1px solid rgba(34,211,238,.4)}
+.sim-badge-opp{background:rgba(251,191,36,.15);color:#fcd34d;border:1px solid rgba(251,191,36,.4)}
+.sim-score-center{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0}
+.sim-score-num{font-size:52px;font-weight:900;color:#fff;line-height:1;letter-spacing:2px;text-shadow:0 4px 18px rgba(0,0,0,.5)}
+.sim-score-colon{font-size:30px;color:var(--muted);line-height:1}
+.sim-clockbox{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px}
+.sim-clock-big{font-size:16px;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.sim-clock-tag{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.sim-timeline{position:relative;height:6px;border-radius:6px;background:#1f3140;overflow:hidden;position:relative;z-index:1}
+.sim-timeline-fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,var(--accent),#7dd3fc);width:0%;transition:width .4s}
+.sim-timeline-half{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:rgba(255,255,255,.25)}
+.sim-statsbar{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.sim-stat-item{flex:1;text-align:center}
+.sim-stat-item .sim-stat-v{font-size:16px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+.sim-stat-item .sim-stat-label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.sim-stat-divider{width:1px;align-self:stretch;background:rgba(255,255,255,.08)}
+.sim-poss-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;position:relative;z-index:1}
+.sim-poss-mine{background:linear-gradient(90deg,#0e7490,#22d3ee);height:100%}
+.sim-poss-opp{background:linear-gradient(90deg,#ca8a04,#fbbf24);height:100%}
+.sim-events-modern{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.sim-ev{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);font-size:12px;color:#e2e8f0}
+.sim-ev .sim-ev-min{flex-shrink:0;font-weight:900;color:var(--gold);background:rgba(251,191,36,.12);padding:1px 6px;border-radius:5px;font-variant-numeric:tabular-nums}
+.sim-ev .sim-ev-ic{flex-shrink:0;font-size:14px}
+.sim-ev .sim-ev-txt{flex:1;line-height:1.35}
+.sim-ev.goal{border-color:rgba(52,211,153,.4);background:rgba(16,185,129,.10)}
+.sim-ev.goal .sim-ev-ic{color:#34d399}
+.sim-ev.oppgoalgone .sim-ev-ic{color:#f87171}
+.sim-ev.warn{border-color:rgba(251,191,36,.3)}
+.sim-ev.danger{border-color:rgba(248,113,113,.4);background:rgba(248,113,113,.08)}
+.sim-ev .sim-ev-att{font-size:9px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+/* бейджи фич на плашке входа */
+.gate-feat{display:inline-block;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.35);color:#fcd34d}
 /* simplified squad picker */
 .squad-wrap{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
 .squad-bench .pcell,.squad-pitch .pcell{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;cursor:pointer;margin:6px 0;transition:.15s}
@@ -164,6 +227,9 @@ tr:hover td{background:rgba(255,255,255,.03)}
 /* расширенная зона клика: невидимая подложка вокруг секретной снежинки */
 .xmas .snowflake.deco-trigger::after{content:"";position:absolute;left:50%;top:50%;width:88px;height:88px;transform:translate(-50%,-50%);z-index:-1}
 .xmas .snowflake.deco-trigger:hover{transform:scale(1.3)}
+/* очень лёгкая пульсация свечения секретной снежинки (не мешает анимации падения fall) */
+.xmas .snowflake.secret{animation-name:fall,secretGlow;animation-duration:40s,3s;animation-delay:0s,0s}
+@keyframes secretGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
 .xmas .flake2{animation-name:fall2}
 @keyframes fall{to{transform:translateY(104vh)}}
 @keyframes fall2{to{transform:translateY(104vh) rotate(360deg)}}
@@ -426,13 +492,6 @@ body.x-noSnowman .xmas .snowman{display:none}
 @keyframes decoFly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--px,-60px),var(--py,-60px)) scale(0.1)}}
 
 /* ===== Кнопка «Новогодний квест» в стиле гирлянды ===== */
-/* Discord-кнопка: логотип в виде узнаваемого «флакона» на фирменном фоне blurple */
-.discord-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:12px;
-  background:linear-gradient(180deg,#5865F2,#4752c4);color:#fff;box-shadow:0 4px 12px rgba(88,101,242,.45),inset 0 2px 0 rgba(255,255,255,.25);cursor:pointer;text-decoration:none;transition:transform .15s,box-shadow .15s}
-.discord-btn:hover{transform:translateY(-2px) scale(1.05);box-shadow:0 8px 20px rgba(88,101,242,.55),inset 0 2px 0 rgba(255,255,255,.25)}
-.discord-btn:active{transform:translateY(0) scale(.97)}
-.discord-ico{display:block;width:26px;height:26px}
-.discord-ico svg{display:block;width:100%;height:100%}
 #questBtn{position:relative;border:none;background:linear-gradient(180deg,#7a1f22,#a32b30);color:#ffe9c9;font-weight:800;
   border-radius:14px;padding:9px 18px;overflow:hidden;box-shadow:0 3px 12px rgba(255,80,80,.35) inset,0 4px 10px rgba(0,0,0,.4);cursor:pointer}
 /* верхняя гирлянда из огоньков на кнопке */
@@ -539,7 +598,7 @@ body.x-noSnowman .xmas .snowman{display:none}
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, doc, getDoc, getDocs, setDoc, query, orderBy, limit, onSnapshot, deleteDoc, runTransaction, getAggregateFromServer, count } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, query, orderBy, limit, onSnapshot, deleteDoc, runTransaction, getAggregateFromServer, count } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, deleteUser, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const FB={};
 FB.config={ apiKey:"AIzaSyANL25ZrHf0IbH3mp0nxiOJWgg2pKQSla4", authDomain:"soccer-web-5e644.firebaseapp.com", projectId:"soccer-web-5e644", storageBucket:"soccer-web-5e644.firebasestorage.app", messagingSenderId:"53065232831", appId:"1:53065232831:web:713d84bd57ffb64175310a" };
@@ -590,9 +649,7 @@ window.FB=FB;
   <div class="topbar">
     <div class="title"><h1>⚽ Ultimate XI</h1><div class="small">Футбольный менеджер в стиле FUT</div></div>
     <div style="flex:1"></div>
-    <a id="discordBtn" class="discord-btn" href="https://discord.gg/CNNexvVp" target="_blank" rel="noopener" title="Наш Discord-сервер"
-       onclick="return false"><span class="discord-ico"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></span></a>
-    <button id="questBtn" class="deco-top-btn" onclick="openXmasQuest()" title="Новогодний квест"><i class="gl g1"></i><i class="gl g2"></i><i class="gl g3"></i><i class="gl g4"></i><i class="gl g5"></i><span>📮 Новогодний квест</span></button>
+<button id="questBtn" class="deco-top-btn" onclick="openXmasQuest()" title="Новогодний квест"><i class="gl g1"></i><i class="gl g2"></i><i class="gl g3"></i><i class="gl g4"></i><i class="gl g5"></i><span>📮 Новогодний квест</span></button>
     <button id="decoTopBtn" class="deco-top-btn" onclick="openDecoPanel()" title="Управление декором" style="display:none">🎄 Декор</button>
     <div style="flex:1"></div>
     <div class="small" id="saveInfo"></div>
@@ -1174,6 +1231,33 @@ function toast(msg,color){ const t=el("toast"); t.textContent=msg; t.style.borde
 function fmt(n){ return (Math.round(n)||0).toLocaleString("ru-RU"); }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function SGO(uid){ const o=S.club.find(c=>c.uid===uid); if(!o)return null; return GLOBAL_POOL.find(p=>p.id===o.pid); }
+
+/* ============ INJURIES ============ */
+/* Игрок изредка получает травму и пропускает 1-5 матчей: не может быть в старте/скамейке.
+   Счётчик хранится в клубной записи игрока как `inj` (оставшиеся матчи до восстановления). */
+function clubRec(uid){ return S.club.find(c=>c.uid===uid); }
+function injuredMatches(uid){ const r=clubRec(uid); return r&&r.inj?r.inj:0; }
+function isInjured(uid){ return injuredMatches(uid)>0; }
+function injurePlayer(uid){ const r=clubRec(uid); if(!r)return; r.inj=1+Math.floor(Math.random()*5); }
+// после каждого матча: минус 1 матч восстановления у всех травмированных
+function injuryDecay(){
+  for(const c of S.club){ if(c.inj&&c.inj>0){ c.inj--; if(c.inj<=0)delete c.inj; } }
+}
+// редкий шанс получить травму у каждого вышедшего на поле игрока
+function rollInjuries(){
+  const players=(typeof fieldPlayers==="function"?fieldPlayers():[])||[];
+  for(const p of players){
+    if(!p) continue;
+    // очень редко: ~1.5% за матч на игрока
+    if(Math.random()<0.015){
+      injurePlayer(p.uid);
+      const n=injuredMatches(p.uid);
+      if(typeof toast==="function") toast(`🩹 Травма! ${p.name} пропустит ${n} матч(а)`,"#f87171");
+      try{ simEvent({m:Math.floor(sim.gameMin),txt:`🩹 Травма! ${esc(p.name)} не сможет играть следующие ${n} матч(а).`}); }catch(e){}
+    }
+  }
+}
+
 function formationOrder(){ const f=FORMATIONS[S.formation]; const order=[]; for(const k of FORM_KEYS){ for(let i=0;i<(f[k]||0);i++)order.push(k); } while(order.length<11)order.push("CM"); return order.slice(0,11); }
 function lineOf(pos){ if(!pos)return"MID"; if(pos==="GK")return"GK"; if(["LB","CB","RB","SW","LWB","RWB"].includes(pos))return"DEF"; if(["CDM","CM","CAM","LM","RM","LW","RW"].includes(pos))return"MID"; return"ATT"; }
 
@@ -1232,7 +1316,9 @@ function computeChemistryNow(){
   teamChem.score=score; teamChem.glow=score>=62?"green":score>=49?"yellow":"red";
   return chemistryCache;
 }
-function effectiveOvr(uid,bench){ const c=S.club.find(x=>x.uid===uid); if(!c)return 0; const p=SGO(uid); if(!p)return 0; let st=p.ovr+(c.form||0)*0.3; if(bench)st*=0.5; return st; }
+function effectiveOvr(uid,bench){ const c=S.club.find(x=>x.uid===uid); if(!c)return 0; const p=SGO(uid); if(!p)return 0; let st=p.ovr+(c.up||0)+(c.form||0)*0.3; if(bench)st*=0.5; return st; }
+// Оверолл карты с учётом прокачки (+1 за уровень `up`). Используется в карточке и расчёте силы поля.
+function cardOvr(c){ const p=c?SGO(c.uid):null; return p? (p.ovr+(c.up||0)) : (c&&c.pid? (c.ovr||0)+(c.up||0) : 0); }
 // есть ли вратарь в старте — без него команда пропускает на каждом опасном моменте
 function hasGK(){ return S.starters.some(uid=>{ if(!uid)return false; const p=SGO(uid); return p&&p.pos==="GK"; }); }
 /*
@@ -1248,30 +1334,42 @@ function expectedLineCount(line){
   return (f.CF||0)+(f.ST||0);
 }
 // Эффективные статы по линиям с учётом химии и заполненности. Возвращает {GK,DEF,MID,ATT}
+// Учитывает РЕЙТИНГ КАЖДОГО игрока на поле (не только средний по линиям) и замены (sim.field).
+function fieldPlayers(){
+  // если идёт матч и есть замены — используем текущий состав на поле, иначе старт
+  if(sim&&sim.field&&sim.field.length) return sim.field;
+  return simMyStarters();
+}
+// максимальная прокачка среди карт этого игрока в клубе (для учёта в силе поля/команды)
+function maxUpForPid(pid){ let m=0; for(const c of (S.club||[])){ if(c.pid===pid&&(c.up||0)>m) m=c.up||0; } return m; }
 function lineStats(){
   computeChemistryNow();
+  const fp=fieldPlayers();
   const lines={GK:{sum:0,n:0},DEF:{sum:0,n:0},MID:{sum:0,n:0},ATT:{sum:0,n:0}};
-  const order=formationOrder();
-  for(let i=0;i<11;i++){
-    const uid=S.starters[i]; if(!uid)continue;
-    const p=SGO(uid); if(!p)continue;
-    const line=lineOf(order[i]||p.pos);
-    const g=chemistryCache[i]||2;
-    let eff=effectiveOvr(uid,false);
-    eff*= g===3?1:g===2?0.9:0.78;
-    lines[line].sum+=eff; lines[line].n++;
+  // Учитываем рейтинг КАЖДОГО игрока на поле по отдельности (не только средний).
+  // В модели карты у вратаря, как и у полевых, один рейтинг — p.ovr (отдельных DIV/HAN нет).
+  for(const p of fp){
+    if(!p) continue;
+    const line=lineOf(p.pos);
+    lines[line].sum+=((p.ovr||0)+maxUpForPid(p.id)); lines[line].n++;
   }
-  for(const u of benchList()){ const p=SGO(u); if(!p)continue; lines[lineOf(p.pos)].sum+=effectiveOvr(u,true); lines[lineOf(p.pos)].n+=0.5; }
+  // добавка от скамейки (незаменённые запасные дают лёгкий бонус глубины)
+  for(const u of benchList()){
+    const p=SGO(u); if(!p) continue;
+    const line=lineOf(p.pos);
+    if(!fp.some(f=>f&&f.uid===u)){ lines[line].sum+=effectiveOvr(u,true); lines[line].n+=0.5; }
+  }
   return lines;
 }
-// Сила атаки: среднее по нападающим и полузащите (вес). Сильный форвард и пасующие полузащитники решают реализацию.
+// Сила атаки: среднее по нападающим и полузащите (вес) на поле + мелкий элемент удачи.
+// Сильный форвард и пасующие полузащитники решают реализацию.
 function attackPower(){
   const L=lineStats();
   const att=L.ATT.n>0?L.ATT.sum/L.ATT.n:46;
   const mid=L.MID.n>0?L.MID.sum/L.MID.n:50;
   return att*0.6+mid*0.4;
 }
-// Сила обороны: среднее по защите и вратарю. От неё зависит, сколько пропустите.
+// Сила обороны: среднее по защите и вратарю (реальные статы каждого). От неё зависит, сколько пропустите.
 function defensePower(){
   const L=lineStats();
   const def=L.DEF.n>0?L.DEF.sum/L.DEF.n:46;
@@ -1313,21 +1411,123 @@ function pushMatch(res,type,won){
 
 /* ============ TEXT MATCH SIMULATION ============ */
 /* 1 real minute = 5 game minutes. */
-const SIM_REAL_TO_GAME=30;  // 1 real sec = 30 game sec → 90 мин ≈ 3 реальных минуты (с доп. временем и пенальти ~5-6 мин)
+const SIM_REAL_TO_GAME=12;  // 1 real sec = 12 game sec → 90 игровых минут ≈ 7 реальных минут (с доп. временем и пенальти ~10 мин)
 let sim={running:false,mode:"бот",myName:"Вы",oppName:"Соперник",myGoals:0,oppGoals:0,gameMin:0,endMin:90,overtime:false,penMy:null,penOpp:null,myRating:0,oppRating:0,chem:"green",events:[],timer:0,chain:null};
 
 function simMyStarters(){
   return S.starters.map(uid=>uid?SGO(uid):null).filter(Boolean);
 }
+// 100 фраз-описаний того, что происходит на поле. Плейсхолдеры:
+// {player} — игрок с мячом, {team} — атакующая команда («ваша»/«соперника»), {opp} — соперник.
+const ACTION_PHRASES=[
+  "{team} ставит автобус у своей штрафной — {opp} не проходит через центр.",
+  "{player} смещается в центр и ищет разрезающий пас между линиями.",
+  "{team} высоко прессингует — {opp} отдаёт назад вратарю.",
+  "{player} укрывает мяч корпусом и выигрывает фол.",
+  "Опаснейший заброс в штрафную от {player}, вратарь {opp} начеку.",
+  "{player} отдаёт через всё поле на фланг — смена атаки",
+  "{team} держит мяч у чужих ворот, {opp} всей командой в обороне.",
+  "Скоростной проход {player} по флангу, прострел в штрафную!",
+  "{player} разыгрывает стенку с партнёром и уходит от опекуна.",
+  "{team} перекрывает все зоны — {opp} вынужден бить издали.",
+  "{player} бьёт слёта с линии штрафной — чуть выше перекладины!",
+  "{team} делает длинный перевод на дальнюю штангу.",
+  "{player} вырывается из-за спины защитника — офсайд!",
+  "{team} зарабатывает угловой — {player} уже у мяча.",
+  "{player} обыгрывает одного, второго, прострел!",
+  "Стандарт в исполнении {team}, {player} навешивает на ближнюю.",
+  "{team} пасует в середине поля, разыгрывая время.",
+  "{player} выкатывает набегающему партнёру — тот бьёт с ходу!",
+  "{opp} оголяет тылы в контратаке, {team} этим пользуется.",
+  "{player} стелится в подкате и выбивает мяч в аут.",
+  "{team} играет на удержание, пасы в одно касание.",
+  "{player} получает мяч в центре и разворачивает атаку на фланг.",
+  "{team} нагнетает давление после серии угловых.",
+  "{player} протаскивает мяч полполя и бьёт с левой!",
+  "{team} отодвигает игру к центру, контролируя темп.",
+  "{player} выполняет подачу с углового — голкипер {opp} выносит кулаками.",
+  "{team} перехватывает у своей штрафной — быстрая контратака!",
+  "{player} открывается в свободной зоне и просит пас.",
+  "{team} зажимает {opp} на их половине, мяч ходит быстро.",
+  "{player} бьёт с дальней дистанции — рикошет, угловой.",
+  "{team} использует второй этаж — верховые передачи на форварда.",
+  "{player} делает рывок за спину защитнику, но пас неточен.",
+  "{opp} наступает в высокий прессинг, {team} играет в одно касание.",
+  "{player} завершает комбинацию ударом с подбора — мимо!",
+  "{team} владеет мячом 70% времени последние минуты.",
+  "{player} скидывает мяч грудью партнёру, продолжение атаки.",
+  "{team} растягивает оборону {opp} переводами с фланга на фланг.",
+  "{player} бьёт головой после навеса — вратарь тащит!",
+  "{team} навязывает борьбу в центре поля.",
+  "{player} вырезает шикарный пас в разрез — защитник успевает выбить.",
+  "{team} прижимает {opp} к воротам, постоянные навесы в штрафную.",
+  "{player} стучится внутрь и бьёт с правой — блок!",
+  "{team} успокаивает игру, пасы поперёк поля.",
+  "{opp} выходит в редкую контратаку, {player} вовремя в подкате.",
+  "{player} накручивает соперника и простреливает вдоль ворот!",
+  "{team} зарабатывает штрафной на фланге — опасная подача.",
+  "{player} добивает мяч после сейва вратаря — штанга!",
+  "{team} ведёт позиционную атаку, ждёт момент для последнего паса.",
+  "{player} смещается на левую и бьёт в дальний угол — рядом.",
+  "{team} высоко поднимается всей командой, оставляя зону за спиной.",
+  "{player} выигрывает верховую борьбу и сбрасывает назад.",
+  "{team} долго раскачивает оборону {opp} передачами.",
+  "{player} получает пас на ход и ускоряется по флангу!",
+  "{opp} играет на отбой, вынося мяч подальше от своих ворот.",
+  "{player} обводит вратаря один-в-один... но тот намертво держит угол!",
+  "{team} разыгрывает комбинацию в штрафной — не хватает точности.",
+  "{player} бьёт со штрафного через стенку — голкипер в прыжке!",
+  "{team} меняет ритм: короткий пас сменяется забросом за спины.",
+  "{player} укрывает и разворачивается, затем пас на фланг.",
+  "{opp} прижата к воротам, мяч не выходит из их штрафной.",
+  "{player} делает обманное движение и уходит в центр.",
+  "{team} нагнетает: удары, угловые, навесы — волнами.",
+  "{player} играет в подыгрыше, стеночка и смещение на удар.",
+  "{team} перехватила и мгновенно включилась в атаку.",
+  "{player} бьёт в ближний, вратарь {opp} отбивает перед собой — опасность!",
+  "{team} защищает счёт на последних минутах, все в обороне.",
+  "{player} выносит мяч с линии ворот после навеса!",
+  "{opp} пытается поймать {team} на контратаке, но {player} успевает вернуться.",
+  "{team} разыгрывает угловой: короткий розыгрыш, подача на дальнюю.",
+  "{player} прорывается к лицевой и катит вдоль ворот — никого на добивании.",
+  "{team} терпеливо переводит мяч, выманивая соперника.",
+  "{player} замыкает прострел с фланга — удар головой в касание!",
+  "{opp} отбивается на последнем рубеже, вратарь — герой матча.",
+  "{player} берёт игру на себя, трое на него идут.",
+  "{team} быстрым переходом создаёт численное преимущество.",
+  "{player} бьёт с острого угла — вратарь переводит на угловой.",
+  "{team} контролирует мяч, соперник лишь отбирает мячи по одному.",
+  "{player} навешивает, на ближней скидка головой — удар мимо!",
+  "{opp} компактно стоит в обороне, {team} раскатывает по краям.",
+  "{player} выполняет прострел с правого фланга — защитник выносит.",
+  "{team} зарабатывает опасный штрафной у самой штрафной.",
+  "{player} бьёт со штрафного — мяч проходит рядом со штангой!",
+  "{team} использует быстрые фланги, навесы в штрафную идут один за другим.",
+  "{player} переигрывает опекуна и бьёт с разворота — выше!",
+  "{opp} справляется с натиском, но {team} продолжает давить.",
+  "{player} отдаёт в штрафную, партнёр падает — судья не назначает пенальти.",
+  "{team} ведёт комбинационную игру в финальной трети.",
+  "{player} разгоняет контр-атаку из своей штрафной.",
+  "{team} завершает атаку дальним ударом — неточно.",
+  "{player} замыкает подачу головой — голкипер тащит!",
+  "{opp} сбивает темп, тянет время; {team} требует продолжать игру.",
+  "{player} бьёт с подбора после отскока — мимо створа.",
+  "{team} раскачивает и завершает: пас, стеночка, удар!",
+  "{player} теряет мяч в простой ситуации — {opp} убегает в контратаку.",
+  "{team} нагнетает давление в конце тайма — вратарь {opp} на последнем нерве.",
+  "{player} выполняет подачу, в штрафной суета — добивание заблокировано.",
+  "{team} держит мяч, играя на удержание результата.",
+  "{player} идёт в дриблинг у штрафной и зарабатывает фол.",
+  "{team} отодвигает игру от своих ворот и осваивается на чужой половине.",
+  "{player} наносит удар с 25 метров — мяч летит в девятку, но чуть-чуть выше!"
+];
 function actionPhrase(p,side){
-  const who=side===0?"Вы":sim.oppName;
-  const nm=p?esc(p.name):(side===0?"Ваш игрок":"игрок соперника");
-  const acts=[
-    `Сделал передачу`, `Дриблинг через центр`, `Отдал пас на фланг`, `Борется за мяч`,
-    `Отдал разрезающий пас`, `Принял мяч в центре поля`, `Навесил в штрафную`,
-    `Обыграл соперника`, `Отдал дальний пас`, `Сместился с фланга в центр`, `Разыграл комбинацию накоротке`
-  ];
-  return who+": "+nm+" "+(acts[Math.floor(Math.random()*acts.length)]);
+  const mine=side===0;
+  const team=mine?"Ваша команда":sim.oppName;
+  const opp=mine?sim.oppName:"Ваша команда";
+  const nm=p?esc(p.name):(mine?"Ваш игрок":"игрок соперника");
+  const tpl=ACTION_PHRASES[Math.floor(Math.random()*ACTION_PHRASES.length)];
+  return tpl.replaceAll("{player}",nm).replaceAll("{team}",team).replaceAll("{opp}",opp);
 }
 /* start a new attack chain occupying D game-minutes (5..15) */
 function chainBegin(mFrom){
@@ -1343,36 +1543,51 @@ function pickByPrio(ids,prio){
 }
 // распределяем фол (чаще у опорников/защитников) и отбор (у защитников)
 function addFoul(){
-  const ids=simMyStarters();
+  const ids=fieldPlayers();
   const p=pickByPrio(ids,["MID","DEF"]);
   if(p&&sim.perf[p.id]){ sim.perf[p.id].fouls++; sim.perf[p.id].rating=Math.max(1,sim.perf[p.id].rating-0.2); }
 }
 function addTackle(p){
   if(p&&sim.perf[p.id]){ sim.perf[p.id].tackles++; sim.perf[p.id].rating=Math.min(10,sim.perf[p.id].rating+0.4); }
 }
+// Оценка обороны/атаки соперника по его среднему рейтингу (или по известным игрокам),
+// чтобы атака/пропуски зависели от обороны соперника, а не от его единого рейтинга.
+function simOppDefense(){
+  const r=sim.oppRating||50;
+  if(sim.oppDefense) return sim.oppDefense;
+  return r*0.94;   // оборона типично чуть ниже среднего рейтинга команды
+}
+function simOppAttack(){
+  const r=sim.oppRating||50;
+  if(sim.oppAttack) return sim.oppAttack;
+  return r*1.04;   // атака чуть выше среднего
+}
 /* resolve end of a chain -> a goal-moment.
-   Симуляция по рейтингу игроков и линиям:
-   - реализация атаки зависит от силы нападающих/полузащиты против обороны соперника (xg по атакующей мощности);
-   - пропуски зависят от силы защиты/вратаря (defensePower + штраф без GK);
-   - слабая атака = много нереализованных моментов (низкий xG, много сохранных/мимо). */
+   Симуляция по рейтингу каждого игрока на поле и линиям:
+   - реализация атаки зависит от силы нападающих/полузащиты против ОБОРОНЫ соперника (xg по атакующей мощности);
+   - пропуски зависят от силы защиты/вратаря + оценка атаки соперника;
+   - слабая атака = много нереализованных моментов (низкий xG, много сохранных/мимо);
+   - добавлена микродоля удачи, чтобы результат не был полностью детерминирован. */
 function chainResolve(c){
   const m=Math.floor(c.end);
+  const luck=()=> (Math.random()*2-1)*0.6;
   if(c.side===0){ // my attack
-    const keeper=simMyStarters().find(p=>p.pos==="GK");
+    const keeper=fieldPlayers().find(p=>p.pos==="GK");
     simEvent({m,txt:`🟢 Голевой момент: ${commentaryDanger(true,sim.oppName)}`});
     const attPow=attackPower();
-    const oppRating=sim.oppRating;
-    // качество момента: сильная атака vs слабая оборона соперника → выше xG
-    const xg=Math.min(0.55,Math.max(0.10,0.08+(attPow-oppRating)*0.006));
-    const chance=Math.min(0.6,Math.max(0.12,xg));
-    const shooters=simMyStarters().filter(p=>p.pos!=="GK"&(lineOf(p.pos)==="ATT"||lineOf(p.pos)==="MID"));
-    const shooter=pickByPrio(shooters,["ATT","MID"])||pickByPrio(simMyStarters(),["ATT","MID","DEF"]);
+    const oppDef=simOppDefense();
+    // качество момента: сильная атака vs оборону соперника → выше xG (+ удача)
+    const xg=Math.min(0.55,Math.max(0.08,0.08+(attPow-oppDef)*0.006+luck()*0.02));
+    const chance=Math.min(0.62,Math.max(0.10,xg));
+    const fp=fieldPlayers();
+    const shooters=fp.filter(p=>p.pos!=="GK"&(lineOf(p.pos)==="ATT"||lineOf(p.pos)==="MID"));
+    const shooter=pickByPrio(shooters,["ATT","MID"])||pickByPrio(fp,["ATT","MID","DEF"]);
     sim.stat.myShots++; sim.stat.myXg+=xg;
     if(shooter&&sim.perf[shooter.id]){ sim.perf[shooter.id].shots++; sim.perf[shooter.id].xG+=xg; }
     if(Math.random()<chance){
       sim.myGoals++; simEvent({m,txt:`⚽ ГОЛ! Ваша команда забивает — ${sim.myGoals}:${sim.oppGoals}`});
       if(shooter&&sim.perf[shooter.id]){ sim.perf[shooter.id].goals++; sim.perf[shooter.id].rating=Math.min(10,sim.perf[shooter.id].rating+2); }
-      const ass=[...simMyStarters()];
+      const ass=[...fp];
       if(ass.length>1){ const a=ass[Math.floor(Math.random()*ass.length)]; if(a!==shooter&&sim.perf[a.id]){ sim.perf[a.id].assists++; sim.perf[a.id].rating=Math.min(10,sim.perf[a.id].rating+1); } }
       for(const id in sim.perf){ if(shooter&&id!==shooter.id) sim.perf[id].rating=Math.min(10,Math.max(1,sim.perf[id].rating+(Math.random()<0.5?0.5:-0.5))); }
     } else {
@@ -1384,22 +1599,22 @@ function chainResolve(c){
   } else { // opp attack
     simEvent({m,txt:`🔵 Голевой момент: ${commentaryDanger(false,sim.oppName)}`});
     const defPow=defensePower();
-    const myGK=hasGK();
-    const oppRating=sim.oppRating;
-    const xg=Math.min(0.55,Math.max(0.10,0.08+(oppRating-defPow)*0.006));
-    let chance=Math.min(0.6,Math.max(0.12,xg));
+    const myGK=fieldPlayers().some(p=>p.pos==="GK");
+    const oppAttack=simOppAttack();
+    const xg=Math.min(0.55,Math.max(0.08,0.08+(oppAttack-defPow)*0.006+luck()*0.02));
+    let chance=Math.min(0.62,Math.max(0.10,xg));
     if(!myGK) chance=0.98; // без вратаря — почти каждый опасный момент в гол
     sim.stat.oppShots++; sim.stat.oppXg+=xg;
     if(Math.random()<chance){
       sim.oppGoals++; simEvent({m,txt:`⚽ ${sim.oppName} забивает — ${sim.myGoals}:${sim.oppGoals}`});
-      const defs=simMyStarters().filter(p=>p.pos==="GK"||lineOf(p.pos)==="DEF");
+      const defs=fieldPlayers().filter(p=>p.pos==="GK"||lineOf(p.pos)==="DEF");
       defs.forEach(p=>{ if(sim.perf[p.id]) sim.perf[p.id].rating=Math.max(1,sim.perf[p.id].rating-0.5); });
     } else {
       simEvent({m,txt:`🧤 Ваш вратарь спасает! Опасный момент с нейтрализован.`});
-      const gk=simMyStarters().find(p=>p.pos==="GK");
+      const gk=fieldPlayers().find(p=>p.pos==="GK");
       if(gk&&sim.perf[gk.id]){ sim.perf[gk.id].rating=Math.min(10,sim.perf[gk.id].rating+0.5); sim.perf[gk.id].tackles++; }
       // успешный отбор защитником/полузащитником
-      const tackler=pickByPrio(simMyStarters(),["DEF","MID","GK"]);
+      const tackler=pickByPrio(fieldPlayers(),["DEF","MID","GK"]);
       if(tackler&&sim.perf[tackler.id]) addTackle(tackler);
       if(Math.random()<0.2) addFoul();
     }
@@ -1517,7 +1732,7 @@ const COMMENTARY_DANGER=[
 function commentaryDanger(isMine,oppName){
   /* имя атакующего игрока: форвард команды, которая сейчас атакует */
   let player="нападающий";
-  const starters=simMyStarters ? simMyStarters() : [];
+  const starters=(typeof fieldPlayers==="function"?fieldPlayers():[]) || [];
   const scorers=starters.filter(p=>p && p.pos!=="GK");
   if(scorers.length){
     const pick=scorers[Math.floor(Math.random()*scorers.length)];
@@ -1535,33 +1750,96 @@ function commentaryDanger(isMine,oppName){
   return t.replaceAll("{player}",attPlayer).replaceAll("{opp}",attOpp).replaceAll("{coach}",coach);
 }
 function pickScorer(mine){
-  const starters=simMyStarters();
-  if(!starters.length) return null;
-  const attackers=starters.filter(p=>lineOf(p.pos)==="ATT").concat(starters).slice(0,5);
+  const fp=mine!==false?fieldPlayers():fieldPlayers();
+  if(!fp.length) return null;
+  const attackers=fp.filter(p=>lineOf(p.pos)==="ATT").concat(fp).slice(0,5);
   return attackers[Math.floor(Math.random()*attackers.length)];
 }
-function simulateStart(oppName,oppRating,mode){
+// опциональный состав соперника (массив pid) — если известен (онлайн), считаем результат по реальным игрокам
+function simulateStart(oppName,oppRating,mode,oppSquad){
   sim={running:true,mode:mode||"бот",myName:"Вы",oppName,myGoals:0,oppGoals:0,gameMin:0,endMin:90,overtime:false,penMy:null,penOpp:null,
     myRating:Math.round(squadRating()),oppRating:Math.round(oppRating),chem:teamChem.glow,
     events:[{m:0,txt:"🚩 Игра началась!"}],timer:0,chain:null,perf:{},
+    field:null, subsUsed:0, subsDone:{},
     stat:{myShots:0,oppShots:0,myXg:0,oppXg:0,myFouls:0,oppFouls:0,myTackles:0,oppTackles:0}};
+  if(oppSquad&&oppSquad.length){
+    const op=oppSquad.map(pid=>pid?pidPlayer(pid):null).filter(Boolean);
+    if(op.length){
+      const lineAvg=ln=>{ const a=op.filter(p=>p.pos===ln).map(p=>p.ovr); return a.length?a.reduce((x,y)=>x+y,0)/a.length:null; };
+      const atk=lineAvg("ATT"),mid=lineAvg("MID"),gk=lineAvg("GK"),def=lineAvg("DEF");
+      const shareDef=(def!=null?def*0.6:0)+((gk!=null?gk:def!=null?def:50)*0.4);
+      const shareAtk=(atk!=null?atk*0.6:0)+((mid!=null?mid:atk!=null?atk:50)*0.4);
+      sim.oppDefense=shareDef||(oppRating*0.94);
+      sim.oppAttack=shareAtk||(oppRating*1.04);
+      sim.oppRating=Math.round(op.reduce((a,p)=>a+p.ovr,0)/op.length);
+    }
+  }
+  // на старте матча травмированные не могут выйти на поле — убираем их из старта на скамейку-безопасно (в клуб)
+  enforceInjuries();
   const st=simMyStarters(); for(const p of st){ sim.perf[p.id]={pid:p.id,name:p.name,pos:p.pos,ovr:p.ovr,goals:0,assists:0,rating:6,fouls:0,tackles:0,shots:0,xG:0,minutes:0}; }
+  sim.field=st.slice(); // поле = стартовый состав (подставляется заменами)
   chainBegin(0);
   return sim;
+}
+// убрать травмированных из старта и скамейки (они остаются в клубе, но не на поле)
+function enforceInjuries(){
+  let changed=false;
+  for(let i=0;i<S.starters.length;i++){ const u=S.starters[i]; if(u&&isInjured(u)){ S.starters[i]=null; changed=true; } }
+  if(Array.isArray(S.bench)){ S.bench=S.bench.filter(u=>!isInjured(u)); }
+  if(changed) save();
 }
 function simEvent(line){
   sim.events.unshift(line);
   if(sim.events.length>25) sim.events.pop();
 }
+// Автозамены: скамейка (макс 5) подменяет слабых/уставших игроков поля.
+// Происходит по ходу матча поставив свежих запасных в той же линии.
+function simDoSubs(){
+  if((sim.subsUsed||0)>=5) return;                 // максимум 5 замен за матч
+  const bench=benchList(); if(!bench.length) return;
+  if(!sim.field||sim.field.length<11) return;
+  // кандидаты на замену: самые низкорейтинговые полевые с низкой оценкой/формой
+  const cands=sim.field.filter(p=>p&&p.pos!=="GK")
+    .sort((a,b)=>(a.ovr||0)-(b.ovr||0));
+  if(!cands.length) return;
+  let made=0;
+  for(const weak of cands){
+    if(made>=2) break;                             // до 2 замен за одно срабатывание
+    // подходящий запасной той же линии, сильнее слабого
+    const line=lineOf(weak.pos);
+    const sub=bench.map(u=>SGO(u)).filter(p=>p&&lineOf(p.pos)===line&&(p.ovr||0)>(weak.ovr||0))
+      .sort((a,b)=>b.ovr-a.ovr)[0];
+    if(!sub) continue;
+    const widx=sim.field.findIndex(p=>p&&p.uid===weak.uid);
+    if(widx<0) continue;
+    // убираем со скамейки, ставим в поле
+    if(!Array.isArray(S.bench))S.bench=[];
+    S.bench=S.bench.filter(u=>u!==sub.uid);
+    sim.field[widx]=sub;
+    sim.subsUsed=(sim.subsUsed||0)+1;
+    sim.subsDone=sim.subsDone||{};
+    sim.subsDone[sub.uid]={at:Math.floor(sim.gameMin),out:weak.name};
+    // статистика вышедшего
+    if(!sim.perf[sub.id]) sim.perf[sub.id]={pid:sub.id,name:sub.name,pos:sub.pos,ovr:sub.ovr,goals:0,assists:0,rating:6,fouls:0,tackles:0,shots:0,xG:0,minutes:0};
+    simEvent({m:Math.floor(sim.gameMin),txt:`🔁 Замена: вместо ${weak.name} выходит ${sub.name}`});
+    made++;
+  }
+}
 function simStep(){
   if(!sim.running) return;
+  const prevMin=Math.floor(sim.gameMin);
   sim.gameMin += SIM_REAL_TO_GAME*0.12/60;
   const m=Math.floor(sim.gameMin);
+  // минуты каждому на поле
+  if(sim.field){ sim.field.forEach(p=>{ if(p&&sim.perf[p.id]) sim.perf[p.id].minutes++ ; }); }
+  // автозамены: в перерыве и после 60-й минуты (или при отставании)
+  if((prevMin<45&&m>=45)||(prevMin<60&&m>=60)||(sim.myGoals<sim.oppGoals&&sim.subsUsed<5&&(m%10<1))){
+    simDoSubs();
+  }
   const c=sim.chain;
   if(c && sim.gameMin>=c.end){
     chainResolve(c);
     chainBegin(sim.gameMin);
-    c=null;
   }
   if(sim.overtime){
     // extra time: 2x15 min; then a winner is required → penalties
@@ -1645,46 +1923,149 @@ function startSimTick(){
 }
 /* called by page to advance; render text feed */
 function simRenderInto(){
-  const v=el("simEvents"); if(v) v.innerHTML=sim.events.slice(0,12).map(e=>`<div><b>${String(e.m).padStart(2,"0")}′</b> — ${e.txt}</div>`).join("");
-  const clock=el("simClock"); if(clock) clock.textContent=String(Math.min(120,Math.floor(sim.gameMin))).padStart(2,"0")+"′"+(sim.overtime?"+":"");
+  // современная лента событий с иконками
+  const v=el("simEvents");
+  if(v) v.innerHTML=sim.events.slice(0,14).map(e=>simEvHTML(e)).join("");
+  // часы
+  const mins=Math.min(120,Math.floor(sim.gameMin));
+  const clock=el("simClock"); if(clock) clock.textContent=String(mins).padStart(2,"0")+"′"+(sim.overtime?"+":"");
+  // счёт
   const score=el("simScore"); if(score) score.textContent=sim.myGoals+" : "+sim.oppGoals;
+  // таймлайн
+  const tl=el("simTimelineFill"); if(tl) tl.style.width=Math.min(100,(sim.gameMin/120)*100)+"%";
+  // статистика
+  const st=sim.stat||{};
+  const myShots=st.myShots||0, oppShots=st.oppShots||0;
+  const shots=el("simStatMyShots"); if(shots) shots.textContent=myShots;
+  const opsh=el("simStatOppShots"); if(opsh) opsh.textContent=oppShots;
+  const myXg=el("simStatMyXg"); if(myXg) myXg.textContent=(st.myXg||0).toFixed(1);
+  const oppXg=el("simStatOppXg"); if(oppXg) oppXg.textContent=(st.oppXg||0).toFixed(1);
+  // владение
+  const total=myShots+oppShots;
+  const poss=Math.round(50+((myShots-oppShots)+(st.myXg||0)-(st.oppXg||0))*3);
+  const possC=Math.max(25,Math.min(75,poss));
+  const pm=el("simPossMine"); if(pm) pm.style.width=possC+"%";
+  const po=el("simPossOpp"); if(po) po.style.width=(100-possC)+"%";
+  const pl=el("simPossLabel"); if(pl) pl.textContent=possC+"% : "+(100-possC)+"%";
+}
+// иконка события: определяем тип по тексту (голы, карточки, замены, травмы, начало, тайм)
+function simEvIcon(txt){
+  const t=txt||"";
+  if(/ГОЛ|гол|⚽|забива/i.test(t)) return "⚽";
+  if(/желт|жёлт|🟨/.test(t)) return "🟨";
+  if(/красн|🔴/.test(t)) return "🟥";
+  if(/замен/i.test(t)) return "🔄";
+  if(/травма|🩹/.test(t)) return "🩹";
+  if(/пенальти|🥅/.test(t)) return "🥅";
+  if(/перерыв|⏸/.test(t)) return "⏸";
+  if(/дополнит|⏱/.test(t)) return "⏱";
+  if(/началась|🚩/.test(t)) return "🚩";
+  return "⚪";
+}
+function simEvClass(txt){
+  const t=txt||"";
+  let cls="sim-ev";
+  if(/ГОЛ|⚽|забива/i.test(t)) cls+=" goal";
+  if(/желт|жёлт/.test(t)) cls+=" warn";
+  if(/красн|🔴/.test(t)||/травма|🩹/.test(t)) cls+=" danger";
+  return cls;
+}
+function simEvHTML(e){
+  const d=document.createElement("div");
+  return `<div class="${simEvClass(e.txt)}"><span class="sim-ev-ic">${simEvIcon(e.txt)}</span><span class="sim-ev-min">${String(e.m).padStart(2,"0")}′</span><span class="sim-ev-txt">${e.txt}</span></div>`;
+}
+// разметка нового табло матча (счёт, таймлайн, статистика, владение)
+function simScoreboardHTML(){
+  const opp=sim?sim.oppName:"Соперник";
+  return `<div class="sim-scoreboard">
+    <div class="sim-scoreline">
+      <div class="sim-side">
+        <div class="sim-side-label">Вы</div>
+        <div class="sim-side-name">${esc(S.name||"Менеджер")}</div>
+        <span class="sim-side-badge sim-badge-my">мой рейтинг ${sim?sim.myRating:""}</span>
+      </div>
+      <div class="sim-score-center">
+        <div class="sim-score-num"><span id="simScore">0 : 0</span></div>
+        <div class="sim-clockbox"><span class="sim-clock-tag">матч</span><span class="sim-clock-big" id="simClock">00′</span></div>
+      </div>
+      <div class="sim-side">
+        <div class="sim-side-label">Соперник</div>
+        <div class="sim-side-name">${esc(opp)}</div>
+        <span class="sim-side-badge sim-badge-opp">рейтинг ${sim?sim.oppRating:""}</span>
+      </div>
+    </div>
+    <div class="sim-timeline">
+      <div class="sim-timeline-fill" id="simTimelineFill"></div>
+      <div class="sim-timeline-half"></div>
+    </div>
+    <div class="sim-statsbar">
+      <div class="sim-stat-item"><div class="sim-stat-v" id="simStatMyShots">0</div><div class="sim-stat-label">удары вы</div></div>
+      <div class="sim-stat-divider"></div>
+      <div class="sim-stat-item"><div class="sim-stat-v" id="simStatMyXg">0</div><div class="sim-stat-label">xG вы</div></div>
+      <div class="sim-stat-divider"></div>
+      <div class="sim-stat-item" style="flex:1.6"><div class="sim-poss-bar"><div class="sim-poss-mine" id="simPossMine" style="width:50%"></div><div class="sim-poss-opp" id="simPossOpp" style="width:50%"></div></div><div class="sim-stat-label" id="simPossLabel" style="margin-top:3px">50% : 50%</div></div>
+      <div class="sim-stat-divider"></div>
+      <div class="sim-stat-item"><div class="sim-stat-v" id="simStatOppXg">0</div><div class="sim-stat-label">xG соперник</div></div>
+      <div class="sim-stat-divider"></div>
+      <div class="sim-stat-item"><div class="sim-stat-v" id="simStatOppShots">0</div><div class="sim-stat-label">удары соп.</div></div>
+    </div>
+  </div>`;
 }
 function finishSimMatch(){
   const won=sim.myGoals>sim.oppGoals, draw=sim.myGoals===sim.oppGoals;
   const target=sim.oppRating;
   const mode=sim.mode||"бот";
+  // травмы: редкий шанс получить травму у вышедших на поле, затем все травмы вылечиваются на 1 матч
+  rollInjuries();
+  injuryDecay();
+  // убрать травмированных из состава на случай, если они были вне стартовой 11
   const sbonus=starterBonus();
   let coins=0, xp=0;
   // награда растёт с уровнем: база + прирост за каждый уровень после 1-го
   const lvlBonus=(S.level-1);
+  // уровневый множитель наград увеличен: прирост за уровень выше прежнего
   const lvlCoins={
-    bot:900+lvlBonus*250,          // ~1000 на 1 ур +250/ур
-    arena:1100+lvlBonus*300,
-    onlinePick:1050+lvlBonus*280,
-    onlineRand:1250+lvlBonus*320
+    bot:3000+lvlBonus*1200,         // ~3к на 1 ур +1.2к/ур
+    arena:4500+lvlBonus*1600,       // (было 300)
+    onlinePick:5500+lvlBonus*1800,  // (было 280)
+    onlineRand:7000+lvlBonus*2200   // (было 320)
   };
-  // опыт зависит от уровня: на 1 ур база 15, +5 за каждый уровень
-  const lvlXp=15+lvlBonus*5;
+  // опыт зависит от уровня: на 1 ур база 18, +9 за каждый уровень (было +5)
+  const lvlXp=18+lvlBonus*9;
   if(mode==="бот"){
-    const base=won?lvlCoins.bot + target*1.6 : draw?lvlCoins.bot*0.3:lvlCoins.bot*0.15;
+    const base=won?lvlCoins.bot + target*6 : draw?lvlCoins.bot*0.45:lvlCoins.bot*0.22;
     coins=Math.round(base);
-    xp=won?lvlXp:draw?Math.round(lvlXp*0.6):Math.round(lvlXp*0.4);
+    xp=won?lvlXp:draw?Math.round(lvlXp*0.8):Math.round(lvlXp*0.5);
     if(won||draw)S.credits+=coins;
   } else if(mode==="арена"){
     if(won){
       const pts=10+Math.floor(S.arenaWins/3);
       S.trophies+=pts; S.arenaWins++; S.arenaStreak++;
       if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak;
-      coins=Math.round(lvlCoins.arena + target*2.0); S.credits+=coins; xp=lvlXp*3;
-    } else { S.arenaStreak=0; xp=Math.round(lvlXp*0.8); }
+      coins=Math.round(lvlCoins.arena + target*8); S.credits+=coins; xp=lvlXp*5;
+    } else { S.arenaStreak=0; xp=Math.round(lvlXp); }
   } else if(mode==="онлайн"){
     // онлайн сложнее: случайный матч — самый сложный → наибольшие награды
     const harder=onlineIsRandom;
     if(won){
       S.trophies+=1; S.onlineWins=(S.onlineWins||0)+1; S.arenaStreak++; if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak;
-      coins=Math.round((harder?lvlCoins.onlineRand:lvlCoins.onlinePick) + target*(harder?2.6:2.0));
-      S.credits+=coins; xp=harder?lvlXp*4:lvlXp*2.5;
-    } else { S.arenaStreak=0; xp=harder?lvlXp:Math.round(lvlXp*0.7); }
+      // чем соперник СИЛЬНЕЕ вас, тем больше награда (при победе)
+      const diff=(target||0)-(sim.myRating||0);
+      const power=Math.max(1, 1+diff*0.06);   // каждый балл рейтинга превосходства +=6%
+      coins=Math.round((harder?lvlCoins.onlineRand:lvlCoins.onlinePick) + target*(harder?10:8)*power);
+      S.credits+=coins; xp=harder?lvlXp*7:lvlXp*4.5;
+    } else { S.arenaStreak=0; xp=harder?lvlXp*1.4:Math.round(lvlXp); }
+  } else if(mode==="live"){
+    // реал-тайм — высшие награды: множитель больше всех режимов
+    // счёт и streak начисляет liveFinish; здесь — монеты и опыт
+    if(won||draw){
+      if(won){ S.arenaStreak++; if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak; }
+      // чем соперник СИЛЬНЕЕ вас, тем больше награда за победу (ничья без усиления)
+      const diff=(target||0)-(sim.myRating||0);
+      const power=Math.max(1, 1+diff*0.06);
+      coins=Math.round(lvlCoins.onlineRand + (won? target*14*power : target*4));
+      S.credits+=coins; xp=Math.round(lvlXp*(won?9:(draw?3.5:2)));
+    } else { S.arenaStreak=0; xp=Math.round(lvlXp*2); }
   } else { xp=3; }
   // apply event bonuses from starter cards (coins %, xp %)
   if(won&&sbonus.coins>0){ const add=Math.round(coins*sbonus.coins/100); S.credits+=add; coins+=add; }
@@ -1713,13 +2094,19 @@ function finishSimMatch(){
     botResult={oppName:sim.oppName,myGoals:sim.myGoals,oppGoals:sim.oppGoals,myR:sim.myRating,oppRating:sim.oppRating,chem:sim.chem,perf:sim.perf,statStats:sim.statStats||sim.stat};
   } else if(mode==="онлайн"){
     onlineResult={oppName:sim.oppName,myGoals:sim.myGoals,oppGoals:sim.oppGoals,myR:sim.myRating,oppRating:sim.oppRating,chem:sim.chem,perf:sim.perf,statStats:sim.statStats||sim.stat};
+  } else if(mode==="live"){
+    liveResult={oppName:sim.oppName,myGoals:sim.myGoals,oppGoals:sim.oppGoals,myR:sim.myRating,oppRating:sim.oppRating,chem:sim.chem,perf:sim.perf,statStats:sim.statStats||sim.stat};
+    livePayOut();
+    liveFinish();
   }
   render();
 }
+let liveResult=null;
 let botResult=null;
 let onlineResult=null;
 function startBotMatch(){
   if(!requireAuth()) return;
+  if(matchOnCooldown()) return;
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   const opps=["⚙️ Мегатрон","🤖 Робо-Юн","📡 ТактоБот","🦾 Киборг-Халвер","🧠 НейроБот"];
@@ -1727,6 +2114,7 @@ function startBotMatch(){
   const myR=squadRating();
   const target=Math.round(60+(myR-70)*1.1*(0.55+Math.random()*0.4));
   botResult=null;
+  matchStamp();
   simulateStart(oppName,target,"бот");
   startSimTick();
   currentPage="bot"; renderNav(); render();
@@ -1742,19 +2130,23 @@ function opponentRating(){
 const OPP_NAMES=["РБ Лейпциг","Спортинг","Бенфика","Брюгге","Галатасарай","Айнтрахт","Шахтёр"];
 function playArena(){
   if(!requireAuth()) return;
+  if(matchOnCooldown()) return;
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   const oppR=opponentRating();
   const oppName=OPP_NAMES[Math.floor(Math.random()*OPP_NAMES.length)] + " ("+oppR+")";
+  matchStamp();
   simulateStart(oppName,oppR,"арена");
   startSimTick();
   currentPage="arena"; renderNav(); render();
 }
 function friendly(){
   if(!requireAuth()) return;
+  if(matchOnCooldown()) return;
   const filled=S.starters.filter(Boolean).length;
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   const oppR=Math.round(60+Math.random()*25);
+  matchStamp();
   simulateStart("Товарищ-команда ("+oppR+")",oppR,"товарищеский");
   startSimTick();
   currentPage="arena"; renderNav(); render();
@@ -1762,8 +2154,9 @@ function friendly(){
 function resultHTML(res,title,won){
   const draw=res.myGoals===res.oppGoals;
   const col=draw?"var(--gold)":won?"var(--green)":"var(--red)";
+  const myR=typeof res.myR==="number"?res.myR:res.myRating;
   return `<h3>${title}: ${res.myGoals}:${res.oppGoals} <span style="color:${col}">${draw?"Ничья":won?"Победа":"Поражение"}</span></h3>
-  <div class="small">Ваш рейтинг ${res.myR.toFixed(1)} против ${res.oppRating}. Химия команды: <b>${res.chem}</b>.</div>
+  <div class="small">Ваш рейтинг ${(myR!=null?myR:0).toFixed(1)} против ${res.oppRating}. Химия команды: <b>${res.chem}</b>.</div>
   ${teamStatsHTML(res)}
   ${squadPerfHTML(res)}`;
 }
@@ -1859,17 +2252,33 @@ function claimCard(){
 function daily(){
   const today=new Date().toDateString();
   if(S.lastDaily===today){ toast("Дневная награда уже получена"); return; }
-  S.lastDaily=today; S.credits+=500; S.xp+=5; checkLevelUp(); save(); refreshRes(); toast("💰 +500 кредитов","#fbbf24");
+  S.lastDaily=today;
+  // Дневная награда привязана к экономике: за 3 дня можно накопить на
+  // Стандартный пак (45 000 ¢), за ~7 дней — на Золотой кейс (250 000 ¢).
+  // База растёт с уровнем, чтобы награда оставалась значимой на протяжении игры.
+  const lvlBonus=(S.level-1);
+  const dailyCoins=15000+lvlBonus*400;
+  const dailyXp=100+lvlBonus*4;
+  S.credits+=dailyCoins; S.xp+=dailyXp; checkLevelUp(); save();
+  refreshRes();
+  toast("💰 Дневная награда: +"+fmt(dailyCoins)+" кредитов, +"+fmt(dailyXp)+" опыта","#fbbf24");
 }
 
 /* ============ LEVEL / RANK ============ */
 function xpNeed(lv){
-  // ступенчатая кривая с монотонным ростом:
-  // общая экспонента + резкий скачок на границах «ступеней» (кратных 5).
-  let n=Math.floor(50*Math.pow(1.15,lv-1));     // базовая экспонента
-  const step=Math.floor((lv-1)/5);              // число пройденных ступеней
-  n*=Math.pow(1.8,step);                        // множитель за каждую ступень из 5
-  return Math.round(n);
+  // Плавная кривая уровней с сохранением ступенчатой структуры (блоки по 5 уровней).
+  // Базовая экспонента + плавная интерполяция множителя ступени (smoothstep).
+  // Множитель ограничен потолком, чтобы на высоких уровнях требования не взрывались
+  // и до 51-го уровня реально было дойти разумным числом матчей (~50-60к побед в лучшем режиме).
+  const pos=lv-1;
+  const base=Math.pow(1.204,pos);              // экспоненциальная база
+  const block=Math.floor(pos/5);                // номер блока (ступени)
+  const inside=pos-block*5;                     // позиция внутри блока 0..4
+  const t=inside/5;                             // 0..1 внутри блока
+  const f=t*t*(3-2*t);                          // smoothstep (плавный переход)
+  let mult=Math.pow(2.1,block)*(1+(2.1-1)*f);   // множитель: плавно растёт к след. ступени
+  if(mult>50) mult=50;                          // потолок множителя — путь к 51 реалистичен (~105к побед в лучшем режиме)
+  return Math.round(90*base*mult);
 }
 function levelName(lv){ if(lv>=51)return"Легенда клуба золотого медведя"; if(lv>=46)return"Золотой медведь"; if(lv>=41)return"Герой клуба"; if(lv>=36)return"Легенда"; if(lv>=31)return"Мастер"; if(lv>=26)return"Ветеран"; if(lv>=21)return"Профессионал"; if(lv>=16)return"Опытный"; if(lv>=11)return"Подающий надежды"; if(lv>=6)return"Начинающий"; return"Новичок"; }
 function levelReward(lv){ if(lv<=1)return 0; return 7000*Math.pow(1.55,(lv-2)); }
@@ -2033,6 +2442,32 @@ function holidayTirPick(i){
 /* ============ BUY / SELL ============ */
 function buyById(pid){ const p=GLOBAL_POOL.find(x=>x.id===pid); if(!p)return false; if(S.credits<p.val){ toast("Недостаточно кредитов ("+fmt(p.val)+")"); return false; } S.credits-=p.val; S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0}); S.xp+=2; checkLevelUp(); save(); refreshRes(); return true; }
 function sell(uid){ const i=S.club.findIndex(c=>c.uid===uid); if(i<0)return; if(S.starters.includes(uid)){ toast("Сначала уберите из основного состава"); return; } if(benchList().includes(uid)){ toast("Сначала уберите со скамейки"); return; } const c=S.club[i]; const p=SGO(uid); if(!p)return; S.club.splice(i,1); const price=Math.round(p.val*0.55); S.credits+=price; S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("Продано: "+p.name+" +"+fmt(price),"#94a3b8"); }
+// Стоимость следующего уровня прокачки карты: растёт с рейтингом игрока, с уровнем прокачки
+// и с уровнем аккаунта игрока. Чем выше базовый оверолл, тем дороже ступень (кубическая
+// зависимость); каждый следующий уровень прокачки ~1.8×; с ростом уровня аккаунта цена
+// дополнительно повышается (~ на 3% за уровень).
+function cardUpgradeCost(up, ovr){
+  const base=Math.max(46,Number(ovr)||46);
+  const ratingFactor=Math.pow(base/70,3.2);      // 1.0 на 70, ~1.9 на 85, ~2.7 на 90, ~3.9 на 99
+  const lvl=up||0;
+  const accountLevel=(S&&S.level)||1;
+  const accountFactor=Math.pow(1.03, (accountLevel-1));
+  return Math.round(10000*ratingFactor*accountFactor*Math.pow(1.8,lvl));
+}
+// Прокачка карты за кредиты: +1 к овероллу (учитывается в силе команды), кэп не выше 99.
+async function upgradeCard(uid){
+  if(!requireAuth()) return;
+  const i=S.club.findIndex(c=>c.uid===uid); if(i<0)return;
+  const c=S.club[i]; const p=SGO(uid); if(!p)return;
+  const cur=(c.up||0);
+  const newOvr=(p.ovr||0)+cur+1;
+  if(newOvr>99){ toast("Достигнут максимум (99) — дальше качать нельзя"); return; }
+  const cost=cardUpgradeCost(cur, p.ovr);
+  if(S.credits<cost){ toast("Недостаточно кредитов ("+fmt(cost)+" нужно)","#f87171"); return; }
+  S.credits-=cost; c.up=cur+1; save(); refreshRes();
+  toast("⬆️ "+p.name+" улучшен до "+(p.ovr+cur+1)+" (+"+fmt(cost)+" ¢)","#38bdf8");
+  render();
+}
 
 /* ============ SQUAD / BENCH ============ */
 function uidPid(uid){ const c=S.club.find(x=>x.uid===uid); return c?c.pid:null; }
@@ -2044,20 +2479,22 @@ function samePidInSquad(pid, exceptUid){
 function clearSlot(idx){ S.starters[idx]=null; save(); closeModal(); render(); toast("Слот очищен"); }
 function placePlayer(idx,uid){
   const pid=uidPid(uid);
+  if(isInjured(uid)){ toast("Игрок травмирован и не может играть"); return; }
   if(pid!=null && samePidInSquad(pid,uid)){ toast("Такой игрок уже в старте или на скамейке"); return; }
   S.starters.forEach((u,i)=>{ if(u===uid)S.starters[i]=null; }); S.starters[idx]=uid; if(Array.isArray(S.bench))S.bench=S.bench.filter(u=>u!==uid); save(); closeModal(); render(); toast("Игрок размещён"); }
 function benchIn(uid){
   const pid=uidPid(uid);
+  if(isInjured(uid)){ toast("Игрок травмирован и не может играть"); return; }
   if(pid!=null && samePidInSquad(pid,uid)){ toast("Такой игрок уже в старте или на скамейке"); return; }
   if(!Array.isArray(S.bench))S.bench=[]; if(S.bench.length>=5){ toast("Скамейка полна (макс 5)"); return; } S.starters=S.starters.map(x=>x===uid?null:x); S.bench.push(uid); save(); closeModal(); render(); toast("На скамейку"); }
-function benchOut(uid){ if(!Array.isArray(S.bench))S.bench=[]; S.bench=S.bench.filter(u=>u!==uid); const idx=S.starters.findIndex(x=>!x); if(idx>=0)S.starters[idx]=uid; else S.bench.push(uid); save(); render(); toast("В основной состав"); }
+function benchOut(uid){ if(isInjured(uid)){ toast("Игрок травмирован и не может играть"); return; } if(!Array.isArray(S.bench))S.bench=[]; S.bench=S.bench.filter(u=>u!==uid); const idx=S.starters.findIndex(x=>!x); if(idx>=0)S.starters[idx]=uid; else S.bench.push(uid); save(); render(); toast("В основной состав"); }
 /* picker for bench slot bi (or -1 to add). choose -> place on bench; occupied -> move to a free starter slot */
 function squadClickBench(bi){
   const bench=benchList();
   const curEl= bi>=0? bench[bi] : null;
   const inUse=[...(S.starters||[]),...benchList()];
   const options=curEl? S.club.filter(c=>c.uid===curEl) : S.club.filter(c=>!inUse.includes(c.uid));
-  const allForPick= curEl ? benchList() : S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid));
+  const allForPick= curEl ? benchList() : S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid)).filter(c=>!isInjured(c.uid));
   let html=`<div class="panel"><h3>Скамейка (${bench.length}/5)</h3>`;
   if(curEl){ const p=SGO(curEl); html+=`<button class="btn primary small" onclick="benchToStart('${curEl}')">➡ В основной (${p?p.name:""})</button><br>`; }
   html+=`<div class="pcards" style="max-height:300px;overflow:auto">`;
@@ -2072,7 +2509,7 @@ function squadClickBench(bi){
 function benchToStart(uid){ if(!Array.isArray(S.bench))S.bench=[]; S.bench=S.bench.filter(u=>u!==uid); const idx=S.starters.findIndex(x=>!x); if(idx>=0){ S.starters[idx]=uid; save(); closeModal(); render(); toast("Переведён в основной состав"); } else { toast("Нет свободных слотов старта"); } }
 function squadClick(idx){
   const inUse=[...(S.starters||[]),...benchList()];
-  const options=S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid));
+  const options=S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid)).filter(c=>!isInjured(c.uid));
   const pos=idx>=0?formationOrder()[idx]:"скамейку";
   const cur=idx>=0?S.starters[idx]:null;
   let html=`<div class="panel"><h3>Выберите игрока — ${pos}</h3>`;
@@ -2085,7 +2522,7 @@ function squadClick(idx){
 function squadSearch(idx){
   const q=(el("sqSearch")?el("sqSearch").value.trim().toLowerCase():"");
   const inUse=[...(S.starters||[]),...benchList()];
-  const options=S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid));
+  const options=S.club.filter(c=>!inUse.includes(c.uid)&&!samePidInSquad(uidPid(c.uid),c.uid)).filter(c=>!isInjured(c.uid));
   const pos=idx>=0?formationOrder()[idx]:"скамейку";
   const list=el("sqList"); if(!list) return;
   list.innerHTML=renderSquadOptions(idx,options,pos,q);
@@ -2111,11 +2548,54 @@ function showModal(html){ let m=document.getElementById("modal"); if(!m){ m=docu
 function closeModal(){ const m=document.getElementById("modal"); if(m)m.style.display="none"; }
 
 /* ============ PAGES ============ */
-const PAGES=["dashboard","club","squad","bot","pack","mypacks","market","arena","minigames","rank","leaderboard","trade"];
+const PAGES=["dashboard","club","squad","bot","pack","mypacks","market","arena","live","chat","friends","mail","minigames","rank","leaderboard","trade","admin","settings"];
 let currentPage="dashboard";
-const NAV_LABEL={dashboard:"🏠 Главная",club:"🎒 Клуб",squad:"⚽ Состав",bot:"🤖 Бот-матч",pack:"📦 Паки",mypacks:"🗃 Мои паки",market:"🏷 Рынок",arena:"🏆 Арена",minigames:"🎲 Развлечения",rank:"⭐ Прогресс",leaderboard:"🏅 Лидеры",trade:"🔄 Обмен"};
+const NAV_LABEL={dashboard:"🏠 Главная",club:"🎒 Клуб",squad:"⚽ Состав",bot:"🤖 Бот-матч",pack:"📦 Паки",mypacks:"🗃 Мои паки",market:"🏷 Рынок",arena:"🏆 Арена",live:"🔴 Реал-тайм",chat:"💬 Чат",friends:"👥 Друзья",mail:"✉️ Почта",minigames:"🎲 Развлечения",rank:"⭐ Прогресс",leaderboard:"🏅 Лидеры",trade:"🔄 Обмен",admin:"🛡 Админка",settings:"⚙️ Настройки"};
 function page(name){ currentPage=name; try{ localStorage.setItem("fut_last_page",name); }catch(e){} renderNav(); render(); window.scrollTo(0,0); }
-function renderNav(){ const n=el("nav"); n.innerHTML=""; for(const p of PAGES){ const b=document.createElement("button"); b.textContent=NAV_LABEL[p]; b.className=p===currentPage?"active":""; b.onclick=()=>page(p); n.appendChild(b); } }
+function renderNav(){
+  const n=el("nav"); n.innerHTML="";
+  // без входа — показываем только вкладку «Главная» (вход/регистрация)
+  const show=PAGES.filter(p=> authUid() || p==="dashboard");
+  const list= authUid()?(show.filter(p=>! (p==="admin"&&!canManageRoles()))):["dashboard"];
+  const pp=authUid()?currentPage:"dashboard";
+  for(const p of list){ const b=document.createElement("button"); b.textContent=NAV_LABEL[p]||p; b.className=p===pp?"active":""; b.onclick=()=>page(p); n.appendChild(b); }
+}
+// гейт-экран для неавторизованных: доступ к игре заблокирован, пока нет входа
+function gatePanelHTML(){
+  const feats=[
+    ["📦","Паки и кейсы","Открывайте и находите звёзд мирового футбола — соберите состав мечты."],
+    ["🏆","Арена и боты","Проверяйте свою тактику в матчах и боритесь за трофеи."],
+    ["🔴","PvP в реальном времени","Бросайте вызов другим игрокам и докажите, кто сильнее."],
+    ["🔁","Обмен и рынок","Торгуйте картами, обменивайтесь с друзьями, стройте свой клуб."],
+    ["💬","Чат и почта","Общайтесь, заводите друзей и следите за миром игры."],
+    ["🏅","Лидеры","Поднимайтесь в таблицу лучших менеджеров сезона."]
+  ];
+  return `<div class="panel" style="max-width:600px;margin:24px auto;text-align:center">
+    <div style="font-size:44px;line-height:1">⚽</div>
+    <h3 style="margin:4px 0 0;color:var(--gold);font-size:26px">Ultimate XI</h3>
+    <div class="small" style="color:var(--muted);margin:2px 0 10px">футбольный менеджер, в котором вы решаете судьбу своего клуба</div>
+    <div class="small" style="margin:6px 0 4px;color:#f8fafc;line-height:1.55">
+      Станьте главным тренером и спортивным директором в одном лице. Собирайте команду из лучших игроков планеты, открывайте паки и кейсы в поисках редких легенд, продумывайте тактику и расстановку. Каждый матч — живая драма: минута за минутой комментатор рассказывает, что происходит на поле, события сменяют друг друга, а исход решают ваши решения и характер команды. Травмы, замены, жёлтые и красные карточки, голы на последних секундах — всё как в большом футболе.
+    </div>
+    <div class="small" style="color:#e2e8f0;line-height:1.55;margin:4px 0 10px">
+      Прокачивайте клуб, зарабатывайте кредиты, побеждайте в арене и лоббите реальных соперников в PvP. Друзья, чат, личная почта, рынок и обмен — мир Ultimate XI живёт, пока вы играете. А когда подниметесь в таблицу лидеров — весь сервер узнает ваше имя.
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left">
+      ${feats.map(f=>`<div style="display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:8px 10px">
+        <span style="font-size:20px;flex-shrink:0">${f[0]}</span>
+        <span class="small" style="color:#e2e8f0;line-height:1.35"><b style="color:#fcd34d">${f[1]}</b><br>${f[2]}</span>
+      </div>`).join("")}
+    </div>
+    <div class="small" style="margin:10px 0 4px;color:#cbd5e1">Готовы построить команду мечты? Войдите, чтобы начать карьеру.</div>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0">
+      <button class="btn primary" onclick="openAuthModal('login')">🔑 Войти</button>
+      <button class="btn" onclick="openAuthModal('register')">📝 Регистрация</button>
+      <button class="btn" onclick="doGoogleSignIn()">G Google</button>
+    </div>
+    <div class="small" style="color:var(--muted)">Прогресс сохранится на этом устройстве и «прилипнет» к вашему аккаунту после входа.</div>
+  </div>`;
+}
+function postViewGate(){ /* понадобится для спец-действий на гейте, пока пусто */ }
 function refreshRes(){ el("rCredits").textContent=fmt(S.credits); el("rCount").textContent=S.club.length; el("rLevel").textContent=S.level; el("rTrophies").textContent=S.trophies; tickClock(); }
 function tickClock(){
   const c=el("rClock"); if(!c) return;
@@ -2125,16 +2605,30 @@ function tickClock(){
 }
 function render(){
   const c=el("content");
-  const fns={dashboard:viewDash,club:viewClub,squad:viewSquad,bot:viewBot,pack:viewPack,mypacks:viewMyPacks,market:viewMarket,arena:viewArena,minigames:viewMinigames,rank:viewRank,leaderboard:viewLeaderboard,trade:viewTrade};
+  // ГЛОБАЛЬНЫЙ ГЕЙТ: без входа в аккаунт игрок ничего не может делать
+  if(!authUid()){
+    c.innerHTML=gatePanelHTML();
+    if(currentPage==="chat"){ try{ chatUnsub&&chatUnsub(); chatUnsub=null; }catch(e){} }
+    postViewGate();
+    refreshRes();
+    return;
+  }
+  ensureMeRole();
+  const fns={dashboard:viewDash,club:viewClub,squad:viewSquad,bot:viewBot,pack:viewPack,mypacks:viewMyPacks,market:viewMarket,arena:viewArena,live:viewLive,chat:viewChat,friends:viewFriends,mail:viewMail,minigames:viewMinigames,rank:viewRank,leaderboard:viewLeaderboard,trade:viewTrade,admin:viewAdmin,settings:viewSettings};
   c.innerHTML=fns[currentPage]();
+  if(currentPage==="admin") postViewAdmin();
+  if(currentPage==="friends") postViewFriends();
+  if(currentPage==="mail") postViewMail();
   if(currentPage==="trade") postViewTrade();
   if(currentPage==="market") postViewMarket();
+  if(currentPage==="chat") postViewChat();
   refreshRes();
 }
 function cardTag(p,extra){ const r=rarityKey(p.ovr); const ev=p.evt?evtMeta(p.evt):null; const evCls=ev&&ev.evt?" evt":""; const xt=extra?" "+extra:""; const st=ev&&ev.evt?`--eg:${ev.accent};background:${ev.bg};border-color:${ev.bd};${ev.glow?`box-shadow:${ev.glow}`:""}`:""; return `class="card rar-${r}${evCls}${xt}"${st?` style="${st}"`:""}`; }
-function cardInner(p){ const r=rarityKey(p.ovr); const src=portraitFor(p); const ev=p.evt?evtMeta(p.evt):null;
+function cardInner(p){ const up=(p&&p._up)||0; const r=rarityKey((p.ovr||0)+up); const src=portraitFor(p); const ev=p.evt?evtMeta(p.evt):null;
   const gems=(ev&&ev.evt)?`<span class="gem-l"></span><span class="gem-r"></span>`:"";
   const evLine=(ev&&ev.evt)?`<div class="c-evt"><span class="c-evt-gem"></span>${esc(ev.name)}${p.ovrBase&&p.ovr>p.ovrBase?` <span class="c-evt-plus">+${p.ovr-p.ovrBase}</span>`:""}<span class="c-evt-gem"></span></div>`:"";
+  const upBadge=up>0?`<span class="c-up" title="Прокачка +${up}">+${up}</span>`:"";
   let evtsLine="";
   if(p.evts&&p.evts.length>1){ evtsLine=`<div class="c-evt c-evt2">${p.evts.slice(1).map(e=>esc(evtMeta(e).name)).join(" · ")}</div>`; }
   let bonusLine="";
@@ -2145,8 +2639,8 @@ function cardInner(p){ const r=rarityKey(p.ovr); const src=portraitFor(p); const
     if(p.bonus.chem)parts.push(`🧪 +${p.bonus.chem} хим.`);
     bonusLine=`<div class="c-bonus">${parts.join(" · ")}</div>`;
   }
-  return `<div class="c-top"><div class="c-league">${esc(p.league||"FC27")}</div><div class="c-rating">${p.ovr}</div></div>${gems}<div class="c-photo"><img src="${src}" alt="" loading="lazy"><div class="c-rating-float">${p.ovr}</div></div><div class="c-body"><span class="c-nation">${natFlag(p.nat)}</span><div class="c-name">${esc(p.name)}</div><div class="c-pos">${p.pos}</div></div><div class="c-foot"><span class="c-club">${esc(p.clubName)}</span><span class="c-price">${fmt(p.val)} <span class="coin">¢</span></span></div>${evLine}${evtsLine}${bonusLine}`; }
-function cardHTML(p,ownUid,showSell){ const sell=showSell&&ownUid?`<div class="c-sell"><button class="btn danger small" style="width:100%" onclick="sell('${ownUid}')">Продать ${fmt(Math.round(p.val*0.55))} <span class="coin">¢</span></button></div>`:""; return `<div ${cardTag(p)}>${cardInner(p)}${sell}</div>`; }
+  return `<div class="c-top"><div class="c-league">${esc(p.league||"FC27")}</div><div class="c-rating">${(p.ovr||0)+up}</div></div>${gems}<div class="c-photo"><img src="${src}" alt="" loading="lazy"><div class="c-rating-float">${(p.ovr||0)+up}</div></div><div class="c-body"><span class="c-nation">${natFlag(p.nat)}</span><div class="c-name">${esc(p.name)}</div><div class="c-pos">${p.pos}</div></div><div class="c-foot"><span class="c-club">${esc(p.clubName)}</span><span class="c-price">${fmt(p.val)} <span class="coin">¢</span></span></div>${upBadge}${evLine}${evtsLine}${bonusLine}`; }
+function cardHTML(p,ownUid,showSell){ let up=0; if(ownUid){ const r=S.club.find(c=>c.uid===ownUid); up=(r&&r.up)||0; } const pc=p._up===undefined?{...p,_up:up}:p; const sell=showSell&&ownUid?`<div class="c-sell"><button class="btn danger small" style="width:100%" onclick="sell('${ownUid}')">Продать ${fmt(Math.round(p.val*0.55))} <span class="coin">¢</span></button></div>`:""; const upBtn=showSell&&ownUid?`<div class="c-sell"><button class="btn small" style="width:100%;background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#38bdf8;color:#fff" onclick="upgradeCard('${ownUid}')">⬆️ Улучшить ${fmt(cardUpgradeCost(up,p.ovr))} <span class="coin">¢</span></button></div>`:""; return `<div ${cardTag(pc)}>${cardInner(pc)}${upBtn}${sell}</div>`; }
 
 /* ============ VIEWS ============ */
 function formationLines(f){
@@ -2177,7 +2671,7 @@ function viewDash(){
     <div class="statc"><div class="k">Уровень</div><div class="v">${S.level} · ${levelName(S.level)}</div></div>
   </div></div>
   <div class="panel"><h3>🚀 Действия</h3>
-    <button class="btn gold" onclick="daily();render()">💰 Дневная награда (+500)</button>
+    <button class="btn gold" onclick="daily();render()">💰 Дневная награда (+15 000 ¢)</button>
     <button class="btn primary" ${claimNow?"":"disabled"} onclick="claimCard();render()">🎴 Забрать карту ${claimNow?"(готово)":"(через 20 мин)"}</button>
     <button class="btn" onclick="page('pack')">📦 Открыть пак</button>
     <button class="btn" onclick="page('arena')">🏆 Арена</button>
@@ -2196,8 +2690,10 @@ function viewDash(){
 function viewClub(){
   const arr=benchList();
   const bySort=[...S.club].sort((a,b)=>{ const pa=SGO(a.uid),pb=SGO(b.uid); return (pb?pb.ovr:0)-(pa?pa.ovr:0); });
+  const injWarn=()=>{ const n=S.club.filter(c=>isInjured(c.uid)).length; return n?`<div class="small" style="margin:8px 0;color:var(--red);font-weight:700">🩹 Травмировано игроков: ${n}</div>`:""; };
   return `<div class="panel"><h3>🎒 Клуб — ${S.club.length} карт (всего в игре ${GLOBAL_POOL.length})</h3>
-  <div class="pcards">${bySort.map(c=>{ const p=SGO(c.uid); return p?cardHTML(p,c.uid,true):"";}).join("")||'<div class="small">Пусто</div>'}</div></div>`;
+  ${injWarn()}
+  <div class="pcards">${bySort.map(c=>{ const p=SGO(c.uid); if(!p)return ""; const inj=isInjured(c.uid); return `<div style="position:relative">${cardHTML(p,c.uid,true)}${inj?`<div class="c-inj"><span>🩹 ${injuredMatches(c.uid)} матч(а)</span></div>`:""}</div>`;}).join("")||'<div class="small">Пусто</div>'}</div></div>`;
 }
 /* squad slots derive from the selected FC27 formation */
 function starterPositions(){ return formationOrder(); }
@@ -2287,14 +2783,8 @@ function viewBot(){
   let inner;
   if(sim.running && sim.mode==="бот"){
     inner=`<div class="panel"><h3>🤖 Матч: <span style="color:var(--gold)">${sim.oppName}</span></h3>
-    <div class="sim-hud">
-      <span class="sim-team">Вы</span>
-      <span class="sim-score"><span id="simScore">0 : 0</span></span>
-      <span class="sim-team">${sim.oppName}</span>
-    </div>
-    <div class="sim-clock" id="simClock">00′</div>
-    <div class="small" style="margin-top:6px">Текстовая симуляция: матч (90 игровых минут) идёт ~3 минуты, при ничьей — доп. время и пенальти.</div>
-    <div class="sim-events" id="simEvents"></div></div>`;
+    ${simScoreboardHTML()}
+    <div class="sim-events-modern" id="simEvents"></div></div>`;
     setTimeout(()=>simRenderInto(),0);
   } else if(botResult){
     const r=botResult; const won=r.myGoals>r.oppGoals, draw=r.myGoals===r.oppGoals;
@@ -2768,14 +3258,8 @@ function viewArena(){
   let live="";
   if(sim.running && (sim.mode==="арена"||sim.mode==="товарищеский"||sim.mode==="онлайн")){
     live=`<div class="panel"><h3>⚔ Матч: <span style="color:var(--gold)">${sim.oppName}</span></h3>
-    <div class="sim-hud">
-      <span class="sim-team">Вы</span>
-      <span class="sim-score"><span id="simScore">0 : 0</span></span>
-      <span class="sim-team">${sim.oppName}</span>
-    </div>
-    <div class="sim-clock" id="simClock">00′</div>
-    <div class="small" style="margin-top:6px">Текстовая симуляция. Матч (90 игровых минут) идёт ~3 минуты, при ничьей — доп. время и пенальти.</div>
-    <div class="sim-events" id="simEvents"></div></div>`;
+    ${simScoreboardHTML()}
+    <div class="sim-events-modern" id="simEvents"></div></div>`;
     setTimeout(()=>simRenderInto(),0);
   }
   let onlineResHTML="";
@@ -2804,6 +3288,459 @@ function viewArena(){
   <div class="panel"><h3>📜 История</h3>
   ${S.history.slice(0,10).map(h=>`<div class="match-card"><div class="score"><span>${h.type}</span><span><b>${h.my}</b>:${h.opp}</span><span style="color:${h.won?"var(--green)":"var(--red)"}">${h.won?"✅":"❌"}</span></div><div class="small">Рейтинг: вы ${h.myR} · соперник ${h.oppR}</div></div>`).join("")||'<div class="small">История пуста</div>'}</div>`;
 }
+function viewLive(){
+  if(!liveReady()){
+    return `<div class="panel"><h3>🔴 Реал-тайм (PvP)</h3><div class="small">Онлайн недоступен (нет сети). Реал-тайм работает только на опубликованной версии.</div></div>`;
+  }
+  let livePanel="";
+  const meId=onlineId();
+  if(live){
+    const isHost=live.host===meId;
+    const isGuest=live.guest===meId;
+    let statusText=live.status==="waiting"?"⚙️ Ожидание соперника…":live.status==="ready"?"✅ Соперник подключился!":"▶️ Матч идёт";
+    if(live.status==="finished") statusText="🏁 Завершён";
+    const oppName=isHost?(live.guestName||"—"):(live.hostName||"—");
+    // UI ставки
+    const stakeAgreed=liveStakeAgreed();
+    let stakeUI="";
+    if(isHost && live.status==="ready"){
+      const cur=live.stakeHost||0;
+      stakeUI=`<div style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)">
+        <div class="small"><b>💰 Ставка</b>${cur?` (предложено: <b>${fmt(cur)}</b>)`:''} ${stakeAgreed?'<span style="color:var(--green)">· согласована ✅</span>':(cur?'· ждём гостя':'')}</div>
+        <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+          <input id="liveStakeInput" type="number" min="1000" step="1000" value="" placeholder="Ставка, ¢" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px;width:130px">
+          <button class="btn small" onclick="liveOfferStake()">${cur&&!stakeAgreed?"Изменить":"Предложить"}</button>
+        </div>
+        <div class="small" style="margin-top:4px;color:var(--muted)">Мин. ${fmt(LIVE_STAKE_MIN)}. При старте сумма резервируется, победа удваивает ставку.</div>
+      </div>`;
+    } else if(isGuest && live.status==="ready"){
+      const off=live.stakeHost||0;
+      if(off>0){
+        stakeUI=`<div style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)">
+          <div class="small"><b>💰 Ставка:</b> хозяин предлагает <b>${fmt(off)}</b> ${stakeAgreed?'<span style="color:var(--green)">· вы согласовали ✅</span>':''}</div>
+          ${stakeAgreed?'':`<div style="display:flex;gap:6px;margin-top:6px">
+            <button class="btn primary small" onclick="liveAgreeStake()">✅ Принять</button>
+            <button class="btn small" onclick="liveRefuseStake()">✖ Отказаться</button>
+          </div>`}
+        </div>`;
+      } else {
+        stakeUI=`<div class="small" style="margin-top:8px;color:var(--muted)">💰 Хозяин ещё не предложил ставку.</div>`;
+      }
+    }
+    let action="";
+    if(isHost && live.status==="waiting"){
+      action=`<div class="small" style="margin:8px 0;color:var(--accent)">Передайте сопернику код: <b>${live.code}</b></div>
+        <button class="btn danger small" onclick="liveCancel()">✖ Отменить</button>`;
+    } else if(isHost && live.status==="ready"){
+      action=`<div style="margin:8px 0"><button class="btn primary" onclick="liveHostStart()">▶️ Начать матч</button>
+        <button class="btn danger small" style="margin-left:6px" onclick="liveCancel()">✖ Отменить</button></div>`;
+    } else if(isGuest && live.status==="waiting"){
+      action=`<div class="small" style="margin:8px 0">Ожидание, когда хозяин начнёт матч…</div>`;
+    } else if((isHost||isGuest) && (live.status==="playing"||live.status==="ready")){
+      action=`<div class="small" style="margin:8px 0">Следите за матчем в реальном времени ниже.</div>`;
+    } else if(live.status==="finished"){
+      action=`<div style="margin:8px 0"><button class="btn" onclick="live=null;render()">🔁 Закрыть</button></div>`;
+    }
+    livePanel=`<div class="panel"><h3>🔴 Живой матч${live.status==="waiting"?' (код <b style="color:var(--gold)">'+live.code+'</b>)':''}</h3>
+      <div class="small">Вы: <b>${esc(isHost?live.hostName:live.guestName)}</b> · соперник: <b>${esc(oppName)}</b> · <span style="color:var(--accent)">${statusText}</span></div>
+      ${stakeUI}
+      ${action}
+      ${live.status==="playing"||live.status==="finished"?`
+      <div class="sim-scoreboard">
+        <div class="sim-scoreline">
+          <div class="sim-side"><div class="sim-side-label">Вы</div><div class="sim-side-name">${esc(isHost?live.hostName:live.guestName)}</div></div>
+          <div class="sim-score-center"><div class="sim-score-num"><span id="liveScore">${(live.myGoals||0)} : ${(live.oppGoals||0)}</span></div><div class="sim-clockbox"><span class="sim-clock-tag">матч</span><span class="sim-clock-big" id="liveClock">${String(Math.min(120,Math.floor(live.gameMin||0))).padStart(2,"0")}′</span></div></div>
+          <div class="sim-side"><div class="sim-side-label">Соперник</div><div class="sim-side-name">${esc(oppName)}</div></div>
+        </div>
+        <div class="sim-timeline"><div class="sim-timeline-fill" id="liveTimeline" style="width:${Math.min(100,(live.gameMin||0)/120*100)}%"></div><div class="sim-timeline-half"></div></div>
+      </div>
+      <div id="liveWinner" class="small" style="text-align:center;color:var(--gold);font-weight:700;margin:6px 0"></div>
+      <div class="sim-events-modern" id="liveEvents"></div>`:''}
+      </div>`;
+    setTimeout(()=>liveTicker(live.code),0);
+  }
+  return `${livePanel}
+  <div class="panel"><h3>🔴 Реал-тайм (живой матч)</h3>
+    <div class="small">Сыграйте против реального игрока в реальном времени: создайте матч и передайте код сопернику, либо введите чужой код. Хозяин запускает симуляцию — оба видят события, счёт и статистику.</div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button class="btn primary" onclick="liveCreate()">➕ Создать матч</button>
+      <input id="liveCodeInput" maxlength="5" placeholder="Код..." style="text-transform:uppercase;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px;width:110px;text-align:center;letter-spacing:2px">
+      <button class="btn" onclick="liveJoin()">🔗 Присоединиться</button>
+      <button class="btn" id="mmBtn" onclick="mmToggle()">🎲 Найти соперника</button>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+      <span class="small">Случайная ставка:</span>
+      <select id="mmStake" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px">
+        <option value="0">Без ставки</option>
+        <option value="1000">1 000 ¢</option>
+        <option value="5000">5 000 ¢</option>
+        <option value="10000">10 000 ¢</option>
+        <option value="25000">25 000 ¢</option>
+        <option value="50000">50 000 ¢</option>
+      </select>
+      <span class="small" style="color:var(--muted)">Победитель забирает обе ставки. При ничьей ставки возвращаются.</span>
+    </div>
+    <div class="small" style="margin-top:6px;color:var(--muted)">Нужен сохранённый в облаке состав из 11 игроков.</div>
+    <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line)">
+      <div class="small"><b>👋 Пригласить по нику</b> — хозяин матча отправляет игроку приглашение с кодом лобби.</div>
+      <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+        <input id="liveInviteNick" maxlength="24" placeholder="Ник соперника..." style="flex:1;max-width:240px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+        <button class="btn" onclick="liveInviteByNick()">✉️ Пригласить</button>
+      </div>
+    </div></div>
+  <div class="panel"><h3>📊 Таблица live-матчей</h3>
+    <div style="overflow-x:auto"><table><tr><th>Хозяин</th><th>Гость</th><th>Счёт</th><th>Победитель</th><th>Когда</th><th></th></tr>
+    <tbody id="liveTable"><tr><td colspan="6"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
+    <div class="small" style="margin-top:6px;color:var(--muted)">Обновляется при заходе на страницу.</div></div>`;
+  setTimeout(()=>liveLoadTable(),0);
+}
+
+/* ============ ГЛОБАЛЬНЫЙ ЧАТ ============ */
+const CHAT_COL="chat";
+const CHAT_MAX=200, CHAT_RATE_MS=1500;
+let chatMsgs=[];
+let chatUnsub=null;
+let chatLastSent=0;
+function fmtBanLeft(ms){
+  const days=Math.floor(ms/86400000), hrs=Math.floor((ms%86400000)/3600000), mins=Math.floor((ms%3600000)/60000);
+  if(days>0)return days+" дн "+(hrs>0?hrs+" ч":"");
+  if(hrs>0)return hrs+" ч "+(mins>0?mins+" мин":"");
+  return Math.max(1,mins)+" мин";
+}
+// Фильтр нецензурной лексики: маскирует корни и их словоформы (регистр не важен,
+// цифры/подмены букв типа «х@й» тоже ловятся, лат. транслит и т.п.).
+const chatBadRoots=["хуй","хер","хуя","хуе","пизд","бляд","бля","ебал","ебат","ебёт","ыеб","нахуй","блят","залуп","муд","гандон","педераст","пидор","пизд","шлюх","шлюш","сука","сук","обосс","говно","говн","уёб","уеб","аху"];
+function chatBadRE(){
+  const esc=r=>r.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const pattern=chatBadRoots.map(esc).join("|");
+  return new RegExp("("+pattern+")[a-zа-яё]*","gi");
+}
+function chatMaskBad(txt){
+  const re=chatBadRE();
+  return txt.replace(re, m=>"*".repeat(Math.max(3,m.replace(/[^a-zа-яё]/gi,"").length||3)));
+}
+function chatCensor(raw){
+  let s=String(raw||"").replace(/\s+/g," ").trim().slice(0,CHAT_MAX);
+  s=s.replace(/<[^>]+>/g,"");        // на случай HTML в сообщении
+  s=chatMaskBad(s);                   // нецензурная лексика → ***
+  return s;
+}
+// Проверка ника на нецензурную лексику: true = ник чистый (можно использовать), false = мат.
+function isNickClean(nick){
+  const s=String(nick||"").toLowerCase();
+  // совпало хотя бы один раз с плохими корнями — ник запрещён
+  const re=chatBadRE();
+  re.lastIndex=0;
+  return !re.test(s.replace(/[^a-zа-яё0-9]/gi,"").replace(/[_.\- \t]/g,""));
+}
+// Запрет копипасты в чате: вставка текста блокируется (чтобы не было спама/массовой копипасты).
+function chatBlockPaste(e){
+  e.preventDefault();
+  const txt=(e.clipboardData&&e.clipboardData.getData&&e.clipboardData.getData("text"))||"";
+  toast("🖍 Копипаста в чат запрещена — наберите своё сообщение");
+  if(txt) console.log("chat paste blocked:",txt.slice(0,40));
+}
+
+/* ============ ЛИЧНАЯ ПОЧТА И ДРУЗЬЯ ============ */
+/* Хранение:
+   - friends/<uid>: массив uid друзей; друзья заявки: friendreq/<uid_ от _ts> {from,name,to,status,at}
+   - mail/<to>_<ts>: {from,fromName,to,text,at,kind:"user"|"sys",sysType}
+   - профиль игрока players/<uid>: friendMute (timestamp) — игрок в муте, но получать может */
+const MAIL_MAX=500, MAIL_RATE_MS=2000;
+let mailUnsub=null, mailMsgs=[], myFriends=[], friendReqIn=[];
+
+function mailReady(){ return (window.FB&&FB.ready); }
+function mailById(uid){ return uid; }
+// у пользователя uid документ players всегда есть (создаётся при синхронизации профиля)
+async function mailUserDoc(uid){
+  if(!mailReady()) return null;
+  try{ const s=await FB.getDoc(FB.doc(FB.db,"players",uid)); return s.exists()?s.data():{}; }catch(e){ return {}; }
+}
+let mailLastSent=0;
+// кэш мута почты по uid: {uid:until}
+let mailMuteCache={};
+async function mailMuteOf(uid){
+  if(uid===onlineId()) return mailMuteCache[uid]||0;
+  return mailMuteCache[uid]||0;
+}
+async function mailSend(){
+  if(!requireAuth()) return;
+  const inp=el("mailInp"); const toUid=el("mailToUid");
+  if(!inp) return;
+  const to=toUid?toUid.value.trim():""; let raw=inp.value; 
+  if(!to){ toast("Сначала выберите друга в списке переписки"); return; }
+  const text=mailCensor(raw); inp.value="";
+  if(!text) return;
+  // мут почты: если сам игрок замучен — не может отправлять; если получатель замучен — видна метка и отправка запрещена
+  const selfMute=await mailMuteOf(onlineId());
+  if(selfMute>Date.now()){ toast("Вы в муте почты 🔕 (осталось "+fmtBanLeft(selfMute-Date.now())+")","#f87171"); return; }
+  const mf=await mailMuteOf(to);
+  if(mf>Date.now()){ toast("Получатель в муте почты 🔕 (осталось "+fmtBanLeft(mf-Date.now())+")","#f87171"); return; }
+  const now=Date.now();
+  if(now-mailLastSent<MAIL_RATE_MS){ toast("Не так быстро! Подождите пару секунд"); return; }
+  mailLastSent=now;
+  try{
+    await FB.setDoc(FB.doc(FB.db,"mail", to+"_"+now), {from:onlineId(),fromName:(S.name||"Игрок"),to,text,at:now,kind:"user"});
+    toast("Письмо отправлено ✉️","#34d399");
+  }catch(e){ toast("Не удалось отправить: "+(e.message||"сеть")); console.log(e); }
+}
+// цензура — те же правила, что в чате (нецензурная лексика, HTML, лимит символов)
+function mailCensor(raw){
+  let s=String(raw||"").replace(/\s+/g," ").trim().slice(0,MAIL_MAX);
+  s=s.replace(/<[^>]+>/g,"");
+  s=chatMaskBad(s);
+  return s;
+}
+let mailReadUid=null; // режим создателя: чтение почты другого игрока по uid
+// Создатель: открыть почту игрока по нику (режим чтения).
+async function mailLoadAs(){
+  if(!isCreator()){ toast("Только создатель может читать чужую почту"); return; }
+  if(!mailReady()){ toast("Онлайн недоступен"); return; }
+  const inp=el("mailReadNick"); const nick=inp?inp.value.trim().toLowerCase():"";
+  if(!nick){ toast("Введите ник игрока"); return; }
+  try{
+    const nameDoc=await FB.getDoc(FB.doc(FB.db,"usernames",nick));
+    let uid=null;
+    if(nameDoc.exists()) uid=nameDoc.data().uid;
+    if(!uid){
+      const snap=await FB.getDocs(FB.collection(FB.db,"players"));
+      const hit=snap.docs.map(d=>({id:d.id,d:d.data()})).find(o=>String(o.d.name||"").toLowerCase()===nick);
+      if(hit) uid=hit.id;
+    }
+    if(!uid){ toast("Игрок «"+nick+"» не найден"); return; }
+    mailReadUid=uid;
+    // показать, чью почту читаем
+    const label=el("mailResultLabel");
+    toast("Режим чтения почты игрока «"+(nick)+"»","#fbbf24");
+    mailLoad();
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+async function mailLoad(){
+  const box=el("mailBox"); if(!box){ box=null; }
+  if(!mailReady()){ if(box)box.innerHTML='<span class="small">Онлайн недоступен</span>'; return; }
+  const me=mailReadUid||onlineId();
+  try{
+    // кэш мута по себе и друзьям
+    const meDoc=await FB.getDoc(FB.doc(FB.db,"players",me));
+    if(meDoc.exists()) mailMuteCache[me]=meDoc.data().friendMute||0;
+    for(const u of myFriends){ const s=await FB.getDoc(FB.doc(FB.db,"players",u)); if(s.exists()) mailMuteCache[u]=s.data().friendMute||0; }
+    const snap=await FB.getDocs(FB.query(FB.collection(FB.db,"mail"), FB.orderBy("at","desc"), FB.limit(100)));
+    mailMsgs=snap.docs.map(d=>d.data()).filter(m=>m&&(m.to===me||m.from===me));
+    renderMailThread();
+  }catch(e){ box.innerHTML='<span class="small">Ошибка загрузки</span>'; console.log(e); }
+}
+function renderMailThread(){
+  const box=el("mailBox"); const sel=el("mailSel");
+  if(!box) return;
+  const me=mailReadUid||onlineId();
+  const peers={};
+  mailMsgs.forEach(m=>{ const other=m.from===me?m.to:m.from; if(!peers[other])peers[other]=[]; peers[other].push(m); });
+  const names=sel?sel.options[sel.selectedIndex]?sel.options[sel.selectedIndex].text:null:null;
+  const to=names&&names.indexOf("(")>=0?names.slice(0,names.indexOf("(")).trim():names||"";
+  // папки: показываем входящие/исходящие по выбранному собеседнику
+  const uniq=Object.keys(peers);
+  loadRoles(uniq);
+  const current=to||uniq[0]||"";
+  const thread=(peers[current]||[]).slice().reverse();
+  box.innerHTML = uniq.length? `<div class="small" style="margin-bottom:6px">Собеседники: ${uniq.map(u=>`${roleBadgeFor(u)}<b>${esc(u)}</b>`).join(", ")}</div>`:'<span class="small">Писем пока нет</span>';
+  box.innerHTML += thread.map(m=>{
+    const mine=m.from===me;
+    const uid=m.from===me?me:m.from;
+    return `<div style="padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.06);${mine?'background:rgba(251,191,36,.10)':''}">
+      <span class="small" style="color:${mine?'var(--gold)':'var(--muted)'}">${roleBadgeFor(uid)}<b>${esc(m.from===me?'Вы':m.fromName||"?")}</b> ${new Date(m.at||Date.now()).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}</span>
+      <div>${esc(m.text||"")}</div></div>`;
+  }).join("") || '<span class="small">Сообщений в этой переписке нет.</span>';
+}
+function mailContacts(){ return []; }
+function viewMail(){
+  if(!authUid()) return gatePanelHTML();
+  if(!mailReady()) return `<div class="panel"><h3>✉️ Личная почта</h3><div class="small">Онлайн недоступен (нет сети).</div></div>`;
+  const me=onlineId();
+  const creatorBlock=isCreator()?`
+  <div style="margin-top:8px;padding:8px;background:rgba(251,191,36,.08);border:1px solid #fbbf24;border-radius:10px">
+    <div class="small" style="font-weight:700;color:var(--gold)">👑 Режим создателя — чтение почты игрока</div>
+    <div style="display:flex;gap:6px;margin-top:6px;align-items:center">
+      <input id="mailReadNick" type="text" placeholder="Ник игрока, чью почту читать…" style="flex:1;max-width:260px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px">
+      <button class="btn small gold" onclick="mailLoadAs()">📖 Открыть почту</button><button class="btn small" onclick="mailReadUid=null;mailLoad()">↩ Своя почта</button>
+    </div>
+    <div class="small" style="color:var(--muted);margin-top:4px">Доступно только создателю. Письма показываются в режиме чтения.</div>
+  </div>`:"";
+  const friendSel=myFriends.length?`<select id="mailSel" onchange="mailLoad()" style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">${myFriends.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join("")}</select>`:'<div class="small" style="margin-bottom:8px;color:var(--gold)">Добавьте друзей по нику, чтобы писать им в почту.</div>';
+  return `<div class="panel"><h3>✉️ Личная почта</h3>
+    <div class="small" style="margin:6px 0">Переписка с друзьями. Действуют те же правила, что в чате: без нецензурной лексики (маскируется), макс ${MAIL_MAX} символов/сообщение, не чаще 1 в 2 сек.</div>
+    ${creatorBlock}
+    ${friendSel}
+    ${!myFriends.length?`<div style="margin-bottom:8px"><input id="mailToUid" type="hidden" value=""><div style="display:flex;gap:6px;margin-top:6px"><input id="mailInp" maxlength="${MAIL_MAX}" placeholder="Сообщение другу..." style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)"><button class="btn primary" onclick="mailSend()">➤</button></div></div>`:`
+    <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+      <input id="mailToUid" type="hidden" value="">
+      <input id="mailInp" maxlength="${MAIL_MAX}" placeholder="Сообщение..." style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+      <button class="btn primary" onclick="mailSend()">➤</button>
+    </div>`}
+    <div id="mailBox" style="max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:4px;margin-top:8px"><span class="small">Загрузка…</span></div>
+  </div>`;
+}
+function postViewMail(){ setTimeout(mailLoad,0); }
+function viewFriends(){
+  if(!authUid()) return gatePanelHTML();
+  if(!mailReady()) return `<div class="panel"><h3>👥 Друзья</h3><div class="small">Онлайн недоступен (нет сети).</div></div>`;
+  const selfMute=mailMuteCache[onlineId()]||0;
+  const mutedNote=selfMute>Date.now()?`<div class="small" style="margin:6px 0;padding:8px;border-radius:8px;background:rgba(194,120,3,.18);border:1px solid #fb923c;color:#fde68a;font-weight:700">🔕 Вы в муте почты. Осталось: ${fmtBanLeft(selfMute-Date.now())}</div>`:"";
+  return `<div class="panel"><h3>👥 Друзья</h3>
+    <div class="small" style="margin:6px 0">Добавляйте друзей по нику. После подтверждения заявки сможете писать им в почту и звать в PvP.</div>
+    ${mutedNote}
+    <div style="display:flex;gap:6px;margin:8px 0">
+      <input id="friendNick" type="text" maxlength="24" placeholder="Ник друга" style="flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+      <button class="btn primary" onclick="friendAddByNick()">➕ Добавить</button>
+    </div>
+    <div id="friendList"><span class="small">Загрузка…</span></div>
+  </div>`;
+}
+function postViewFriends(){ setTimeout(friendLoad,0); }
+async function friendAddByNick(){
+  if(!requireAuth()) return;
+  const inp=el("friendNick"); const nick=inp?inp.value.trim().slice(0,24):"";
+  if(!nick){ toast("Введите ник"); return; }
+  const lower=nick.toLowerCase();
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,"usernames",lower));
+    if(!snap.exists()){ toast("Игрок с ником «"+nick+"» не найден"); return; }
+    const d=snap.data(); const target=d.uid;
+    if(target===onlineId()){ toast("Нельзя добавить самого себя"); return; }
+    if(myFriends.includes(target)){ toast("Уже ваш друг"); return; }
+    // отправка заявки
+    await FB.setDoc(FB.doc(FB.db,"friendreq", onlineId()+"_to_"+target+"_"+Date.now()),{from:onlineId(),fromName:(S.name||"Игрок"),to:target,status:"open",at:Date.now()});
+    toast("Заявка отправлена игроку «"+nick+"»","#34d399");
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+async function friendLoad(){
+  const box=el("friendList"); if(!box) return;
+  if(!mailReady()){ box.innerHTML='<span class="small">Онлайн недоступен</span>'; return; }
+  const me=onlineId();
+  try{
+    const meDoc=await FB.getDoc(FB.doc(FB.db,"friends",me));
+    myFriends=meDoc.exists()&&Array.isArray(meDoc.data().list)?meDoc.data().list:[];
+    // роли и муты друзей — видны всем друзьям замученного
+    loadRoles(myFriends);
+    for(const u of myFriends){
+      if(!mailMuteCache[u]){ try{ const s=await FB.getDoc(FB.doc(FB.db,"players",u)); if(s.exists()) mailMuteCache[u]=s.data().friendMute||0; }catch(e){} }
+    }
+    // входящие заявки
+    const reqs=await FB.getDocs(FB.query(FB.collection(FB.db,"friendreq"), FB.limit(100)));
+    friendReqIn=reqs.docs.map(d=>({id:d.id,data:d.data()})).filter(x=>x.data&&x.data.to===me&&x.data.status==="open");
+    const rows=[...friendReqIn.map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>👤 ${roleBadgeFor(r.data.from)}<b>${esc(r.data.fromName||"?")}</b> хочет добавить вас в друзья</span><span><button class="btn small primary" onclick="friendAccept('${r.id}','${r.data.from}')">✓ Принять</button> <button class="btn small" onclick="friendDecline('${r.id}')">✕</button></span></div>`),
+      ...myFriends.map(u=>{
+        const mf=mailMuteCache[u]||0;
+        const muteLbl=mf>Date.now()?` <span class="small" style="color:#fb923c">🔕 в муте до ${esc(fmtBanLeft(mf-Date.now()))}</span>`:"";
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>👤 ${roleBadgeFor(u)}<b>${esc(u)}</b>${muteLbl}</span><span><button class="btn small danger" onclick="friendRemove('${u}')">Удалить</button></span></div>`;
+      })];
+    box.innerHTML = rows.length? rows.join("") : '<span class="small">Друзей пока нет.</span>';
+  }catch(e){ box.innerHTML='<span class="small">Ошибка загрузки</span>'; console.log(e); }
+}
+async function friendAccept(reqId, fromUid){
+  if(!mailReady()) return;
+  try{
+    await FB.updateDoc(FB.doc(FB.db,"friendreq",reqId),{status:"accepted"});
+    // добавляем обоим
+    for(const u of [onlineId(),fromUid]){
+      const ref=FB.doc(FB.db,"friends",u);
+      const s=await FB.getDoc(ref);
+      const list=s.exists()&&Array.isArray(s.data().list)?s.data().list:[];
+      if(!list.includes(fromUid===u?onlineId():u===onlineId()?fromUid:u)){
+        const add=u===onlineId()?fromUid:onlineId();
+        if(!list.includes(add)){ list.push(add); await FB.setDoc(ref,{list},{merge:true}); }
+      }
+    }
+    toast("Друг добавлен ✅","#34d399"); friendLoad();
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+async function friendDecline(reqId){
+  if(!mailReady()) return;
+  try{ await FB.updateDoc(FB.doc(FB.db,"friendreq",reqId),{status:"declined"}); toast("Заявка отклонена"); friendLoad(); }catch(e){ console.log(e); }
+}
+async function friendRemove(uid){
+  if(!mailReady()) return;
+  try{
+    const ref=FB.doc(FB.db,"friends",onlineId());
+    const s=await FB.getDoc(ref);
+    const list=s.exists()&&Array.isArray(s.data().list)?s.data().list:[];
+    await FB.setDoc(ref,{list:list.filter(x=>x!==uid)},{merge:true});
+    toast("Друг удалён"); friendLoad();
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+function viewChat(){
+  if(!liveReady()){
+    return `<div class="panel"><h3>💬 Чат</h3><div class="small">Онлайн недоступен (нет сети). Чат работает только на опубликованной версии.</div></div>`;
+  }
+  const banned=meBannedUntil&&meBannedUntil>Date.now();
+  const modActions=canBan();
+  loadRoles(chatMsgs.map(m=>m.uid));
+  const rows=chatMsgs.slice().reverse().slice(0,50).map(m=>{
+    const me=m.uid===onlineId();
+    const banBtn=modActions&&!me?`<button class="btn small danger" style="margin-left:6px;padding:1px 6px;font-size:10px" title="Забанить" onclick="banPicker('${m.uid}',${JSON.stringify(m.name||"игрок")})">🔇</button>`:"";
+    return `<div style="padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);${me?'background:rgba(251,191,36,.10)':''}">
+      <span class="small" style="color:${m.uid===onlineId()?'var(--gold)':'var(--muted)'}">${roleBadgeFor(m.uid)}<b>${esc(m.name||"?")}</b> ${new Date(m.at||Date.now()).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}${banBtn}</span>
+      <div>${esc(m.text||"")}</div></div>`;
+  }).join("") || '<div class="small" style="padding:8px">Сообщений пока нет. Будьте первым!</div>';
+  const nickSet=!!((S.name||"").trim()) && (S.name||"").trim()!=="Менеджер";
+  const banBanner=banned?`<div class="small" style="margin:7px 0;padding:8px 10px;border-radius:8px;background:rgba(185,28,28,.25);border:1px solid #f87171;color:#fecaca;font-weight:700">🔇 Вы забанены в чате. Осталось: ${fmtBanLeft(meBannedUntil-Date.now())}</div>`:"";
+  return `<div class="panel"><h3>💬 Глобальный чат</h3>
+    <div class="small" style="margin:6px 0;color:var(--muted)">Соблюдайте правила: без нецензурной лексики, оскорблений и спама (не чаще 1 сообщения в 1,5 сек, макс. ${CHAT_MAX} символов).</div>
+    ${banBanner}
+    <div id="chatBox" style="max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:4px">${rows}</div>
+    ${banned?"":(nickSet?`
+    <div style="display:flex;gap:6px;margin-top:8px;align-items:center">
+      <input id="chatInp" maxlength="${CHAT_MAX}" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')chatSend()" onpaste="chatBlockPaste(event)" ondrop="event.preventDefault();toast('Копипаста запрещена — начните свой текст')" style="flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px;border-radius:8px">
+      <button class="btn primary" onclick="chatSend()">➤</button>
+    </div>`:`<div class="small" style="margin-top:8px;color:var(--gold)">Задайте ник (в 🔴 Реал-тайм → «Сохранить ник»), чтобы писать в чат. Читать сообщения можно и без ника.</div>`)}
+  </div>`;
+}
+function postViewChat(){
+  setTimeout(chatSub,0);
+}
+function chatSub(){
+  if(!liveReady()||chatUnsub) return;
+  const qr=FB.query(FB.collection(FB.db,CHAT_COL), FB.orderBy("at","desc"), FB.limit(50));
+  chatUnsub=FB.onSnapshot(qr,(snap)=>{
+    chatMsgs=snap.docs.map(d=>d.data());
+    // подгружаем роли авторов сообщений (для бейджей 👑/🛡)
+    loadRoles(chatMsgs.map(m=>m.uid));
+    const box=el("chatBox");
+    if(box){
+      const atBottom=(box.scrollTop+box.clientHeight>=box.scrollHeight-40)||box.scrollHeight<40;
+      box.innerHTML=chatMsgs.slice().reverse().map(m=>{
+        const me=m.uid===onlineId();
+        return `<div style="padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);${me?'background:rgba(251,191,36,.10)':''}">
+          <span class="small" style="color:${me?'var(--gold)':'var(--muted)'}">${roleBadgeFor(m.uid)}<b>${esc(m.name||"?")}</b> ${new Date(m.at||Date.now()).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}</span>
+          <div>${esc(m.text||"")}</div></div>`;
+      }).join("");
+      if(atBottom) box.scrollTop=box.scrollHeight;
+    }
+  },(err)=>{ console.log("chat err",err); });
+}
+async function chatSend(){
+  if(!requireAuth()) return;
+  if(meBannedUntil&&meBannedUntil>Date.now()){
+    const left=meBannedUntil-Date.now();
+    const mins=Math.ceil(left/60000);
+    toast("Вы забанены в чате 🔇 Осталось: "+fmtBanLeft(left),"#f87171");
+    return;
+  }
+  const inp=el("chatInp"); if(!inp) return;
+  const raw=inp.value;
+  const text=chatCensor(raw);
+  inp.value="";
+  if(!text){ return; }
+  const nickSet=!!((S.name||"").trim()) && (S.name||"").trim()!=="Менеджер";
+  if(!nickSet){ toast("Сначала задайте ник, чтобы писать в чат","#fbd38d"); return; }
+  if(!liveReady()){ toast("Онлайн недоступен"); return; }
+  const now=Date.now();
+  if(now-chatLastSent<CHAT_RATE_MS){ toast("Не так быстро! Подождите пару секунд"); return; }
+  chatLastSent=now;
+  try{
+    await FB.setDoc(FB.doc(FB.db,CHAT_COL, onlineId()+"_"+now), {uid:onlineId(),name:(S.name||"Игрок"),text,at:now});
+  }catch(e){ toast("Не удалось отправить: "+(e.message||"сеть")); console.log(e); }
+}
+
 function viewMinigames(){
   return `<div class="panel"><h3>🎲 Мини-игры</h3><div class="statc"><div class="k">Баланс</div><div class="v" style="color:var(--gold)">${fmt(S.credits)}</div></div>
   <div style="margin-top:10px"><b>Ставка:</b> ${mgStakeHTML()}<span class="small">от 1000 до 25000</span></div></div>
@@ -2837,10 +3774,121 @@ function viewLeaderboard(){
   <div class="panel"><h3>🔥 Ярлыки</h3>${tbl(byT,"trophies")}</div>
   <div class="panel"><h3>💰 Кредиты</h3>${tbl(byC,"credits")}</div>`;
 }
+function viewAdmin(){
+  if(!authUid()) return gatePanelHTML();
+  if(!canManageRoles()&&!canBan()){
+    return `<div class="panel"><h3>🛡 Админка</h3><div class="small">Эта панель доступна только создателю и модераторам.</div></div>`;
+  }
+  const meUid=authUid();
+  const roleLabel=canManageRoles()?"Создатель":canBan()?"Модератор":"—";
+  const fineBlock=canManageRoles()?`
+  <div class="panel"><h3>💸 Штраф на кредиты</h3>
+    <div class="small" style="margin:6px 0">Списать кредиты у игрока по нику или email. Доступно только создателю.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="fineTarget" type="text" placeholder="Ник или email игрока…" style="flex:1;min-width:150px;max-width:220px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <input id="fineAmount" type="number" min="0" step="100" placeholder="Сумма штрафа ¢" style="width:140px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <input id="fineReason" type="text" placeholder="За что? (причина)" maxlength="80" style="flex:1;min-width:180px;max-width:280px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <button class="btn danger" onclick="applyFine()">💸 Штрафовать</button>
+    </div>
+    <div class="small" style="color:var(--muted);margin-top:6px">Сумма спишется с баланса игрока в облаке. Игроку на личную почту придёт письмо «Штраф за (причину)» от создателя с суммой.</div>
+  </div>`:"";
+  const giftBlock=(canManageRoles()||canBan())?`
+  <div class="panel"><h3>🎁 Отслеживание подарков</h3>
+    <div class="small" style="margin:6px 0">Просмотр подарков и логика их отправки по нику. Доступно модераторам и создателю.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="giftTrackName" type="text" placeholder="Ник отправителя или получателя…" style="flex:1;min-width:180px;max-width:280px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <button class="btn primary" onclick="searchGifts()">🔍 Найти подарки</button>
+    </div>
+    <div id="giftTrackResult" style="margin-top:8px"></div>
+  </div>`:"";
+  return `<div class="panel"><h3>🛡 Админка · вы — <b style="color:var(--accent)">${esc(roleLabel)}</b></h3>
+    <div class="small" style="margin:6px 0">Управление ролями и банами чата. Модератора может назначать только создатель. Длительность бана: от 10 минут до 30 дней.</div>
+    <div id="adminList"><div class="small">Загрузка списка игроков…</div></div>
+    ${giftBlock}
+    ${fineBlock}
+  </div>`;
+}
+let adminRows_=null;
+async function adminLoad(){
+  const box=el("adminList"); if(!box) return;
+  if(!(window.FB&&FB.ready)){ box.innerHTML='<div class="small">Онлайн недоступен</div>'; return; }
+  try{
+    const snap=await FB.getDocs(FB.collection(FB.db,"players"));
+    adminRows_=snap.docs.map(d=>{
+      const x=d.data()||{};
+      const em=(x.email||"").toLowerCase();
+      const role=em===CREATOR_EMAIL?"creator":(x.role==="mod"?"mod":"user");
+      return {uid:d.id,name:x.name||"?",email:em,role,rating:x.rating||0,bannedUntil:(x.bannedUntil||0),deviceId:x.deviceId||"",at:x.at||0};
+    }).sort((a,b)=>(a.name<b.name?-1:1));
+    renderAdminTable();
+  }catch(e){ box.innerHTML='<div class="small">Ошибка загрузки: '+esc(e.message||"сеть")+'</div>'; console.log(e); }
+}
+function renderAdminTable(){
+  const box=el("adminList"); if(!box) return;
+  const me=authUid();
+  const roleBadge=r=> r==="creator"?'<span style="color:var(--gold);font-weight:700">👑 Создатель</span>':r==="mod"?'<span style="color:var(--accent);font-weight:700">🛡 Модератор</span>':'<span style="color:var(--muted)">игрок</span>';
+  const banState=b=> b>Date.now()?('<span style="color:#f87171;font-weight:700">🔇 до '+esc(fmtBanLeft(b-Date.now()))+'</span>'):'<span style="color:var(--muted)">—</span>';
+  const muteState=m=> m>Date.now()?('<span style="color:#fb923c;font-weight:700">🔕 до '+esc(fmtBanLeft(m-Date.now()))+'</span>'):'<span style="color:var(--muted)">—</span>';
+  box.innerHTML=`<table><tr><th>Игрок</th><th>Роль</th><th>Бан</th><th>Мут почты</th><th>Устройство</th><th>Действия</th></tr>
+    ${adminRows_.map(r=>{ const isMe=r.uid===me; const isCreator=r.role==="creator";
+      return `<tr ${isMe?'style="background:rgba(251,191,36,.10)"':""}>
+        <td>${esc(r.name)}${isMe?' <span style="color:var(--gold)">(вы)</span>':''}<div class="small" style="color:var(--muted)">${esc(r.email||"")}</div></td>
+        <td>${roleBadge(r.role)}</td>
+        <td>${banState(r.bannedUntil)}</td>
+        <td>${muteState(r.friendMute||0)}</td>
+        <td>${r.deviceId?`<span class="small" style="color:var(--muted)" title="${esc(r.deviceId)}">привязано</span>`:'<span class="small" style="color:var(--muted)">—</span>'}
+          ${r.deviceId&&canManageRoles()&&!isCreator?`<button class="btn small" onclick="clearDeviceLink('${r.uid}')">🔄 Сбросить</button>`:""}</td>
+        <td style="white-space:nowrap">
+          ${canManageRoles()&&!isCreator&&!isMe?`<button class="btn small" onclick="setRole('${r.uid}','${r.role==="mod"?"user":"mod"}')">${r.role==="mod"?"Снять модератора":"Сделать модератором"}</button>`:""}
+          ${canBan()?`<button class="btn small" ${isMe?'disabled title="Используйте Настройки для смены своего ника"':""} onclick="adminAskRename('${r.uid}',${JSON.stringify(r.name)})">✏️ Ник</button>`:""}
+          ${canBan()&&!isCreator?`<button class="btn small danger" ${isMe?'disabled title="Нельзя забанить себя"':""} onclick="banPicker('${r.uid}',${JSON.stringify(r.name)})">🔇 Бан</button>`:""}
+          ${canBan()&&!isCreator?`<button class="btn small" ${isMe?'disabled title="Нельзя замутить себя"':""} onclick="mailMutePicker('${r.uid}',${JSON.stringify(r.name)})">🔕 Мут почты</button>`:""}
+        </td></tr>`;
+    }).join("")||'<tr><td colspan="6">Игроков пока нет</td></tr>'}
+  </table>`;}
+function postViewAdmin(){ setTimeout(adminLoad,0); }
 
 /* ============ ONLINE (Firebase, без общего рынка) ============ */
 const ONLINE_ID_KEY="fut_online_id";
 function onlineId(){ const u=authUid(); if(u) return u; let id=localStorage.getItem(ONLINE_ID_KEY); if(!id){ id="p"+Math.random().toString(36).slice(2,10); localStorage.setItem(ONLINE_ID_KEY,id);} return id; }
+/* Постоянный ID устройства — борьба с твинками: 1 устройство = 1 аккаунт. */
+const DEVICE_ID_KEY="fut_device_id";
+function deviceId(){
+  if(!(typeof localStorage!=="undefined")) return "dev_"+Math.random().toString(36).slice(2,10);
+  let id=localStorage.getItem(DEVICE_ID_KEY);
+  if(!id){ id="dev_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10); try{ localStorage.setItem(DEVICE_ID_KEY,id); }catch(e){} }
+  return id;
+}
+/* Проверка: привязано ли это устройство уже к аккаунту (кроме текущего uid).
+   Возвращает true, если на устройстве уже есть другой аккаунт. */
+async function deviceClaimedByOther(uid){
+  if(!(window.FB&&FB.ready)) return false;
+  const dev=deviceId();
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,"devices",dev));
+    if(!snap.exists()) return false;
+    const d=snap.data();
+    return d.uid && d.uid!==uid;
+  }catch(e){ return false; }
+}
+/* Записать привязку аккаунта к устройству (с огоньком на обоих документах). */
+function claimDevice(uid){
+  if(!(window.FB&&FB.ready)||!uid) return;
+  const dev=deviceId();
+  try{ FB.setDoc(FB.doc(FB.db,"devices",dev),{uid,at:Date.now()},{merge:true}).catch(()=>{}); }catch(e){}
+  try{ FB.setDoc(FB.doc(FB.db,"players",uid),{deviceId:dev},{merge:true}).catch(()=>{}); }catch(e){}
+}
+/* Проверка перед входом/регистрацией: на устройстве уже есть привязанный аккаунт?
+   Возвращает false, если устройство свободно (можно входить). */
+async function assertDeviceFree(){
+  if(!(window.FB&&FB.ready)) return true; // нет сети — не блокируем (проверим позже на onAuth)
+  const dev=deviceId();
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,"devices",dev));
+    if(snap.exists()) return false;       // устройство уже привязано
+    return true;
+  }catch(e){ return true; }
+}
 function fb(){ return (window.FB&&FB.ready)?FB:null; }
 
 function clbPid(uid){ const o=S.club.find(c=>c.uid===uid); return o?o.pid:null; }
@@ -2851,7 +3899,7 @@ function enemyRatingFromPids(st){
   if(!ps.length) return 60;
   return Math.min(90, Math.round(ps.reduce((a,p)=>a+p.ovr,0)/ps.length));
 }
-function onlineMySnapshot(){ return {name:S.name, trophies:S.trophies, wins:S.arenaWins, onlineWins:S.onlineWins||0, credits:S.credits, rating:Math.round(squadRating()), squad:squadPidsForCloud(), packs:Array.isArray(S.packs)?S.packs.map(p=>({type:p.type,count:p.count||1})):[], cases:Array.isArray(S.cases)?S.cases.map(c=>({type:c.type,count:c.count||1})):[], at:Date.now()}; }
+function onlineMySnapshot(){ const email=(window.FB&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.email)||""; return {name:S.name, email, trophies:S.trophies, wins:S.arenaWins, onlineWins:S.onlineWins||0, liveWins:S.liveWins||0, liveDraws:S.liveDraws||0, credits:S.credits, level:S.level, rating:Math.round(squadRating()), squad:squadPidsForCloud(), packs:Array.isArray(S.packs)?S.packs.map(p=>({type:p.type,count:p.count||1})):[], cases:Array.isArray(S.cases)?S.cases.map(c=>({type:c.type,count:c.count||1})):[], at:Date.now()}; }
 
 /* ============ Новогодний квест: почтальон и письмо Деда Мороза ============ */
 const QUEST_STIH="В снежинке — золото, в ней солнце затаилось,<br>Лучом игривым тихо заструилось.<br>Она кружится, свет неся с высот,<br>И дарит миру сказочный полёт.";
@@ -2951,6 +3999,398 @@ function requireAuth(){
   openAuthModal("login");
   return false;
 }
+
+/* ============ РОЛИ И БАНЫ ============ */
+// создатель задаётся по email; остальные роли хранятся в players/{uid}.role (выдаёт создатель)
+const CREATOR_EMAIL="rozenkozahar@gmail.com";
+let meRole=null;            // "creator" | "mod" | "user" | null (неизвестно/не вошёл)
+let meBannedUntil=0;        // timestamp; если > now — в чат писать нельзя
+function isCreator(){ return meRole==="creator"; }
+function isMod(){ return (meRole==="creator")||(meRole==="mod"); }
+function canManageRoles(){ return isCreator(); }
+function canBan(){ return isMod(); }
+// роли ВСЕХ игроков видны всеми: кэш uid->"creator"/"mod"/"user" (заполняется из чата/почты/друзей)
+let roleCache={};
+// кэш уровня игрока по uid (для бейджа титула, виден всем и везде)
+let levelCache={};
+// бейдж титула (по уровню) для ника
+function titleBadge(level){
+  const lv=Number(level)||0;
+  if(lv>=51) return '<span class="titlebadge tb51" title="Легенда клуба золотого медведя (ур. '+lv+')">ЛЗМ</span>';
+  if(lv>=46) return '<span class="titlebadge tb46" title="Золотой медведь (ур. '+lv+')">МЕДВЕДЬ</span>';
+  if(lv>=41) return '<span class="titlebadge tb41" title="Герой клуба (ур. '+lv+')">ГЕРОЙ</span>';
+  if(lv>=36) return '<span class="titlebadge tb36" title="Легенда (ур. '+lv+')">ЛЕГЕНДА</span>';
+  if(lv>=31) return '<span class="titlebadge tb31" title="Мастер (ур. '+lv+')">МАСТЕР</span>';
+  if(lv>=26) return '<span class="titlebadge tb26" title="Ветеран (ур. '+lv+')">ВЕТЕРАН</span>';
+  if(lv>=21) return '<span class="titlebadge tb21" title="Профессионал (ур. '+lv+')">ПРОФИ</span>';
+  if(lv>=16) return '<span class="titlebadge tb16" title="Опытный (ур. '+lv+')">ОПЫТНЫЙ</span>';
+  if(lv>=11) return '<span class="titlebadge tb11" title="Подающий надежды (ур. '+lv+')">НАДЁЖДА</span>';
+  if(lv>=6)  return '<span class="titlebadge tb6"  title="Начинающий (ур. '+lv+')">НОВИЧОК</span>';
+  return '<span class="titlebadge tb1" title="Новичок (ур. '+lv+')">НОВИЧОК</span>';
+}
+// бейдж роли + титула для ника (титул всегда, роль — если не обычный игрок)
+function roleBadgeFor(uid){
+  const self=uid&&uid===onlineId();
+  const lv=self?S.level:(levelCache[uid]||0);
+  const title=titleBadge(lv);
+  const r=roleCache[uid];
+  let roleTag="";
+  if(r==="creator") roleTag='<span class="rolebadge role-cr" title="Создатель">👑</span>';
+  else if(r==="mod") roleTag='<span class="rolebadge role-md" title="Модератор">🛡</span>';
+  // совмещаем: сначала бейдж титула, затем ролевой — у создателя оставляем отдельный ролевой бейдж
+  return title+" "+roleTag+" ";
+}
+function seedRole(uid, email, role, level){
+  const em=(email||"").toLowerCase();
+  roleCache[uid] = em===CREATOR_EMAIL?"creator":(role==="mod"?"mod":"user");
+  if(level!=null) levelCache[uid]=Number(level)||0;
+}
+function seedRoleFromName(uid,name){ /* по нику роль нельзя определить надёжно; оставляем user пока из профиля не прочитаем */ }
+// загрузить роли и уровни списка uid (для показа в чате/почте/друзьях)
+async function loadRoles(uids){
+  const need=Array.isArray(uids)?uids.filter(u=>u):[];
+  for(const uid of need){
+    if(roleCache[uid] && (levelCache[uid] || roleCache[uid])) continue;
+    try{
+      const s=await FB.getDoc(FB.doc(FB.db,"players",uid));
+      if(s.exists()){
+        const d=s.data()||{};
+        seedRole(uid,d.email,d.role,d.level);
+      }
+    }catch(e){}
+  }
+}
+// подписка на свой профиль: роль и бан обновляются вживую
+async function meRoleSub(){
+  if(!(window.FB&&FB.ready)) return;
+  const u=authUid(); if(!u){ meRole=null; meBannedUntil=0; return; }
+  const doc=FB.doc(FB.db,"players",u);
+  let uid;
+  try{ uid=await FB.getDoc(doc); }catch(e){ return; }
+  if(uid.exists()) meRoleFromData(uid.data());
+  // живём подписываемся на изменения роли/бана (если кто-то забанил прямо сейчас)
+  if(FB.onSnapshot){ FB.onSnapshot(doc,(sn)=>{ if(sn.exists()) meRoleFromData(sn.data()); }); }
+}
+function meRoleFromData(d){
+  // создатель определяется по email (не редактируется никем)
+  const em=(d&&d.email||"").toLowerCase();
+  if(em===CREATOR_EMAIL){ meRole="creator"; }
+  else { meRole=d&&d.role==="mod"?"mod":"user"; }
+  meBannedUntil=(d&&d.bannedUntil)||0;
+}
+async function meRefresh(){ await meRoleSub(); if(typeof render==="function") render(); }
+function ensureMeRole(){ if(meRole==null){ meRoleSub(); } return meRole; }
+// установить/забрать роль модератора у игрока uid (только создатель)
+async function setRole(uid, role){
+  if(!requireAuth()) return;
+  if(!canManageRoles()){ toast("Только создатель может выдавать роли"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  try{
+    await FB.setDoc(FB.doc(FB.db,"players",uid), {role: role||"user", at:Date.now()}, {merge:true});
+    toast(role==="mod"?"Модератор назначен ✅":"Модератор снят","#34d399");
+    if(typeof renderViewAdmin==="function") renderViewAdmin();
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+// Снятие привязки устройства (для допуска нового аккаунта на это устройство).
+// Только создатель. Удаляет deviceId у игрока и документ devices/<dev>.
+async function clearDeviceLink(uid){
+  if(!requireAuth()) return;
+  if(!canManageRoles()){ toast("Только создатель может сбросить привязку устройства"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  try{
+    const ref=FB.doc(FB.db,"players",uid);
+    const snap=await FB.getDoc(ref);
+    const d=snap.exists()?snap.data():{};
+    const dev=d&&d.deviceId;
+    // убираем привязку у игрока
+    try{ await FB.updateDoc(ref,{deviceId:""}); }catch(e){}
+    // удаляем документ devices/<dev>, чтобы устройство стало свободным
+    if(dev){ try{ await FB.deleteDoc(FB.doc(FB.db,"devices",dev)); }catch(e){} }
+    toast("Привязка устройства сброшена ✅","#34d399");
+    if(typeof renderViewAdmin==="function") renderViewAdmin();
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+// Штраф на кредиты (только создатель). Находит игрока по нику или email и списывает сумму с balances в облаке.
+async function applyFine(){
+  if(!requireAuth()) return;
+  if(!canManageRoles()){ toast("Только создатель может штрафовать"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  const target=el("fineTarget")?el("fineTarget").value.trim():"";
+  const amt=parseInt(el("fineAmount")?el("fineAmount").value:"",10);
+  const reason=(el("fineReason")?el("fineReason").value.trim():"").slice(0,80);
+  if(!target){ toast("Укажите ник или email игрока"); return; }
+  if(!amt||isNaN(amt)||amt<=0){ toast("Введите сумму штрафа (больше 0)"); return; }
+  try{
+    // ищем uid по нику (usernames/<lower>), иначе перебираем players по email/name
+    let uid=null, display=target, cur=0;
+    const lower=target.toLowerCase();
+    try{
+      const byName=await FB.getDoc(FB.doc(FB.db,"usernames",lower));
+      if(byName.exists()) uid=byName.data().uid;
+    }catch(e){}
+    if(!uid){
+      const snap=await FB.getDocs(FB.collection(FB.db,"players"), FB.limit(500));
+      const hit=snap.docs.map(d=>({id:d.id,d:d.data()})).find(o=>
+        String(o.d.email||"").toLowerCase()===lower || String(o.d.name||"").toLowerCase()===lower);
+      if(hit){ uid=hit.id; display=hit.d.name||target; cur=hit.d.credits||0; }
+    }
+    if(!uid){ toast("Игрок «"+target+"» не найден"); return; }
+    if(uid===onlineId()){ toast("Нельзя штрафовать самого себя"); return; }
+    // перечитываем актуальный баланс и списываем
+    const prefs=await FB.getDoc(FB.doc(FB.db,"players",uid));
+    const pd=prefs.exists()?prefs.data():{};
+    cur=pd.credits||0;
+    const em=(pd.email||"").toLowerCase();
+    if(em===CREATOR_EMAIL){ toast("Нельзя штрафовать создателя"); return; }
+    const newCredits=Math.max(0,cur-amt);
+    await FB.updateDoc(FB.doc(FB.db,"players",uid),{credits:newCredits,at:Date.now()});
+    // системное письмо о штрафе
+    try{
+      const creatorNick=(S.name||"Создатель");
+      const titleText="Штраф за "+ (reason?reason:"нарушение");
+      await FB.setDoc(FB.doc(FB.db,"mail", uid+"_sysfine_"+Date.now()), {
+        from:"system", fromName:creatorNick, to:uid,
+        text:"💸 "+titleText+". Сумма штрафа: -"+fmt(amt)+" ¢. Баланс после штрафа: "+fmt(newCredits)+" ¢.",
+        at:Date.now(), kind:"sys", sysType:"fine"
+      });
+    }catch(e2){}
+    toast("Штраф -"+fmt(amt)+" ¢ для «"+esc(display)+"» применён (баланс "+fmt(newCredits)+" ¢)","#f87171");
+  }catch(e){ toast("Ошибка штрафа: "+(e.message||"сеть")); console.log(e); }
+}
+// Поиск подарков в админке: по нику отправителя или получателя.
+// Проходится по inbox (подарки, переданные предметы и PvP-приглашения) и trades.
+async function searchGifts(){
+  if(!requireAuth()) return;
+  if(!canBan()&&!canManageRoles()){ toast("Недостаточно прав"); return; }
+  const query=(el("giftTrackName")?el("giftTrackName").value:"").trim().toLowerCase();
+  const box=el("giftTrackResult"); if(!box) return;
+  if(!(window.FB&&FB.ready)){ box.innerHTML='<span class="small">Онлайн недоступен</span>'; return; }
+  if(!query){ toast("Введите ник игрока"); return; }
+  box.innerHTML='<span class="small">Поиск…</span>';
+  // резолвим ники -> uid (usernames + players)
+  const uidSet=new Map();
+  try{
+    const nameDoc=await FB.getDoc(FB.doc(FB.db,"usernames",query));
+    if(nameDoc.exists()){ const d=nameDoc.data(); uidSet.set(d.uid, d.name||query); }
+    const plSnap=await FB.getDocs(FB.collection(FB.db,"players"));
+    plSnap.docs.forEach(d=>{ const x=d.data()||{}; const nm=String(x.name||"").toLowerCase();
+      if(nm===query) uidSet.set(d.id, x.name); });
+  }catch(e){}
+  const uidToName=new Map(); uidSet.forEach((n,u)=>uidToName.set(u,n));
+  const hitUid=uidSet.size?[...uidSet.keys()][0]:null;
+  const fmtItem=t=> t.type==="player"?(()=>{const p=GLOBAL_POOL.find(x=>x.id===t.playerPid||x.id===t.item);return p?("⭐ "+p.name):("Игрок "+(t.playerPid||t.item));})():t.type==="pack"?(PACK_META[t.item]?PACK_META[t.item].name:t.item):(CASE_META[t.item]?CASE_META[t.item].name:t.item);
+  const rows=[];
+  // inbox: находим документы, где from/name совпадает, или id начинается с hitUid (получатель)
+  try{
+    const inSnap=await FB.getDocs(FB.collection(FB.db,"inbox"));
+    inSnap.docs.forEach(d=>{ const t=d.data()||{};
+      if(!t.status) return;
+      const fromName=String(t.name||"").toLowerCase();
+      const bySender = query && fromName===query;
+      const byRecv = hitUid && d.id.startsWith(hitUid+"_");
+      if(bySender||byRecv){
+        rows.push({kind:"подарок",when:t.at||0,who:(t.name||t.from||"?"),to:(t.to?t.to:(d.id.split("_")[0]||"?")),item:fmtItem(t),status:t.status});
+      }
+    });
+  }catch(e){}
+  // trades: записи с from.name
+  try{
+    const trSnap=await FB.getDocs(FB.collection(FB.db,"trades"));
+    trSnap.docs.forEach(d=>{ const t=d.data()||{};
+      const fromName=String((t.from&&t.from.name)||"").toLowerCase();
+      if(t.want && query && fromName===query){
+        rows.push({kind:"обмен",when:t.at||0,who:(t.from&&t.from.name)||"?",to:"—",item:fmtItem(t),status:t.status});
+      }
+    });
+  }catch(e){}
+  if(!rows.length){ box.innerHTML='<span class="small">Подарки по «'+esc(query)+'» не найдены</span>'; return; }
+  rows.sort((a,b)=>(b.when||0)-(a.when||0));
+  box.innerHTML=`<table><tr><th>Тип</th><th>Когда</th><th>Кто</th><th>Кому</th><th>Предмет</th><th>Статус</th></tr>
+    ${rows.slice(0,50).map(r=>`<tr>
+      <td>${esc(r.kind)}</td>
+      <td>${r.when?new Date(r.when).toLocaleString("ru",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—"}</td>
+      <td>${esc(r.who)}</td><td>${esc(r.to)||"—"}</td><td>${esc(r.item)}</td>
+      <td>${r.status==="open"?'<span style="color:var(--gold)">открыт</span>':'<span style="color:var(--green)">завершён</span>'}</td>
+    </tr>`).join("")||'<tr><td colspan="6">Ничего</td></tr>'}
+  </table>
+  <div class="small" style="color:var(--muted);margin-top:6px">Показаны последние ${Math.min(50,rows.length)} из ${rows.length}. Поиск по нику отправителя или получателя.</div>`;
+}
+// Смена ника игрока модератором/создателем (исправление нецензурных/оскорбительных ников).
+function adminAskRename(uid, currentName){
+  if(!requireAuth()) return;
+  if(!canBan()){ toast("Недостаточно прав"); return; }
+  const cur=(currentName||"Игрок");
+  const newN="Какой ник поставить вместо «"+cur+"»?\n\n(пусто — отмена)";
+  const val=prompt(newN, cur);
+  if(val==null) return;
+  const nm=val.trim().slice(0,24);
+  if(!nm){ toast("Ник не изменён"); return; }
+  if(!isNickClean(nm)){ toast("Новый ник содержит нецензурную лексику 🚫","#f87171"); return; }
+  const reason=prompt("Причина смены ника (для письма игроку):","");
+  if(reason==null){ return; }
+  adminChangeNick(uid, nm, reason.trim());
+}
+async function adminChangeNick(uid, newName, reason){
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  const nm=String(newName||"").trim().slice(0,24);
+  if(!nm){ toast("Введите ник"); return; }
+  const rs=String(reason||"").trim().slice(0,120);
+  if(uid===onlineId()){ toast("Только создатель не может сменить себе ник так; используйте настройки"); return; }
+  try{
+    // читаем старый ник, чтобы освободить старый usernames-документ
+    const ref=FB.doc(FB.db,"players",uid);
+    const snap=await FB.getDoc(ref);
+    const d=snap.exists()?snap.data():{};
+    const oldName=(d.name||"").toLowerCase();
+    const oldLower=oldName.trim().toLowerCase();
+    // занятие нового ника (если не занят другим)
+    const newLower=nm.toLowerCase();
+    const nameRef=FB.doc(FB.db,"usernames",newLower);
+    const nameSnap=await FB.getDoc(nameRef);
+    if(nameSnap.exists()){
+      const nd=nameSnap.data();
+      if(!nd||nd.uid!==uid){ toast("Ник «"+nm+"» уже занят ❌","#f87171"); return; }
+    }
+    // обновляем профиль + резервируем ник
+    await FB.setDoc(ref,{name:nm,at:Date.now()},{merge:true});
+    if(nameSnap.exists()){ await FB.setDoc(nameRef,{uid,name:nm,at:Date.now()}); }
+    else { await FB.setDoc(nameRef,{uid:uid,name:nm,at:Date.now()}); }
+    // освобождаем старый ник
+    if(oldLower&&oldLower!==newLower){ try{ await FB.deleteDoc(FB.doc(FB.db,"usernames",oldLower)); }catch(e){} }
+    // системное письмо о смене ника (с причиной и подписью модератора/создателя)
+    try{
+      const adminNick=(S.name||"Администрация");
+      const txt = rs
+        ? "✏️ Смена ника за ("+rs+"). Новый ник: «"+nm+"». Сменил: "+adminNick+"."
+        : "✏️ Смена ника. Новый ник: «"+nm+"». Сменил: "+adminNick+".";
+      await FB.setDoc(FB.doc(FB.db,"mail", uid+"_sysnick_"+Date.now()), {
+        from:"system", fromName:adminNick, to:uid,
+        text:txt,
+        at:Date.now(), kind:"sys", sysType:"nick"
+      });
+    }catch(e2){}
+    toast("Ник игрока изменён на «"+nm+"» ✅","#34d399");
+    if(typeof renderViewAdmin==="function") renderViewAdmin();
+  }catch(e){ toast("Не удалось сменить ник ("+(e.message||"сеть")+")"); console.log(e); }
+}
+// бан: uid, длительность в мс; null — снятие бана. Только модератор/создатель
+async function applyBan(uid, ms){
+  if(!requireAuth()) return;
+  if(!canBan()){ toast("Недостаточно прав"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  try{
+    const ref=FB.doc(FB.db,"players",uid);
+    const snap=await FB.getDoc(ref);
+    if(snap.exists()&&ms!==null){
+      const d=snap.data();
+      if(d&&d.email&&String(d.email).toLowerCase()===CREATOR_EMAIL){ toast("Нельзя забанить создателя"); return; }
+    }
+    if(ms===null){
+      await FB.setDoc(ref,{bannedUntil:0}, {merge:true});
+      toast("Бан снят ✅","#34d399");
+    } else {
+      const until=Date.now()+ms;
+      await FB.setDoc(ref,{bannedUntil:until}, {merge:true});
+      const days=ms/86400000, hrs=ms/3600000;
+      toast(`Пользователь забанен на ${days>=1?Math.round(days*10)/10+" дн":Math.round(hrs)+" ч"} 🔇`);
+      // системное уведомление о бане — в личную почту игрока
+      try{
+        await FB.setDoc(FB.doc(FB.db,"mail", uid+"_sysban_"+Date.now()), {
+          from:"system", fromName:"Система", to:uid,
+          text:"Вы забанены в чате до "+new Date(until).toLocaleString("ru",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"})+" (мск). Если считаете это ошибкой — обратитесь к модератору.",
+          at:Date.now(), kind:"sys", sysType:"ban"
+        });
+      }catch(e2){}
+    }
+    if(typeof onBanChanged==="function") onBanChanged(uid);
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+/* Мут почты: модератор/создатель закрывает ОТПРАВКУ почты игроку на 3 часа..30 дней.
+   Замутённый может получать, но метка «в муте» видна всем; в муте никто не может писать и сам замутённый. */
+async function applyMailMute(uid, ms){
+  if(!requireAuth()) return;
+  if(!canBan()){ toast("Недостаточно прав"); return; }
+  if(!mailReady()){ toast("Онлайн недоступен"); return; }
+  try{
+    const ref=FB.doc(FB.db,"players",uid);
+    const snap=await FB.getDoc(ref);
+    if(snap.exists()&&ms!==null){
+      const d=snap.data();
+      if(d&&d.email&&String(d.email).toLowerCase()===CREATOR_EMAIL){ toast("Нельзя замутить создателя"); return; }
+    }
+    if(ms===null){
+      await FB.setDoc(ref,{friendMute:0},{merge:true});
+      toast("Мут почты снят ✅","#34d399");
+    } else {
+      const until=Date.now()+ms;
+      await FB.setDoc(ref,{friendMute:until},{merge:true});
+      toast("Игрок замучен на почту на "+fmtBanLeft(ms)+" 🔕");
+    }
+    if(typeof onMuteChanged==="function") onMuteChanged(uid);
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+// модалка выбора длительности мута почты (3 часа .. 30 дней)
+function mailMutePicker(uid,name){
+  mailMuteTargetUid=uid;
+  const presets=[
+    [3*3600*1000,"3 часа"],[24*3600*1000,"1 день"],[3*86400000,"3 дня"],
+    [7*86400000,"7 дней"],[14*86400000,"14 дней"],[30*86400000,"30 дней"]
+  ];
+  showModal(`<div class="panel" style="max-width:420px;margin:0 auto"><h3 style="text-align:center;margin-top:0">🔕 Мут почты: ${esc(name||"игрок")}</h3>
+    <div class="small" style="margin:6px 0">Замученный может получать письма, но не может отправлять; игроки видят метку. Выберите длительность мута отправки почты:</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      ${presets.map(p=>`<button class="btn small" onclick="applyMailMute('${uid}',${p[1]});closeModal()">${esc(p[0])}</button>`).join("")}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" style="flex:1" onclick="applyMailMute('${uid}',null);closeModal()">Снять мут</button>
+      <button class="btn" onclick="closeModal()">Отмена</button>
+    </div></div>`);
+}
+let mailMuteTargetUid=null;
+// модалка выбора длительности бана (10 минут .. 30 дней) для uid
+function banPicker(uid,name){
+  banTargetUid=uid;
+  const presets=[
+    [10*60*1000,"10 минут"],[60*60*1000,"1 час"],[6*3600*1000,"6 часов"],
+    [24*3600*1000,"1 день"],[3*86400000,"3 дня"],[7*86400000,"7 дней"],[30*86400000,"30 дней"]
+  ];
+  showModal(`<div class="panel" style="max-width:420px;margin:0 auto"><h3 style="text-align:center;margin-top:0">🔇 Бан: ${esc(name||"игрок")}</h3>
+    <div class="small" style="margin-bottom:8px">Выберите длительность бана в чате:</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+      ${presets.map(p=>`<button class="btn small" onclick="applyBan('${uid}',${p[1]})">${esc(p[0])}</button>`).join("")}
+    </div>
+    <div class="small" style="text-align:center;margin:10px 0 4px">или укажите свои минуты</div>
+    <input id="banMins" type="number" min="1" placeholder="Минуты" style="width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn danger" style="flex:1" onclick="banCustom()">🔇 Забанить</button>
+      <button class="btn" onclick="applyBan('${uid}',null)">Снять бан</button>
+      <button class="btn" onclick="closeModal()">Отмена</button>
+    </div></div>`);
+}
+function banCustom(){
+  const inp=el("banMins"); const mins=parseInt(inp?inp.value:"",10);
+  if(!mins||mins<1){ toast("Введите минуты"); return; }
+  if(!banTargetUid){ toast("Ошибка выбора игрока"); return; }
+  applyBan(banTargetUid, mins*60000); closeModal();
+}
+let banTargetUid=null;
+// Кулдаун матчей: 10 минут между обычными матчами (бот/арена/товарищеский/онлайн).
+// PvP (live) и мини-игры кулдауну НЕ подлежат.
+const MATCH_COOLDOWN_MS=10*60*1000;
+function matchCooldownRemainMs(){
+  if(!S.lastMatchAt) return 0;
+  const left=(S.lastMatchAt+MATCH_COOLDOWN_MS)-Date.now();
+  return left>0?left:0;
+}
+function matchOnCooldown(){
+  const left=matchCooldownRemainMs();
+  if(left<=0) return false;
+  const s=Math.ceil(left/1000);
+  const mm=Math.floor(s/60), ss=s%60;
+  toast("⏳ Кулдаун: следующий матч через "+mm+" мин "+ss+" сек","#fbd38d");
+  return true;
+}
+function matchStamp(){ S.lastMatchAt=Date.now(); save(); }
 function acctPanelHTML(){
   const u=authUid();
   if(!(window.FB&&FB.auth)) return '<span class="small">Онлайн недоступен</span>';
@@ -2966,6 +4406,7 @@ function openAuthModal(mode){
   const isLogin=mode==="login";
   showModal(`<div class="panel" style="max-width:400px;margin:0 auto"><h3 style="margin-top:0;text-align:center">${isLogin?"🔑 Вход":"📝 Регистрация"}</h3>
     <div style="display:flex;flex-direction:column;gap:8px">
+      ${isLogin?"":`<input id="auNick" type="text" maxlength="24" placeholder="Ник" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">`}
       <input id="auEmail" type="email" placeholder="Email" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
       <input id="auPass" type="password" placeholder="Пароль (мин. 6 символов)" style="padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">
       <button class="btn primary" onclick="submitAuth('${mode}')">${isLogin?"Войти":"Создать аккаунт"}</button>
@@ -2977,17 +4418,72 @@ async function submitAuth(mode){
   const email=el("auEmail"), pass=el("auPass");
   if(!email||!pass) return;
   if(mode==="login") await doSignIn(email.value,pass.value);
-  else await doSignUp(email.value,pass.value);
+  else await doSignUp(email.value,pass.value, el("auNick")?el("auNick").value:"");
   closeModal();
 }
 function initAuth(){
   if(!(window.FB&&FB.auth)) return;
-  FB.onAuth(FB.auth, (user)=>{ if(user){ syncProfileToCloud(user); refreshRes(); } });
+  FB.onAuth(FB.auth, async (user)=>{
+    if(user){
+      // Борьба с твинками: на устройстве может играть только один аккаунт.
+      // Если устройство уже привязано к другому аккаунту — не пускаем нового пользователя.
+      const other=await deviceClaimedByOther(user.uid);
+      if(other){
+        try{
+          load();
+          toast("На этом устройстве уже играет другой аккаунт 🚫. Один аккаунт на устройство.","#f87171");
+          document.title=document.title; // noop
+          await FB.signOut(FB.auth);
+        }catch(e){}
+        meRole=null; meBannedUntil=0; renderNav(); render(); refreshRes();
+        return;
+      }
+      syncProfileToCloud(user);
+      meRoleSub();
+      // после входа выпускаем из гейта: если стояли на dashboard — перерисовываем навигацию
+      renderNav(); render();
+    } else {
+      meRole=null; meBannedUntil=0; renderNav(); render();
+    }
+    refreshRes();
+  });
 }
-async function doSignUp(email,pass){
+async function doSignUp(email,pass,nick){
   if(!fb()){ toast("Онлайн недоступен"); return; }
   if(!email||email.indexOf("@")<1||!pass||pass.length<6){ toast("Введите корректный email и пароль (мин. 6 символов)"); return; }
-  try{ await FB.signUp(FB.auth,email.trim(),pass); toast("Аккаунт создан ✅","#34d399"); render(); }
+  const nm=(nick||"").trim().slice(0,24);
+  if(!nm){ toast("Введите ник — он понадобится, чтобы находили вас для обмена"); return; }
+  if(!isNickClean(nm)){ toast("Ник содержит нецензурную лексику — выберите другой 🚫","#f87171"); return; }
+  // Борьба с твинками: создание НОВОГО аккаунта на уже привязанном устройстве запрещено.
+  const free=await assertDeviceFree();
+  if(!free){ toast("На этом устройстве уже есть аккаунт 🚫. Один аккаунт на устройство.","#f87171"); return; }
+  try{
+    await FB.signUp(FB.auth,email.trim(),pass);
+    // ник резервируем атомарно после создания аккаунта
+    if(FB.runTransaction){
+      const lower=nm.toLowerCase();
+      const meId=onlineId();
+      try{
+        await FB.runTransaction(FB.db, async (tx)=>{
+          const nameRef=FB.doc(FB.db,"usernames",lower);
+          const nameSnap=await tx.get(nameRef);
+          if(nameSnap.exists()){
+            const d=nameSnap.data();
+            if(d&&d.uid===meId){ return; }
+            throw new Error("taken");
+          }
+          tx.set(nameRef,{ uid:meId, name:nm, at:Date.now() });
+        });
+      }catch(e){
+        if(e&&e.message==="taken"){ toast("Аккаунт создан, но ник «"+nm+"» уже занят — вас переименовали в «Менеджер». Задайте ник в облаке после входа.","#fbd38d"); S.name="Менеджер"; render(); return; }
+        throw e;
+      }
+    }
+    S.name=nm; save(); render();
+    toast("Аккаунт создан, ник: "+nm+" ✅","#34d399"); render();
+    syncProfileToCloud(FB.auth.currentUser);
+    saveSquadCloud();
+  }
   catch(e){ toast("Ошибка регистрации: "+(e.code||e.message||"сеть")); console.log(e); }
 }
 async function doSignIn(email,pass){
@@ -2999,7 +4495,7 @@ async function doSignIn(email,pass){
 async function doGoogleSignIn(){
   if(!fb()){ toast("Онлайн недоступен"); return; }
   try{ const prov=new FB.GProv(); await FB.signInPopup(FB.auth,prov); toast("Вход через Google выполнен ✅","#34d399"); render(); }
-  catch(e){ toast("Ошибка Google-входа: "+(e.message||"")); console.log(e); }
+  catch(e){ toast("Ошибка Google-входа: "+(e.code||e.message||"сеть")); console.log(e); }
 }
 async function doSignOut(){ if(!fb())return; try{ await FB.signOut(FB.auth); toast("Вы вышли из аккаунта"); render(); }catch(e){ console.log(e); } }
 function confirmDeleteAccount(){
@@ -3042,10 +4538,30 @@ async function doDeleteAccount(){
 function syncProfileToCloud(user){
   // после входа сохраняем текущий профиль в документе players/{uid}, чтобы ник/состав/инвентарь «прилипли» к аккаунту
   if(!(window.FB&&FB.ready)||!user) return;
+  claimDevice(user.uid);
   try{ FB.setDoc(FB.doc(FB.db,"players",user.uid), onlineMySnapshot()).then(()=>{}).catch(e=>console.log(e)); }catch(e){ console.log(e); }
 }
 
 const NICK_CHANGE_COST=250000;
+function viewSettings(){
+  if(!authUid()) return gatePanelHTML();
+  const email=(window.FB&&FB.auth&&FB.auth.currentUser&&FB.auth.currentUser.email)||"Google";
+  const roleLabel=isCreator()?"👑 Создатель":isMod()?"🛡 Модератор":"Игрок";
+  return `<div class="panel"><h3>⚙️ Настройки</h3>
+    <div class="small" style="margin:6px 0">Управление вашим аккаунтом Ultimate XI.</div>
+    <div class="grid stats" style="margin-top:8px">
+      <div class="statc"><div class="k">Аккаунт</div><div class="v" style="color:var(--accent)">${esc(email)}</div></div>
+      <div class="statc"><div class="k">Ник</div><div class="v">${esc(S.name)}</div></div>
+      <div class="statc"><div class="k">Роль</div><div class="v" style="color:var(--gold)">${roleLabel}</div></div>
+    </div>
+    <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px;max-width:420px">
+      <button class="btn" onclick="confirmChangeNick()">✏️ Сменить ник — ${fmt(NICK_CHANGE_COST)} <span class="coin">¢</span></button>
+      <button class="btn" onclick="doSignOut()">🚪 Выйти из аккаунта</button>
+      <button class="btn danger" onclick="confirmDeleteAccount()">🗑 Удалить аккаунт</button>
+    </div>
+    <div class="small" style="color:var(--muted);margin-top:12px">Смена ника оплачивается кредитами (<b>${fmt(NICK_CHANGE_COST)}</b>). Удаление аккаунта необратимо: профиль, ник, состав и инвентарь в облаке будут удалены.</div>
+  </div>`;
+}
 function confirmChangeNick(){
   showModal(`<div class="panel" style="max-width:420px;margin:0 auto"><h3 style="margin-top:0;text-align:center">✏️ Смена ника</h3>
   <div class="small" style="margin-bottom:10px">Смена ника стоит <b>250 000 <span class="coin">¢</span></b>. Баланс: <b>${fmt(S.credits)} <span class="coin">¢</span></b>.</div>
@@ -3057,6 +4573,7 @@ function confirmChangeNick(){
 async function doChangeNick(){
   const inp=el("newNick"); const newName=inp?inp.value.trim().slice(0,24):"";
   if(!newName){ toast("Введите новый ник"); return; }
+  if(!isNickClean(newName)){ toast("Ник содержит нецензурную лексику — выберите другой 🚫","#f87171"); return; }
   if(!(window.FB&&FB.ready&&FB.runTransaction)){ toast("Онлайн недоступен"); return; }
   if((S.credits||0)<NICK_CHANGE_COST){ toast("Не хватает кредитов ("+fmt(NICK_CHANGE_COST)+" ¢ нужно)","#f87171"); return; }
   const oldName=(S.name||"").trim();
@@ -3108,6 +4625,7 @@ async function onlineNameSubmit(){
   const current=(S.name||"").trim();
   const nickLocked = current && current!=="Менеджер";
   let nm = eln.value.trim().slice(0,24)||"Менеджер";
+  if(!nickLocked && !isNickClean(nm)){ toast("Ник содержит нецензурную лексику — выберите другой 🚫","#f87171"); return; }
   if(nickLocked){ nm=current; }
   else if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
   const lower=nm.toLowerCase();
@@ -3143,6 +4661,7 @@ let onlineOpp=null;
 let onlineIsRandom=false; // случайный онлайн-матч (сложнее) — выше награды
 async function onlineOppPick(pid){
   if(!requireAuth()) return;
+  if(matchOnCooldown()) return;
   if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
   onlineIsRandom=false;
   try{
@@ -3151,13 +4670,14 @@ async function onlineOppPick(pid){
     const d=snap.data();
     const st=d.squad&&d.squad.st?d.squad.st.map(x=>x?String(x):null):[];
     const rt=enemyRatingFromPids(st);
-    onlineOpp={name:(d.name||"Игрок"), rating:rt};
+    onlineOpp={name:(d.name||"Игрок"), rating:rt, squad:st};
     toast("Соперник: "+onlineOpp.name+" (рейтинг "+rt+")");
     onlineStartMatch();
   }catch(e){ toast("Ошибка загрузки"); console.log(e); }
 }
 async function onlineRandomMatch(){
   if(!requireAuth()) return;
+  if(matchOnCooldown()) return;
   if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
   onlineIsRandom=true;
   try{
@@ -3167,7 +4687,7 @@ async function onlineRandomMatch(){
     if(!cands.length){ toast("Нет сохранённых составов для случайного матча"); return; }
     const pick=cands[Math.floor(Math.random()*cands.length)];
     const rt=enemyRatingFromPids(pick.st);
-    onlineOpp={name:(pick.name||"Игрок"), rating:rt};
+    onlineOpp={name:(pick.name||"Игрок"), rating:rt, squad:pick.st};
     toast("Случайный соперник: "+onlineOpp.name+" (рейтинг "+rt+")","#fbbf24");
     onlineStartMatch();
   }catch(e){ toast("Ошибка загрузки"); console.log(e); }
@@ -3177,9 +4697,492 @@ function onlineStartMatch(){
   if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
   if(!onlineOpp){ toast("Сначала выберите соперника"); return; }
   onlineResult=null;
-  simulateStart(onlineOpp.name+" (онлайн)", onlineOpp.rating, "онлайн");
+  matchStamp();
+  simulateStart(onlineOpp.name+" (онлайн)", onlineOpp.rating, "онлайн", onlineOpp.squad);
   startSimTick();
   currentPage="arena"; renderNav(); render();
+}
+
+/* ============ ЖИВОЙ PvP (реал-тайм) «Хост + код» ============ */
+let live=null;           // состояние вкладки live-матча
+let liveUnsub=null;      // функция отписки onSnapshot
+let liveTick=null;       // интервал хоста (публикация событий)
+const LIVE_COL="livematches";
+function liveReady(){ return !!(window.FB&&FB.ready&&FB.db&&FB.onSnapshot); }
+function liveCode(){ let c=""; for(let i=0;i<5;i++) c+=String.fromCharCode(65+Math.floor(Math.random()*26)); return c; }
+// гарантируем уникальность кода: пишем пустой матч, если коллизия — другой код
+async function liveReserveCode(){
+  for(let t=0;t<8;t++){
+    const code=liveCode();
+    const ref=FB.doc(FB.db,LIVE_COL,code);
+    try{
+      const snap=await FB.getDoc(ref);
+      if(!snap.exists()){
+        await FB.setDoc(ref,{status:"waiting",host:onlineId(),guest:"",code,hostName:(S.name||"Игрок"),guestName:"",stakeHost:0,stakeGuest:0,stakeAgreed:false,createdAt:Date.now(),events:[],myGoals:0,oppGoals:0,gameMin:0,winner:"",rating:0,perf:{},statStats:{}});
+        return code;
+      }
+    }catch(e){ console.log(e); }
+  }
+  return null;
+}
+function liveCleanup(){
+  if(liveUnsub){ try{liveUnsub();}catch(e){} liveUnsub=null; }
+  if(liveTick){ clearInterval(liveTick); liveTick=null; }
+}
+
+/* ============ МАТЧМЕЙКИНГ «Найти соперника» (реал-тайм) ============ */
+// Коллекция mmsearch только сводит двух игроков. После нахождения оба переходят
+// в НАСТОЯЩИЙ live-матч (коллекция livematches) через liveReserveCode/liveJoinByCode.
+const MM_COL="mmsearch";
+let mmDoc=null;      // id окна поиска, в котором участвует игрок
+let mmUnsub=null;    // подписка на окно
+let mmTimer=null;    // таймер продления метки поиска
+let mmExpire=null;   // таймер автоотмены (2 мин)
+function mmReady(){ return liveReady(); }
+function mmClear(){
+  if(mmUnsub){ try{mmUnsub();}catch(e){} mmUnsub=null; }
+  if(mmTimer){ clearInterval(mmTimer); mmTimer=null; }
+  if(mmExpire){ clearTimeout(mmExpire); mmExpire=null; }
+  mmDoc=null;
+}
+function mmButton(active){
+  const b=el("mmBtn");
+  if(!b) return;
+  b.textContent=active?"⏳ Ищем соперника…":"🎲 Найти соперника";
+  b.classList.toggle("danger",!active);
+}
+function mmStakeVal(){
+  const s=el("mmStake");
+  const v=s?parseInt(s.value,10):0;
+  return (isNaN(v)||v<0)?0:v;
+}
+function mmToggle(){
+  if(!requireAuth()) return;
+  if(!mmReady()){ toast("Онлайн недоступен"); return; }
+  if(live){ toast("Сначала завершите текущий матч"); return; }
+  if(mmDoc){ mmLeave("Поиск отменён"); return; }
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  mmStart();
+}
+async function mmStart(){
+  const meId=onlineId();
+  const myName=(S.name||"Игрок");
+  mmButton(true);
+  toast("Ищем соперника…","#fbbf24");
+  liveCleanup(); live=null;
+  try{
+    const qr=FB.query(FB.collection(FB.db,MM_COL), FB.limit(10));
+    const snap=await Promise.race([FB.getDocs(qr), new Promise(r=>setTimeout(()=>r("__T__"),6000))]);
+    if(snap==="__T__"){ toast("Не удалось начать поиск (сеть)"); mmButton(false); return; }
+    const open=snap.docs.find(d=>{
+      const x=d.data();
+      if(x.host===meId||x.guest===meId) return false;
+      if(x.occupied) return false;
+      if(x.since&&(Date.now()-x.since)>120000) return false;
+      return true;
+    });
+    if(open){
+      // Мы — гость: занимаем окно и ждём, когда хост создаст live-матч и укажет код.
+      const id=open.id;
+      const stake=mmStakeVal();
+      try{ await FB.updateDoc(FB.doc(FB.db,MM_COL,id),{guest:meId,guestName:myName,occupied:true,stake2:stake}); }
+      catch(e){ toast("Соперник уже найден, попробуйте ещё раз"); mmButton(false); return; }
+      mmDoc=id;
+      mmSubscribeGuest();
+      mmTimer=setInterval(()=>{ if(mmDoc&&mmReady()) FB.updateDoc(FB.doc(FB.db,MM_COL,mmDoc),{since:Date.now()}).catch(()=>{}); },20000);
+      mmExpire=setTimeout(()=>{ mmLeave("Не удалось подключиться к сопернику"); },60000);
+      render();
+      return;
+    }
+    // Создаём своё окно и ждём гостя.
+    const ref=FB.doc(FB.db,MM_COL,"mm_"+Date.now()+"_"+Math.floor(Math.random()*1e6));
+    try{ await FB.setDoc(ref,{host:meId,hostName:myName,guest:"",guestName:"",occupied:false,since:Date.now(),code:"",stake:mmStakeVal(),stake2:0}); }
+    catch(e){ toast("Не удалось начать поиск"); mmButton(false); return; }
+    mmDoc=ref.id;
+    mmSubscribeHost();
+    mmTimer=setInterval(()=>{ if(mmDoc&&mmReady()) FB.updateDoc(FB.doc(FB.db,MM_COL,mmDoc),{since:Date.now()}).catch(()=>{}); },20000);
+    mmExpire=setTimeout(()=>{ mmLeave("Не нашли соперника за 2 минуты"); },120000);
+    render();
+  }catch(e){ toast("Ошибка поиска"); console.log(e); mmButton(false); }
+}
+// Хост: ждём, пока гость займёт окно → создаём live-матч и пишем код в окно.
+function mmSubscribeHost(){
+  mmClear();
+  if(!mmDoc||!mmReady()) return;
+  mmUnsub=FB.onSnapshot(FB.doc(FB.db,MM_COL,mmDoc),(snap)=>{
+    if(!snap.exists()){ mmLeave("Поиск закрыт"); return; }
+    const d=snap.data();
+    if(d.occupied&&d.guest&&d.guest!==onlineId()){
+      mmClear();
+      liveCreateFromMM(d.hostName||"Игрок", d.guestName||"Игрок", d.guest,
+        Number(d.stake)||0, Number(d.stake2)||0);
+    }
+  },()=>{});
+  mmButton(true);
+}
+// Гость: ждём, когда хост запишет код live-матча, затем присоединяемся.
+function mmSubscribeGuest(){
+  mmClear();
+  if(!mmDoc||!mmReady()) return;
+  mmUnsub=FB.onSnapshot(FB.doc(FB.db,MM_COL,mmDoc),(snap)=>{
+    if(!snap.exists()){ mmLeave("Хост отменил поиск"); return; }
+    const d=snap.data();
+    if(d.code){
+      const code=d.code;
+      mmClear();
+      if(mmDoc&&FB&&FB.ready){ FB.deleteDoc(FB.doc(FB.db,MM_COL,mmDoc)).catch(()=>{}); }
+      mmDoc=null; mmButton(false);
+      liveJoinByCode(code);
+    }
+  },()=>{});
+  mmButton(true);
+}
+// Переход к настоящему live-матчу: хост создаёт матч и запускает симуляцию автоматически.
+async function liveCreateFromMM(hostName,guestName,guestPid,stakeA,stakeB){
+  if(!requireAuth()) return;
+  if(!liveReady()){ toast("Онлайн недоступен"); return; }
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  // общая ставка — меньшая из двух выборов (обе стороны рискуют одинаково)
+  const sa=Number(stakeA)||0, sb=Number(stakeB)||0;
+  const stake = sa&&sb ? Math.min(sa,sb) : (sa||sb);
+  if(S.credits<stake){ toast("Недостаточно кредитов для ставки"); mmButton(false); return; }
+  liveCleanup(); live=null;
+  const code=await liveReserveCode();
+  if(!code){ toast("Не удалось создать матч"); mmButton(false); return; }
+  const agreed=stake>0;
+  live={code,host:onlineId(),guest:guestPid,hostName:hostName,guestName:guestName,
+    stakeHost:stake,stakeGuest:stake,stakeAgreed:agreed,status:"waiting",events:[],myGoals:0,oppGoals:0,gameMin:0,winner:""};
+  live._sideSet=true; live._meIsHost=true;
+  live.autoStart=true;
+  // пишем код в окно, чтобы гость смог присоединиться
+  if(mmDoc&&FB&&FB.ready){ try{ await FB.setDoc(FB.doc(FB.db,MM_COL,mmDoc),{code,stakeHost:stake,stakeGuest:stake,stakeAgreed:agreed},{merge:true}); }catch(e){} }
+  mmClear(); mmDoc=null; mmButton(false);
+  render(); liveSubscribe();
+  if(stake>0) toast("🎉 Соперник найден: "+guestName+"! Ставка "+fmt(stake)+" ¢ · матч начинается…","#34d399");
+  else toast("🎉 Соперник найден: "+guestName+"! Матч начинается…","#34d399");
+}
+function mmLeave(msg){
+  if(mmDoc&&FB&&FB.ready){ FB.deleteDoc(FB.doc(FB.db,MM_COL,mmDoc)).catch(()=>{}); }
+  mmClear();
+  mmButton(false);
+  if(msg) toast(msg);
+  render();
+}
+async function liveCreate(){
+  if(!requireAuth()) return;
+  if(!liveReady()){ toast("Онлайн недоступен"); return; }
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  live=null; liveCleanup();
+  const code=await liveReserveCode();
+  if(!code){ toast("Не удалось создать матч, попробуйте ещё раз"); return; }
+  live={code,host:onlineId(),guest:"",hostName:(S.name||"Игрок"),guestName:"",stakeHost:0,stakeGuest:0,stakeAgreed:false,status:"waiting",events:[],myGoals:0,oppGoals:0,gameMin:0,winner:""};
+  toast("Матч создан! Код: "+code,"#fbbf24");
+  render(); liveSubscribe();
+}
+async function liveJoin(){
+  const code=(el("liveCodeInput")?el("liveCodeInput").value:"")
+    .trim().toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
+  if(!requireAuth()) return;
+  if(!code){ toast("Введите код матча"); return; }
+  if(!liveReady()){ toast("Онлайн недоступен"); return; }
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,LIVE_COL,code));
+    if(!snap.exists()){ toast("Матч с таким кодом не найден"); return; }
+    const d=snap.data();
+    if(d.status==="finished"){ toast("Этот матч уже завершён"); return; }
+    if(d.status!=="waiting"){ toast("Матч уже начался"); return; }
+    if(d.host===onlineId()){ toast("Это ваш матч"); return; }
+    const filled=S.starters.filter(Boolean).length;
+    if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+    // занять свободный слот: гость присоединяется к хозяину
+    await FB.updateDoc(FB.doc(FB.db,LIVE_COL,code),{status:"ready",guest:onlineId(),guestName:(S.name||"Игрок")});
+    live={code,host:d.host,guest:onlineId(),hostName:d.hostName||"Игрок",guestName:(S.name||"Игрок"),status:"ready",stakeHost:d.stakeHost||0,stakeGuest:d.stakeGuest||0,stakeAgreed:false,events:[],myGoals:0,oppGoals:0,gameMin:0,winner:""};
+    render(); liveSubscribe();
+  }catch(e){ toast("Ошибка подключения: "+(e.message||"сеть")); console.log(e); }
+}
+async function liveJoinByCode(code){
+  if(!code) return;
+  if(!requireAuth()) return;
+  if(!liveReady()){ toast("Онлайн недоступен"); return; }
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,LIVE_COL,code));
+    if(!snap.exists()){ toast("Матч с таким кодом больше не существует"); return; }
+    const d=snap.data();
+    if(d.status==="finished"){ toast("Этот матч уже завершён"); return; }
+    if(d.status!=="waiting"){ toast("Матч уже начался"); return; }
+    if(d.host===onlineId()){ toast("Это ваш матч"); return; }
+    const filled=S.starters.filter(Boolean).length;
+    if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+    await FB.updateDoc(FB.doc(FB.db,LIVE_COL,code),{status:"ready",guest:onlineId(),guestName:(S.name||"Игрок")});
+    live={code,host:d.host,guest:onlineId(),hostName:d.hostName||"Игрок",guestName:(S.name||"Игрок"),status:"ready",stakeHost:d.stakeHost||0,stakeGuest:d.stakeGuest||0,stakeAgreed:false,events:[],myGoals:0,oppGoals:0,gameMin:0,winner:""};
+    currentPage="live"; renderNav(); render(); liveSubscribe();
+    toast("Вы присоединились к матчу "+code,"#34d399");
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+/* Приглашение в PvP по нику: находим uid игрока через usernames/<ник> и шлём ему
+   инвайт в inbox (с кодом лобби). Приглашённый открывает «Обмен→Приём» и входит по коду. */
+async function liveInviteByNick(){
+  if(!requireAuth()) return;
+  if(!liveReady()){ toast("Онлайн недоступен"); return; }
+  const inp=el("liveInviteNick"); const nick=inp?inp.value.trim().slice(0,24):"";
+  if(!nick){ toast("Введите ник игрока"); return; }
+  if(!live||live.host!==onlineId()){ toast("Сначала создайте матч — вы будете хозяином"); return; }
+  if(live.status!=="waiting"){ toast("Матч уже начался или завершён"); return; }
+  const lower=nick.toLowerCase();
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,"usernames",lower));
+    if(!snap.exists()){ toast("Игрок с ником «"+nick+"» не найден"); return; }
+    const d=snap.data();
+    const targetUid=d.uid;
+    if(targetUid===onlineId()){ toast("Нельзя пригласить самого себя"); return; }
+    await FB.setDoc(FB.doc(FB.db,"inbox", targetUid+"_inv_"+Date.now()), {
+      kind:"live", from:onlineId(), name:(S.name||"Игрок"), code:live.code, hostName:(S.name||"Игрок"),
+      status:"open", at:Date.now()
+    });
+    // системное уведомление о PvP-приглашении — в личную почту игрока
+    try{
+      await FB.setDoc(FB.doc(FB.db,"mail", targetUid+"_syspvp_"+Date.now()), {
+        from:"system", fromName:"Система", to:targetUid,
+        text:(S.name||"Игрок")+" приглашает вас в реал-тайм матч! Код: "+live.code+". Войдите через «Обмен» → «Приём» или создайте/присоединитесь по коду в разделе «Реал-тайм».",
+        at:Date.now(), kind:"sys", sysType:"pvp"
+      });
+    }catch(e2){}
+    toast("Приглашение с кодом "+live.code+" отправлено игроку «"+nick+"» ✅","#34d399");
+  }catch(e){ toast("Не удалось пригласить: "+(e.message||"сеть")); console.log(e); }
+}
+function liveSubscribe(){
+  if(!live||!liveReady()) return;
+  liveCleanup();
+  const ref=FB.doc(FB.db,LIVE_COL,live.code);
+  liveUnsub=FB.onSnapshot(ref,(snap)=>{
+    if(!snap.exists()){ toast("Матч удалён"); live=null; render(); return; }
+    const d=snap.data();
+    if(!live) return;
+    const isHost = live.host===onlineId();
+    // гость не может менять чужой код
+    live.status=d.status;
+    live.events=d.events||[];
+    live.myGoals=d.myGoals||0; live.oppGoals=d.oppGoals||0;
+    live.gameMin=d.gameMin||0; live.winner=d.winner||"";
+    live.hostName=d.hostName||live.hostName; live.guestName=d.guestName||live.guestName;
+    live.stakeHost=d.stakeHost||0; live.stakeGuest=d.stakeGuest||0; live.stakeAgreed=!!d.stakeAgreed;
+    // сторона каждого игрока: my=свой счёт, opp=чужой (в БД счёт хранится со стороны хоста)
+    if(!live._sideSet){
+      live._sideSet=true;
+      live._meIsHost=(live.host===onlineId());
+      live._my=live._meIsHost?live.myGoals:live.oppGoals;
+      live._opp=live._meIsHost?live.oppGoals:live.myGoals;
+    }
+    // счёт в БД всегда "myGoals/oppGoals" со стороны хоста → персональный счёт
+    if(live._meIsHost){ live._my=live.myGoals; live._opp=live.oppGoals; }
+    else { live._opp=live.myGoals; live._my=live.oppGoals; }
+    // резерв при переходе в playing (на обеих сторонах)
+    if(d.status==="playing" && live.status!=="playing" && liveStakeAgreed()){
+      liveReserveStakes();
+    }
+    live.status=d.status;
+    // выплата при завершении (на обеих сторонах)
+    if(live.status==="finished" && liveStakeAgreed() && live.stakeHost>0){
+      livePayOut();
+    }
+    // автозапуск для матчмейкинга: когда гость подключился (ready), хост сам начинает симуляцию
+    if(live.autoStart && live.status==="ready" && live._meIsHost && live.guest){
+      live.autoStart=false;
+      setTimeout(()=>{ if(live&&live.host===onlineId()&&live.status==="ready") liveHostStart(); }, 600);
+    }
+    // если матч завершён — хост остановил публикацию
+    if(d.status==="finished" && isHost){ liveCleanup(); }
+    // гость начисляет себе награды при завершении (хост делает это в finishSimMatch)
+    if(d.status==="finished" && !isHost){ liveGuestReward(); }
+    liveTicker(live.code);
+    if(currentPage==="live") render();
+  },(err)=>{ toast("Сбой подписки: "+(err.message||"сеть")); console.log(err); });
+  if(live.host===onlineId() && !liveTick && live.status!=="finished"){
+    liveTick=setInterval(()=>liveHostPublish(),300);
+  }
+}
+// промежуточный тикер для отображения таймера/счёта на странице live
+function liveTicker(tag){
+  const clock=el("liveClock"); if(clock) clock.textContent=String(Math.min(120,Math.floor((live&&live.gameMin)||0))).padStart(2,"0")+"′";
+  const score=el("liveScore"); if(score) score.textContent=(live?(live.myGoals||0):0)+" : "+(live?(live.oppGoals||0):0);
+  const tl=el("liveTimeline"); if(tl) tl.style.width=Math.min(100,((live&&live.gameMin)||0)/120*100)+"%";
+  const ev=el("liveEvents"); if(ev&&live) ev.innerHTML=(live.events||[]).slice(0,14).map(e=>simEvHTML(e)).join("");
+  if(tag&&live&&live.status==="finished"){ const w=el("liveWinner"); if(w) w.textContent=live.winner?("🏁 Победа: "+live.winner):"🏁 Ничья"; }
+}
+// хост: публикует состояние матча + события батчем в матч-документ
+async function liveHostPublish(){
+  if(!live||live.host!==onlineId()||!liveReady()) return;
+  if(!sim.running){ return; } // дожидаемся активной симуляции
+  const events=(sim.events||[]).slice(0,25).map(e=>({m:e.m,txt:e.txt.slice(0,300)}));
+  try{
+    await FB.setDoc(FB.doc(FB.db,LIVE_COL,live.code),{
+      status:"playing",host:live.host,guest:live.guest,code:live.code,
+      hostName:live.hostName,guestName:live.guestName,
+      myGoals:sim.myGoals||0,oppGoals:sim.oppGoals||0,gameMin:sim.gameMin||0,
+      events,perf:sim.perf||{},statStats:sim.statStats||sim.stat||{},winner:"",
+      createdAt:live.createdAt||Date.now()
+    },{merge:true});
+  }catch(e){ /* не критично; тикаем дальше */ }
+}
+
+/* таблица завершённых live-матчей */
+let liveTableRows=[];
+async function liveLoadTable(){
+  const box=el("liveTable"); if(!box) return;
+  if(!liveReady()){ box.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен.</div></td></tr>'; return; }
+  try{
+    const qr=FB.query(FB.collection(FB.db,LIVE_COL), FB.orderBy("createdAt","desc"), FB.limit(50));
+    const snap=await Promise.race([FB.getDocs(qr), new Promise(r=>setTimeout(()=>r("__TIMEOUT__"),8000))]);
+    if(snap==="__TIMEOUT__"){ throw new Error("timeout"); }
+    liveTableRows=snap.docs.filter(d=>{const x=d.data();return x.status==="finished";}).map(d=>{const x=d.data();return {code:d.id,host:x.hostName||"Игрок",guest:x.guestName||"Игрок",my:x.myGoals||0,opp:x.oppGoals||0,winner:x.winner||"",at:x.createdAt||0};});
+  }catch(e){
+    box.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить таблицу матчей.</div></td></tr>';
+    console.log(e); return;
+  }
+  if(!liveTableRows.length){ box.innerHTML='<tr><td colspan="6"><div class="small">Живых матчей пока не было.</div></td></tr>'; return; }
+  box.innerHTML=liveTableRows.map(r=>`<tr><td>${esc(r.host)}</td><td>${esc(r.guest)}</td><td><b>${r.my}:${r.opp}</b></td><td>${esc(r.winner)}</td><td>${new Date(r.at).toLocaleString("ru")}</td><td><span class="small">${r.code}</span></td></tr>`).join("");
+}
+
+/* завершение live-матча: запись результата */
+// Гость в live-матче начисляет себе награды (монеты/опыт) при получении статуса finished.
+function liveGuestReward(){
+  if(!live||live._guestRewarded) return;
+  if(live._meIsHost) return;            // хост начисляет через finishSimMatch
+  live._guestRewarded=true;
+  const my=live._my||0, opp=live._opp||0;
+  const won=my>opp, draw=my===opp;
+  const target=sim&&sim.oppRating?sim.oppRating:Math.round(squadRating());
+  const lvlBonus=(S.level-1);
+  const lvlXp=18+lvlBonus*9;
+  const lvlCoinsBase=1500+lvlBonus*560;
+  let xp=0, coins=0;
+  if(won){ S.arenaStreak++; if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak;
+    coins=Math.round(lvlCoinsBase+target*4.2); S.credits+=coins; xp=Math.round(lvlXp*6.5);
+  } else if(draw){ S.arenaStreak=0; coins=Math.round(lvlCoinsBase+target*1.2); S.credits+=coins; xp=Math.round(lvlXp*2.5); }
+  else { S.arenaStreak=0; xp=Math.round(lvlXp*1.8); }
+  S.xp+=xp; checkLevelUp(); save();
+  toast((won?"🏆 Победа!":draw?"🤝 Ничья":"😞 Поражение")+" +"+fmt(coins)+" ¢ · "+xp+" опыта","#"+(won?"34d399":draw?"fbbf24":"f87171"));
+  render();
+}
+function liveFinish(){
+  if(!live||!liveReady()) return;
+  const won=sim.myGoals>sim.oppGoals, draw=sim.myGoals===sim.oppGoals;
+  const winner=won?live.hostName:(draw?"":live.guestName);
+  // начисляем счётчик live-результата (только реальному победителю, ничья — обоим)
+  if(won){ S.liveWins=(S.liveWins||0)+1; S.onlineWins=(S.onlineWins||0)+1; }
+  else if(draw){ S.liveDraws=(S.liveDraws||0)+1; }
+  save();
+  FB.setDoc(FB.doc(FB.db,LIVE_COL,live.code),{
+    status:"finished",host:live.host,guest:live.guest,code:live.code,
+    hostName:live.hostName,guestName:live.guestName,
+    myGoals:sim.myGoals||0,oppGoals:sim.oppGoals||0,gameMin:sim.gameMin||0,
+    winner,perf:sim.perf||{},statStats:sim.statStats||sim.stat||{},createdAt:live.createdAt||Date.now(),
+    finishedAt:Date.now()
+  },{merge:true}).then(()=>{
+    toast(draw?"Ничья! Матч завершён":"Матч завершён, победитель — "+winner,"#fbbf24");
+    liveCleanup();
+  }).catch(e=>{ console.log(e); liveCleanup(); });
+}
+
+// хост запускает симуляцию live-матча против состава гостя
+async function liveHostStart(){
+  if(!live||live.host!==onlineId()||!liveReady()){ toast("Вы не хозяин матча"); return; }
+  if(live.status!=="ready"&&live.status!=="waiting"){ toast("Матч уже идёт"); return; }
+  if(!live.guest){ toast("Соперник ещё не подключился"); return; }
+  const filled=S.starters.filter(Boolean).length;
+  if(filled<11){ toast("Нужен состав из 11 игроков (сейчас "+filled+"/11)"); return; }
+  const guestPid=live.guest;
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,"players",guestPid));
+    if(!snap.exists()){ toast("Состав соперника не найден"); return; }
+    const gd=snap.data();
+    const gst=(gd.squad&&gd.squad.st)?gd.squad.st.map(s=>s?String(s):null):[];
+    const grt=enemyRatingFromPids(gst)||Math.round(gd.rating||50);
+    // начать локальную симуляцию как «live»: игрок слева = хозяин
+    sim={running:true,mode:"live",myName:live.hostName||"Вы",oppName:live.guestName||"Гость",myGoals:0,oppGoals:0,gameMin:0,endMin:90,overtime:false,penMy:null,penOpp:null,
+      myRating:Math.round(squadRating()),oppRating:grt,chem:teamChem.glow,
+      events:[{m:0,txt:"🚩 Живой матч начался!"}],timer:0,chain:null,perf:{},
+      stat:{myShots:0,oppShots:0,myXg:0,oppXg:0,myFouls:0,oppFouls:0,myTackles:0,oppTackles:0}};
+    const st=simMyStarters(); for(const p of st){ sim.perf[p.id]={pid:p.id,name:p.name,pos:p.pos,ovr:p.ovr,goals:0,assists:0,rating:6,fouls:0,tackles:0,shots:0,xG:0,minutes:0}; }
+    chainBegin(0);
+    // перевести матч в «playing» и запустить тайкер публикации
+    await FB.setDoc(FB.doc(FB.db,LIVE_COL,live.code),{status:"playing"},{merge:true});
+    live.status="playing"; live.oppName=live.guestName;
+    startSimTick();
+    liveSubscribe(); // перезапускает публикацию
+    render();
+  }catch(e){ toast("Не удалось начать матч: "+(e.message||"сеть")); console.log(e); }
+}
+function liveCancel(){
+  if(!live) return;
+  const meId=onlineId();
+  if(live.host!==meId&&live.guest!==meId) return;
+  if(live.status==="playing"){ toast("Матч идёт — отменить нельзя"); return; }
+  if(FB&&FB.ready){ FB.deleteDoc(FB.doc(FB.db,LIVE_COL,live.code)).catch(()=>{}); }
+  liveCleanup(); live=null; render(); toast("Матч отменён");
+}
+
+/* ---- ставка в PvP: предложение + согласование ---- */
+const LIVE_STAKE_MIN=1000;
+function liveStakeAgreed(){ return !!(live&&live.stakeAgreed&&live.stakeHost>0&&live.stakeGuest===live.stakeHost); }
+// хост предлагает ставку (или меняет). Гость подтверждает тем же размером.
+function liveOfferStake(){
+  if(!live||live.host!==onlineId()){ toast("Ставку предлагает хозяин"); return; }
+  if(live.status!=="ready"){ toast("Матч ещё не начат — согласуйте ставку до старта"); return; }
+  const inp=el("liveStakeInput"); const v=inp?parseInt(inp.value.replace(/\s/g,""),10):0;
+  if(!v||isNaN(v)||v<LIVE_STAKE_MIN){ toast("Ставка от "+fmt(LIVE_STAKE_MIN)+" кредитов"); return; }
+  if(v>S.credits){ toast("Не хватает кредитов (баланс "+fmt(S.credits)+")"); return; }
+  live.stakeHost=v; live.stakeAgreed=false; live.stakeGuest=0;
+  FB.setDoc(FB.doc(FB.db,LIVE_COL,live.code),{stakeHost:v,stakeGuest:0,stakeAgreed:false},{merge:true})
+    .then(()=>{ toast("Ставка "+fmt(v)+" предложена. Ждём подтверждения гостя.","#fbbf24"); render(); })
+    .catch(e=>{ toast("Ошибка: "+(e.message||"сеть")); console.log(e); });
+}
+function liveAgreeStake(){
+  if(!live||live.host===onlineId()){ toast("Гость подтверждает ставку"); return; }
+  if(live.status!=="ready"){ toast("Матч ещё не начат"); return; }
+  const stake=live.stakeHost||0;
+  if(stake<=0){ toast("Хозяин ещё не предложил ставку"); return; }
+  if(stake>S.credits){ toast("Не хватает кредитов (баланс "+fmt(S.credits)+")"); return; }
+  live.stakeGuest=stake; live.stakeAgreed=true;
+  FB.setDoc(FB.doc(FB.db,LIVE_COL,live.code),{stakeGuest:stake,stakeAgreed:true},{merge:true})
+    .then(()=>{ toast("Ставка "+fmt(stake)+" подтверждена ✅","#34d399"); render(); })
+    .catch(e=>{ toast("Ошибка: "+(e.message||"сеть")); console.log(e); });
+}
+function liveRefuseStake(){
+  if(!live||live.host===onlineId()){ toast("Только гость может отказаться"); return; }
+  FB.setDoc(FB.doc(FB.db,LIVE_COL,live.code),{stakeHost:0,stakeGuest:0,stakeAgreed:false},{merge:true})
+    .then(()=>{ toast("Ставка отклонена — хозяин может предложить новую","#fbd38d"); render(); })
+    .catch(()=>{});
+}
+// Ставки резервируются из баланса при старте и выплачиваются победителю по завершении.
+// Срабатывает на обеих сторонах (хост — через local sim, гость — через onSnapshot).
+function liveReserveStakes(){
+  if(!live||live._reserved) return false;
+  const amt=liveStakeAgreed()?live.stakeHost:0;
+  if(amt<=0) return false;
+  if(S.credits<amt){ toast("Недостаточно кредитов для резерва ставки ("+fmt(amt)+")"); return false; }
+  S.credits=S.credits-amt; live._reserved=true; save();
+  toast("Ставка "+fmt(amt)+" зарезервирована 📉","#fbd38d");
+  return true;
+}
+function livePayOut(){
+  if(!live||live._paid) return;
+  const amt=liveStakeAgreed()?live.stakeHost:0;
+  if(amt<=0) return;
+  // персональный счёт игрока (учитывает, что счёт в БД всегда со стороны хоста)
+  let my, opp;
+  if(live._meIsHost && sim && sim.myGoals!=null){ my=sim.myGoals; opp=sim.oppGoals; }
+  else if(live._meIsHost){ my=live.myGoals||0; opp=live.oppGoals||0; }
+  else { my=live._my!=null?live._my:live.oppGoals; opp=live._opp!=null?live._opp:live.myGoals; }
+  const won=my>opp, draw=my===opp;
+  live._paid=true;
+  if(won){ S.credits+=(amt+amt); toast("🏆 Вы выиграли ставку! +"+fmt(amt+amt),"#34d399"); }
+  else if(draw){ S.credits+=amt; toast("Ничья — ставка возвращена","#fbbf24"); }
+  /* поражение: резерв уже списан, ничего не возвращаем */
+  save(); render();
 }
 
 /* онлайн-лидерборды */
@@ -3209,8 +5212,16 @@ function onlineCupCheck(rows){
 function _renderOnlineRows(rows, sortKey, box){
   if(!box) return;
   if(!rows.length){ box.innerHTML='<tr><td colspan="6"><div class="small">Пока пусто — нажмите «Сохранить состав в облако».</div></td></tr>'; return; }
-  const val=r=> sortKey==="w"?r.w : sortKey==="ow"?r.ow : r.t;
+  const val=r=> sortKey==="w"?r.w : sortKey==="ow"?r.ow : sortKey==="lw"?r.lw : r.t;
   const sorted=[...rows].sort((a,b)=> val(b)-val(a) );
+  // для таблицы PvP показываем доп. колонку «ничьи»
+  if(sortKey==="lw"){
+    box.innerHTML= sorted.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
+      <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""} ${x.online?'<span title="в сети" style="color:var(--green)">●</span>':'<span title="не в сети" style="color:var(--muted)">○</span>'}</td><td><b>${fmt(x.lw||0)}</b></td><td>${x.ld||0}</td><td>${x.t}</td>
+      <td>${x.isMe?'<span class="small">—</span>':''}</td>
+    </tr>`).join("");
+    return;
+  }
   box.innerHTML= sorted.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
     <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""} ${x.online?'<span title="в сети" style="color:var(--green)">●</span>':'<span title="не в сети" style="color:var(--muted)">○</span>'}</td><td><b>${fmt(val(x))}</b></td><td>${x.t}</td><td>${x.r}</td>
     <td>${x.isMe?'<span class="small">—</span>':(x.has?`<button class="btn small" onclick="onlineOppPick('${x.pid}')">⚔ Играть</button>`:'<span class="small">нет состава</span>')}</td>
@@ -3223,6 +5234,7 @@ function onlineRenderAll(){
   _renderOnlineRows(rows,"t",el("lbOnline"));
   _renderOnlineRows(rows,"ow",el("lbOnlineW"));
   _renderOnlineRows(rows,"w",el("lbArenaW"));
+  _renderOnlineRows(rows,"lw",el("lbLiveW"));
   const sc=el("rSquadCount"); if(sc){ sc.textContent=onlineRows_.length; }
 }
 function onlineCountSquads(){
@@ -3248,7 +5260,7 @@ async function onlineLoadLeaderboard(mine){
     if(snap==="__TIMEOUT__"){ throw new Error("timeout"); }
     lbTries=0;
     const now=Date.now(); const ONLINE_WINDOW=120*1000; // «в сети» — обновлялся за последние 2 мин
-    const rows=snap.docs.map(d=>{ const x=d.data(); const isMe=d.id===onlineId(); const has=(x.squad&&x.squad.st&&x.squad.st.some(Boolean)); const online=!!x.at && (now-(x.at||0))<ONLINE_WINDOW; return {pid:d.id,name:x.name||"?",t:x.trophies||0,w:x.wins||0,ow:x.onlineWins||0,c:x.credits||0,r:x.rating||0,isMe,has,online}; });
+    const rows=snap.docs.map(d=>{ const x=d.data(); const isMe=d.id===onlineId(); const has=(x.squad&&x.squad.st&&x.squad.st.some(Boolean)); const online=!!x.at && (now-(x.at||0))<ONLINE_WINDOW; return {pid:d.id,name:x.name||"?",t:x.trophies||0,w:x.wins||0,ow:x.onlineWins||0,lw:x.liveWins||0,ld:x.liveDraws||0,c:x.credits||0,r:x.rating||0,isMe,has,online}; });
     onlineRows_=rows;
     onlineRenderAll();
     onlineCupCheck(rows);
@@ -3257,6 +5269,7 @@ async function onlineLoadLeaderboard(mine){
     const b=el("lbOnline"); if(b) b.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
     const b2=el("lbOnlineW"); if(b2) b2.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
     const b3=el("lbArenaW"); if(b3) b3.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
+    const b4=el("lbLiveW"); if(b4) b4.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
     console.log(e);
     if(lbTries<3){ lbTries++; setTimeout(()=>onlineLoadLeaderboard(mine),3000); }
   }
@@ -3271,12 +5284,13 @@ function myPlayersTables(){
   if(!rows.length) return '<div class="small">Пока нет статистики. Сыграйте матч, чтобы она появилась.</div>';
   const cell=r=> (row,key)=>row.st.games?Math.round(row.st[key])+"":"—";
   const avg=r=> r.st.games?(r.st.ratingSum/r.st.games).toFixed(1):"—";
+  const ovrOf=r=> (r.p.ovr||0)+maxUpForPid(r.p.id);
   const rankTbl=(label,getKey)=>rows.slice().sort((a,b)=>getKey(b)-getKey(a)).slice(0,10)
-    .map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.p.name)}</td><td>${r.p.pos}</td><td style="text-align:center">${r.st.games||0}</td><td style="text-align:center">${cell(r)(r,getKey)}</td></tr>`).join("");
-  const t=(label,key,title)=>`<div class="panel"><h3>${label}</h3><div style="overflow-x:auto"><table><tr><th>#</th><th>Игрок</th><th>Поз</th><th>Игры</th><th>${title}</th></tr>${rankTbl(label,x=>x.st[key]||0)}</table></div></div>`;
+    .map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.p.name)}</td><td>${r.p.pos}</td><td style="text-align:center">${r.st.games||0}</td><td style="text-align:center">${ovrOf(r)}</td><td style="text-align:center">${cell(r)(r,getKey)}</td></tr>`).join("");
+  const t=(label,key,title)=>`<div class="panel"><h3>${label}</h3><div style="overflow-x:auto"><table><tr><th>#</th><th>Игрок</th><th>Поз</th><th>Игры</th><th>Рейт</th><th>${title}</th></tr>${rankTbl(label,x=>x.st[key]||0)}</table></div></div>`;
   // ср. оценка отдельно
   const avgTbl=rows.slice().sort((a,b)=>(b.st.games?(b.st.ratingSum/b.st.games):0)-(a.st.games?(a.st.ratingSum/a.st.games):0)).slice(0,10)
-    .map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.p.name)}</td><td>${r.p.pos}</td><td style="text-align:center">${r.st.games||0}</td><td style="text-align:center"><b>${avg(r)}</b></td></tr>`).join("");
+    .map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.p.name)}</td><td>${r.p.pos}</td><td style="text-align:center">${r.st.games||0}</td><td style="text-align:center">${ovrOf(r)}</td><td style="text-align:center"><b>${avg(r)}</b></td></tr>`).join("");
   return `<div class="panel"><h3>👤 Мои игроки · сравнение</h3><div class="small" style="margin-bottom:8px">Статистика за все сыгранные матчи (топ-10 по каждому показателю). Включает основной состав, скамейку и инвентарные карты.</div>
     <div class="tabs-chem" style="display:flex;gap:6px;flex-wrap:wrap">
       <button id="myP-goals" class="btn small trtab active" onclick="myPTab('goals')">⚽ Голы</button>
@@ -3299,10 +5313,11 @@ function myP(kind){
   const key=kind==="goals"?"goals":kind==="assists"?"assists":kind==="fouls"?"fouls":kind==="tackles"?"tackles":null;
   const val=r=> key? (r.st[key]||0) : (r.st.games?(r.st.ratingSum/r.st.games):0);
   const dsp=r=> key? Math.round(r.st[key]||0) : (r.st.games?(r.st.ratingSum/r.st.games).toFixed(1):"—");
+  const ovrOf=r=> (r.p.ovr||0)+maxUpForPid(r.p.id);
   const sorted=rows.slice().sort((a,b)=>val(b)-val(a)).slice(0,10);
   const title=kind==="goals"?"Голы":kind==="assists"?"Ассисты":kind==="fouls"?"Фолы":kind==="tackles"?"Отборы":"Ср. оценка";
-  const body=sorted.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.p.name)}</td><td>${r.p.pos}</td><td style="text-align:center">${r.st.games||0}</td><td style="text-align:center"><b>${dsp(r)}</b></td></tr>`).join("");
-  return `<div style="overflow-x:auto"><table><tr><th>#</th><th>Игрок</th><th>Поз</th><th>Игры</th><th>${title}</th></tr>${body}</table></div>`;
+  const body=sorted.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.p.name)}</td><td>${r.p.pos}</td><td style="text-align:center">${r.st.games||0}</td><td style="text-align:center">${ovrOf(r)}</td><td style="text-align:center"><b>${dsp(r)}</b></td></tr>`).join("");
+  return `<div style="overflow-x:auto"><table><tr><th>#</th><th>Игрок</th><th>Поз</th><th>Игры</th><th>Рейт</th><th>${title}</th></tr>${body}</table></div>`;
 }
 function viewLeaderboard(){
   const mine=onlineMySnapshot();
@@ -3324,7 +5339,15 @@ function viewLeaderboard(){
     <div class="small" style="margin-top:6px">Ваш рейтинг: <b>${mine.rating}</b>, ярлыки: <b>${mine.trophies}</b>.</div>
     ${S.cups>0?`<div class="small" style="margin-top:6px;color:var(--gold)">🏆 Кубков за 1-е место: <b>${S.cups}</b></div>`:''}</div>
   <div class="panel"><h3>⚔ Играть против состава</h3>
-    <div class="small">Выберите реального игрока из онлайн-таблицы или сыграйте против случайного состава. Матч считается локально против его команды.</div>
+    <div class="small" style="margin-bottom:8px">Это <b>не реал-тайм</b>: матч автоматически проигрывается против <b>сохранённой команды</b> другого игрока, которая хранится в облаке. Соперника в данный момент нет за клавиатурой — вы играете один против его собранного состава из 11 игроков.</div>
+    <div style="padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;margin-bottom:10px">
+      <div class="small" style="line-height:1.6;color:var(--muted)">
+        Выберите команду реального игрока из таблицы ниже или нажмите «Случайный соперник» — игра возьмёт случайный сохранённый состав. Матч считается локально, против его игроков.<br><br>
+        <b>🎲 Случайный матч</b> — самый сложный режим, поэтому даёт больше опыта и монет.<br>
+        <b>Награды растут</b> с уровнем вашего клуба.<br>
+        <b>Кулдаун</b> между обычными матчами — 10 минут.
+      </div>
+    </div>
     <div style="margin-top:10px"><button class="btn primary" onclick="onlineRandomMatch()">🎲 Случайный соперник</button></div></div>
   <div class="panel"><h3>🔎 Поиск состава по нику</h3>
     <input id="onSearch" type="text" placeholder="Введите ник..." oninput="onlineRenderAll()" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px;width:100%;max-width:320px"></div>
@@ -3332,6 +5355,8 @@ function viewLeaderboard(){
     <table><tr><th>#</th><th>Игрок</th><th>Ярлыки</th><th>Побед</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnline"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
   <div class="panel"><h3>✅ Победы в онлайне</h3>
     <table><tr><th>#</th><th>Игрок</th><th>Онлайн побед</th><th>Ярлыки</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnlineW"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
+  <div class="panel"><h3>🔴 Победы в реал-тайм (PvP)</h3>
+    <table><tr><th>#</th><th>Игрок</th><th>PvP побед</th><th>Ничьих</th><th>Ярлыки</th><th></th></tr><tbody id="lbLiveW"><tr><td colspan="6"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
   <div class="panel"><h3>🛡 Победы в арене</h3>
     <table><tr><th>#</th><th>Игрок</th><th>Арена побед</th><th>Ярлыки</th><th>Рейтинг</th><th></th></tr><tbody id="lbArenaW"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
   ${myPlayersTables()}
@@ -3356,24 +5381,48 @@ function marketRange(type,item){
 function tradeSpend(type,item){
   if(type==="pack"){ const idx=(S.packs||[]).findIndex(p=>p.type===item&&(p.count||0)>0); if(idx<0)return false; S.packs[idx].count--; if(S.packs[idx].count<=0)S.packs.splice(idx,1); }
   else if(type==="case"){ const idx=(S.cases||[]).findIndex(c=>c.type===item&&(c.count||0)>0); if(idx<0)return false; S.cases[idx].count--; if(S.cases[idx].count<=0)S.cases.splice(idx,1); }
+  else if(type==="player"){ const idx=(S.club||[]).findIndex(c=>c.uid===item); if(idx<0)return false; // карта в старте/скамейке — нельзя
+    const inSquad=(S.starters||[]).includes(item)||(S.bench||[]).includes(item);
+    if(inSquad){ toast("Нельзя обменять карту, которая в составе/скамейке"); return false; }
+    S.club.splice(idx,1);
+  }
   save(); refreshRes(); return true;
 }
-function tradeAdd(type,item){ if(type==="pack") addPackToStash(item); else addCaseToStash(item); save(); refreshRes(); }
+function tradeAdd(type,item,up){
+  if(type==="pack") addPackToStash(item);
+  else if(type==="case") addCaseToStash(item);
+  else if(type==="player"){ const _up=Number(up)||0; const p=GLOBAL_POOL.find(x=>x.id===item); if(p){ S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0,up:_up}); toast("⭐ "+p.name+(_up?" +"+_up:"")+" добавлен в клуб!","#34d399"); } }
+  save(); refreshRes();
+}
 // 1:1 обмен и подарок. type: "pack"|"case"; item — конкретный тип. wantC — что хочешь (null=gift).
 async function offerTrade(toPid, haveType, haveItem, wantType, wantItem){
   if(!fb()){ toast("Онлайн недоступен"); return; }
   const from=onlineId();
   if(toPid===from){ toast("Нельзя обменяться с собой"); return; }
   if(wantType==="credits" && (!wantItem || wantItem<0)){ toast("Некорректная цена"); return; }
+  // для карт haveItem — uid карты; храним и pid игрока (для добавления получателю)
+  let playerPid=null, playerUp=0;
+  if(haveType==="player"){ const co=(S.club||[]).find(c=>c.uid===haveItem); if(!co){ toast("Карта не найдена"); return; } playerPid=co.pid; playerUp=(co.up||0); }
   // списываем свой предмет, кладём запрос в справочник "trades"
   if(!tradeSpend(haveType,haveItem)){ toast("Нет такого предмета"); return; }
   const trade={from:{pid:from,name:S.name}, type:haveType, item:haveItem,
                want: wantType?{type:wantType,item:wantItem}:null,
                status:"open", at:Date.now()};
+  if(haveType==="player"){ trade.playerPid=playerPid; trade.playerUp=playerUp; }
   try{
     await FB.setDoc(FB.doc(FB.db,"trades", from+"_"+Date.now()), trade);
     // подарок (wantType null): сразу отправляем ко второму
-    if(!wantType){ await FB.setDoc(FB.doc(FB.db,"inbox",toPid+"_"+Date.now()), {from:from,name:S.name,type:haveType,item:haveItem,status:"open",at:Date.now()}); toast("Подарок отправлен ✅","#34d399"); }
+    if(!wantType){ await FB.setDoc(FB.doc(FB.db,"inbox",toPid+"_"+Date.now()), {from:from,name:S.name,type:haveType,item:haveItem,playerPid:playerPid||null,playerUp:playerUp||0,status:"open",at:Date.now()}); 
+      // уведомление получателю на личную почту
+      try{
+        const giftName = haveType==="player" ? (()=>{ const p=GLOBAL_POOL.find(x=>x.id===playerPid); return p?("⭐ "+p.name+(playerUp?" +"+playerUp:"")):("Игрок "+playerPid); })() : (haveType==="pack"?(PACK_META[haveItem]?PACK_META[haveItem].name:haveItem):(CASE_META[haveItem]?CASE_META[haveItem].name:haveItem));
+        await FB.setDoc(FB.doc(FB.db,"mail", toPid+"_sysgift_"+Date.now()), {
+          from:"system", fromName:(S.name||"Игрок"), to:toPid,
+          text:"🎁 Получен подарок. Отправитель: "+(S.name||"Игрок")+". Предмет: "+giftName+".",
+          at:Date.now(), kind:"sys", sysType:"gift"
+        });
+      }catch(e2){}
+      toast("Подарок отправлен ✅","#34d399"); }
     else toast("Предложение обмена отправлено ✅","#34d399");
   }catch(e){ tradeAdd(haveType,haveItem); toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
 }
@@ -3388,11 +5437,11 @@ async function acceptOffer(docId){
       if(!snap.exists()) throw new Error("Запрос уже неактивен");
       const t=snap.data();
       if(!t || t.status!=="open") throw new Error("Запрос уже обработан");
-      got={type:t.type,item:t.item};
+      got={type:t.type,item:t.item,playerPid:t.playerPid||null,playerUp:t.playerUp||0};
       // отметка, что подарок получен — однократно (внутри транзакции)
       tx.set(ref,{status:"done",acceptedBy:myPid,at:Date.now()},{merge:true});
     });
-    if(got){ tradeAdd(got.type,got.item); toast("Подарок получен ✅","#34d399"); }
+    if(got){ tradeAdd(got.type, got.type==="player"? (got.playerPid||got.item) : got.item, got.type==="player"?got.playerUp:0); toast("Подарок получен ✅","#34d399"); }
   }catch(e){ toast("Запрос уже обработан или недоступен"); console.log(e); }
 }
 async function declineOffer(docId){
@@ -3577,7 +5626,16 @@ function openTradeWith(pid,name,mode){
   const inv=tradeOwnInv(); let opts=[];
   inv.packs.forEach(p=>opts.push(`<option value="pack:${p.type}">📦 ${PACK_META[p.type]?PACK_META[p.type].name:p.type} (у вас ${p.count})</option>`));
   inv.cases.forEach(c=>opts.push(`<option value="case:${c.type}">🗝 ${CASE_META[c.type]?CASE_META[c.type].name:c.type} (у вас ${c.count})</option>`));
-  if(!opts.length){ toast("У вас нет паков/кейсов для обмена"); return; }
+  // карты игроков: по одной карте из клуба (не из старта/скамейки)
+  const inSquadSet=new Set((S.starters||[]).concat(S.bench||[]));
+  (S.club||[]).forEach(c=>{
+    if(inSquadSet.has(c.uid)) return;
+    const p=SGO(c.uid); if(!p) return;
+    const dup=(S.club||[]).filter(x=>x.pid===c.pid).length;
+    const label=dup>1?`${p.name} (№${c.uid})`:`${p.name}`;
+    opts.push(`<option value="player:${c.uid}">⭐ ${label} (${p.pos} ${p.ovr})</option>`);
+  });
+  if(!opts.length){ toast("Нет предметов для обмена (паки, кейсы или карты клуба)"); return; }
   showModal(`<div class="panel" style="max-width:420px;margin:0 auto"><h3 style="margin-top:0;text-align:center">${mode==="gift"?"🎁 Подарок":"🔄 Обмен"} — <span style="color:var(--accent)">${esc(name)}</span></h3>
     <div style="display:flex;flex-direction:column;gap:8px">
       <div><div class="small" style="margin-bottom:4px">Что отправите:</div>
@@ -3619,7 +5677,11 @@ async function loadInboxList(){
     const mine=snap.docs.filter(d=>d.id.startsWith(me+"_")).map(d=>({id:d.id,data:d.data()}))
       .filter(x=>x.data&&x.data.status==="open");
     if(!mine.length){ box.innerHTML='<span class="small">Нет входящих подарков</span>'; return; }
-    box.innerHTML = mine.map(x=>{ const t=x.data; return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>📨 ${t.name}: ${t.type==="pack"?(PACK_META[t.item]?PACK_META[t.item].name:t.item):(CASE_META[t.item]?CASE_META[t.item].name:t.item)}</span><span><button class="btn small primary" onclick="acceptOffer('${x.id}')">Взять</button> <button class="btn small" onclick="declineOffer('${x.id}')">✕</button></span></div>`; }).join("");
+    box.innerHTML = mine.map(x=>{ const t=x.data;
+      if(t&&t.kind==="live"){ // приглашение в реал-тайм матч
+        return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>🎮 <b>${esc(t.hostName||t.name||"?")}</b> зовёт в реал-тайм матч (код <b style="color:var(--gold)">${esc(t.code||"")}</b>)</span><span><button class="btn small primary" onclick="liveJoinByCode('${esc(t.code||"")}');declineOffer('${x.id}')">⚔ Присоединиться</button> <button class="btn small" onclick="declineOffer('${x.id}')">✕</button></span></div>`;
+      }
+      return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0"><span>📨 ${t.name}: ${t.type==="player"?(()=>{const p=GLOBAL_POOL.find(x=>x.id===t.playerPid||x.id===t.item);return p?("⭐ "+p.name+" ("+p.pos+" "+(p.ovr+(t.playerUp||0))+")"+((t.playerUp||0)?" +"+(t.playerUp||0):"")):("Игрок "+(t.playerPid||t.item));})():t.type==="pack"?(PACK_META[t.item]?PACK_META[t.item].name:t.item):(CASE_META[t.item]?CASE_META[t.item].name:t.item)}</span><span><button class="btn small primary" onclick="acceptOffer('${x.id}')">Взять</button> <button class="btn small" onclick="declineOffer('${x.id}')">✕</button></span></div>`; }).join("");
   }catch(e){ box.innerHTML='<span class="small">Ошибка загрузки</span>'; console.log(e); }
 }
 async function loadMarketList(){
@@ -3682,14 +5744,16 @@ function spawnSecretSnow(){
   if(old) old.remove();
   if(!S.decoFirst) return;
   const s=document.createElement("div");
-  s.className="snowflake deco-trigger";
+  s.className="snowflake deco-trigger secret";
   s.textContent=["❄","❅","❆","✦"][Math.floor(Math.random()*4)];
   s.title="❄";
   s.style.left=(4+Math.random()*92)+"vw";       // случайное место по горизонтали
   s.style.top=(-6+Math.random()*40)+"vh";        // случайное место по вертикали
-  s.style.fontSize="16px";
-  s.style.opacity="0.714";
-  s.style.animationDuration="40s";
+  s.style.fontSize="26px";
+  s.style.opacity="0.6";
+  s.style.color="#dbeafe";
+  s.style.textShadow="0 0 10px rgba(207,245,255,.35), 0 0 20px rgba(125,211,252,.22)";
+  s.style.animationDuration="30s";
   s.style.animationDelay=(-1.2)+"s";
   s.addEventListener("click",function(ev){ ev.stopPropagation(); openDecoPanel(); });
   // при окончании падения (ушла с кадра) — переспавн через 2с
@@ -3706,23 +5770,20 @@ function startSecretSnowSpawner(){
   spawnSecretSnow();
 }
 /* ёлка растёт из снега по времени пребывания на странице:
-   каждые 30 сек реального времени +1% роста, до 100% (~50 минут) */
+   каждые 30 сек реального времени +1% роста, до 100% (~50 минут).
+   Рост хранится ТОЛЬКО в памяти вкладки: при перезагрузке или закрытии вкладки
+   рост сбрасывается в 0 (никакого постоянного прогресса). */
 let treeGrowTimer=null;
-const XMAS_GROW_KEY="fut_tree_grow";
+let treeGrowVal=0;   // прогресс роста текущей сессии (не сохраняется между загрузками)
 function startTreeGrow(){
   const tree=document.getElementById("xmasTree"); if(!tree) return;
-  let grow=null;
-  try{ grow=parseFloat(localStorage.getItem(XMAS_GROW_KEY)); }catch(e){}
-  if(!isFinite(grow)) grow=0; grow=Math.min(1,Math.max(0,grow));
-  applyTreeGrow(tree,grow);
+  treeGrowVal=0;                 // перезагрузка/новое открытие страницы = сброс
+  applyTreeGrow(tree,0);
   if(treeGrowTimer) clearInterval(treeGrowTimer);
   treeGrowTimer=setInterval(()=>{
-    let g=null; try{ g=parseFloat(localStorage.getItem(XMAS_GROW_KEY)); }catch(e){}
-    if(!isFinite(g)) g=0;
     // каждые 30с +1% роста → полный рост примерно за 50 минут (растёт очень медленно)
-    g=Math.min(1,g+0.01);
-    try{ localStorage.setItem(XMAS_GROW_KEY,String(g)); }catch(e){}
-    applyTreeGrow(tree,g);
+    treeGrowVal=Math.min(1,treeGrowVal+0.01);
+    applyTreeGrow(tree,treeGrowVal);
   },30000);
 }
 function applyTreeGrow(tree,g){
