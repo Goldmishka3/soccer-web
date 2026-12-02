@@ -3866,12 +3866,34 @@ function viewAdmin(){
   </div>`:"";
   return `<div class="panel"><h3>🛡 Админка · вы — <b style="color:var(--accent)">${esc(roleLabel)}</b></h3>
     <div class="small" style="margin:6px 0">Управление ролями и банами чата. Модератора может назначать только создатель. Длительность бана: от 10 минут до 30 дней.</div>
+    ${canBan()?`<div class="panel"><h3>🔍 Бан/мут по нику</h3>
+      <div class="small" style="margin:6px 0">Найдите игрока по нику, чтобы забанить или замутить почту.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+        <input id="adminBanNick" type="text" placeholder="Ник игрока…" style="flex:1;min-width:180px;max-width:260px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+        <button class="btn danger" onclick="adminSearchBan()">🔇 Найти и забанить</button>
+        <button class="btn" onclick="adminSearchMute()">🔕 Найти и замутить</button>
+      </div>
+      <div id="adminBanResult" style="margin-top:8px"></div>
+    </div>`:""}
+    ${canManageRoles()?`<div class="panel"><h3>👑 Роли по нику</h3>
+      <div class="small" style="margin:6px 0">Найдите игрока по нику, чтобы сделать модератором или снять. Только создатель.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+        <input id="adminRoleNick" type="text" placeholder="Ник игрока…" style="flex:1;min-width:180px;max-width:260px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+        <button class="btn primary" onclick="adminSearchRole()">🔍 Найти</button>
+      </div>
+      <div id="adminRoleResult" style="margin-top:8px"></div>
+    </div>`:""}
     <div id="adminList"><div class="small">Загрузка списка игроков…</div></div>
     ${historyBlock}
     ${lvlBlock}
     ${delAccBlock}
     ${giftBlock}
     ${fineBlock}
+    ${(canBan()||canManageRoles())?`<div class="panel"><h3>💬 Чат админов</h3>
+      <div class="small" style="margin:6px 0">Приватный чат для модераторов и создателя. Виден только админам.</div>
+      <div id="adminChatBox" style="max-height:240px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:6px"><span class="small">Загрузка…</span></div>
+      <div style="display:flex;gap:6px;margin-top:8px"><input id="adminChatInp" maxlength="200" placeholder="Сообщение админам..." onkeydown="if(event.key==='Enter')adminChatSend()" style="flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:8px;border-radius:8px"><button class="btn primary" onclick="adminChatSend()">➤</button></div>
+    </div>`:""}
   </div>`;
 }
 let adminRows_=null;
@@ -3912,7 +3934,82 @@ function renderAdminTable(){
         </td></tr>`;
     }).join("")||'<tr><td colspan="6">Игроков пока нет</td></tr>'}
   </table>`;}
-function postViewAdmin(){ setTimeout(adminLoad,0); }
+function postViewAdmin(){ setTimeout(adminLoad,0); adminChatSub(); }
+
+/* Поиск игрока по нику для бана/мута в админке.
+   mode: "ban" | "mute". Находит uid через usernames или players и открывает picker. */
+async function adminSearchMod(mode){
+  if(!requireAuth()) return;
+  if(!canBan()&&!canManageRoles()){ toast("Недостаточно прав"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  const nick=(el("adminBanNick")?el("adminBanNick").value:"").trim();
+  const box=el("adminBanResult"); if(!box) return;
+  if(!nick){ toast("Введите ник игрока"); return; }
+  box.innerHTML='<span class="small">Поиск…</span>';
+  const lower=nick.toLowerCase();
+  try{
+    let uid=null, display=nick;
+    try{
+      const nameDoc=await FB.getDoc(FB.doc(FB.db,"usernames",lower));
+      if(nameDoc.exists()) uid=nameDoc.data().uid;
+    }catch(e){}
+    if(!uid){
+      const snap=await FB.getDocs(FB.collection(FB.db,"players"), FB.limit(500));
+      const hit=snap.docs.map(d=>({id:d.id,d:d.data()})).find(o=>String(o.d.name||"").toLowerCase()===lower);
+      if(hit){ uid=hit.id; display=hit.d.name||nick; }
+    }
+    if(!uid){ box.innerHTML='<span class="small">Игрок «'+esc(nick)+'» не найден</span>'; return; }
+    if(uid===onlineId()){ box.innerHTML='<span class="small">Это вы — выбрать себя нельзя</span>'; return; }
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0">
+      <span>🎯 Игрок: <b>${esc(display)}</b></span>
+      <span style="display:flex;gap:6px">
+        <button class="btn small danger" onclick="banPicker('${uid}',${JSON.stringify(display)})">🔇 Забанить</button>
+        <button class="btn small" onclick="mailMutePicker('${uid}',${JSON.stringify(display)})">🔕 Замутить почту</button>
+      </span>
+    </div>`;
+  }catch(e){ box.innerHTML='<span class="small">Ошибка: '+esc(e.message||"сеть")+'</span>'; console.log(e); }
+}
+function adminSearchBan(){ adminSearchMod("ban"); }
+function adminSearchMute(){ adminSearchMod("mute"); }
+
+/* ===== ЧАТ АДМИНОВ (приватный, только модераторы/создатель) ===== */
+const ADMIN_CHAT_COL="adminchat";
+const ADMIN_CHAT_MAX=200;
+let adminChatUnsub=null;
+let adminChatLastSent=0;
+function adminChatSub(){
+  if(!liveReady()) return;
+  if(adminChatUnsub) return;
+  const qr=FB.query(FB.collection(FB.db,ADMIN_CHAT_COL), FB.orderBy("at","desc"), FB.limit(50));
+  adminChatUnsub=FB.onSnapshot(qr,(snap)=>{
+    const msgs=snap.docs.map(d=>d.data());
+    const box=el("adminChatBox");
+    if(!box) return;
+    const atBottom=(box.scrollTop+box.clientHeight>=box.scrollHeight-40)||box.scrollHeight<40;
+    box.innerHTML=msgs.slice().reverse().map(m=>{
+      const me=m.uid===onlineId();
+      return `<div style="padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.05);${me?'background:rgba(251,191,36,.10)':''}">
+        <span class="small" style="color:${me?'var(--gold)':'var(--accent)'}"><b>${esc(m.name||"?")}</b> ${new Date(m.at||Date.now()).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit"})}</span>
+        <div>${esc(m.text||"")}</div></div>`;
+    }).join("");
+    if(atBottom) box.scrollTop=box.scrollHeight;
+  },(err)=>{ console.log("admin chat err",err); });
+}
+async function adminChatSend(){
+  if(!requireAuth()) return;
+  if(!(canBan()||canManageRoles())){ toast("Недостаточно прав"); return; }
+  if(!liveReady()){ toast("Онлайн недоступен"); return; }
+  const inp=el("adminChatInp"); if(!inp) return;
+  const text=chatCensor(inp.value);
+  inp.value="";
+  if(!text) return;
+  const now=Date.now();
+  if(now-adminChatLastSent<CHAT_RATE_MS){ toast("Не так быстро!"); return; }
+  adminChatLastSent=now;
+  try{
+    await FB.setDoc(FB.doc(FB.db,ADMIN_CHAT_COL, onlineId()+"_"+now), {uid:onlineId(),name:(S.name||"Админ"),text,at:now});
+  }catch(e){ toast("Не удалось отправить: "+(e.message||"сеть")); console.log(e); }
+}
 
 /* ============ ONLINE (Firebase, без общего рынка) ============ */
 const ONLINE_ID_KEY="fut_online_id";
@@ -4163,6 +4260,41 @@ async function setRole(uid, role){
     toast(role==="mod"?"Модератор назначен ✅":"Модератор снят","#34d399");
     if(typeof renderViewAdmin==="function") renderViewAdmin();
   }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+// Поиск игрока по нику для повышения/снятия модератора (только создатель).
+async function adminSearchRole(){
+  if(!requireAuth()) return;
+  if(!canManageRoles()){ toast("Только создатель может менять роли"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  const nick=(el("adminRoleNick")?el("adminRoleNick").value:"").trim();
+  const box=el("adminRoleResult"); if(!box) return;
+  if(!nick){ toast("Введите ник игрока"); return; }
+  box.innerHTML='<span class="small">Поиск…</span>';
+  const lower=nick.toLowerCase();
+  try{
+    let uid=null, display=nick, role="user";
+    try{
+      const nameDoc=await FB.getDoc(FB.doc(FB.db,"usernames",lower));
+      if(nameDoc.exists()) uid=nameDoc.data().uid;
+    }catch(e){}
+    if(!uid){
+      const snap=await FB.getDocs(FB.collection(FB.db,"players"), FB.limit(500));
+      const hit=snap.docs.map(d=>({id:d.id,d:d.data()})).find(o=>String(o.d.name||"").toLowerCase()===lower);
+      if(hit){ uid=hit.id; display=hit.d.name||nick; }
+    }
+    if(!uid){ box.innerHTML='<span class="small">Игрок «'+esc(nick)+'» не найден</span>'; return; }
+    if(uid===onlineId()){ box.innerHTML='<span class="small">Это вы — создатель уже имеет все права</span>'; return; }
+    const snap=await FB.getDoc(FB.doc(FB.db,"players",uid));
+    if(snap.exists()){
+      const d=snap.data();
+      if(String(d.email||"").toLowerCase()===CREATOR_EMAIL){ box.innerHTML='<span class="small">Это создатель — роль менять нельзя</span>'; return; }
+      role=d.role==="mod"?"mod":"user";
+    }
+    box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0">
+      <span>🎯 Игрок: <b>${esc(display)}</b> · роль: <b>${role==="mod"?"Модератор":"Игрок"}</b></span>
+      <button class="btn small" onclick="setRole('${uid}','${role==="mod"?"user":"mod"}')">${role==="mod"?"Снять модератора":"Сделать модератором"}</button>
+    </div>`;
+  }catch(e){ box.innerHTML='<span class="small">Ошибка: '+esc(e.message||"сеть")+'</span>'; console.log(e); }
 }
 // Снятие привязки устройства (для допуска нового аккаунта на это устройство).
 // Только создатель. Удаляет deviceId у игрока и документ devices/<dev>.
