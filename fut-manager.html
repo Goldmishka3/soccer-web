@@ -210,6 +210,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .lslot .lcell .lpos{color:#9fd8b0;font-size:10px;font-weight:700;letter-spacing:.5px}
 .lslot .lcell .lnm{font-weight:700;font-size:10px;color:#fff;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}
 .lslot .lcell .lovr{font-weight:900;font-size:15px;color:#fff}
+.lslot .lcell .pospen{display:inline-block;margin-left:3px;font-size:9px;font-weight:800;color:#ffd7a1;background:rgba(220,38,38,.18);border:1px solid rgba(248,113,113,.5);border-radius:6px;padding:0 3px;vertical-align:middle}
 .lslot .lcell .lcl{font-size:8px;color:#b6d9c2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80px}
 .lslot .lcell .ldot{font-size:9px;line-height:1}
 .line-tag{color:#9fd8b0;font-size:10px;font-weight:800;letter-spacing:1px;text-align:center;margin-top:14px;text-transform:uppercase}
@@ -1376,6 +1377,28 @@ function fieldPlayers(){
 }
 // максимальная прокачка среди карт этого игрока в клубе (для учёта в силе поля/команды)
 function maxUpForPid(pid){ let m=0; for(const c of (S.club||[])){ if(c.pid===pid&&(c.up||0)>m) m=c.up||0; } return m; }
+/* В какой слот расстановки поставлена карта uid (или null). */
+function slotPosOf(uid){
+  const i=Array.isArray(S.starters)?S.starters.indexOf(uid):-1;
+  if(i<0) return null;
+  return formationOrder()[i]||null;
+}
+/* Штраф за несоответствие позиции (как FC Mobile): карта, играющая вне своей естественной
+   позиции или вне своей линии, теряет часть рейтинга.
+   - точно на своей позиции: 0 штрафа;
+   - в своей линии, но другой слот: лёгкий штраф;
+   - на чужой позиции (не природная позиция слота): средний штраф;
+   - вне своей линии (ГК в поле, атакующий в защиту и т.п.): большой штраф. */
+function posPenalty(uid){
+  const p=uid?SGO(uid):null; if(!p) return 0;
+  const sp=slotPosOf(uid); if(!sp) return 0;
+  if(p.pos===sp) return 0;                       // на своей позиции
+  const ideal=(SLOT_POS[sp]||[]);
+  if(ideal.includes(p.pos)) return 0;            // природная позиция для слота
+  if(lineOf(p.pos)===lineOf(sp)) return Math.round(p.ovr*0.10);  // та же линия, иной слот
+  if(sp==="GK"||p.pos==="GK") return Math.round(p.ovr*0.28);     // вратарь/в ворота — сильный штраф
+  return Math.round(p.ovr*0.16);                 // другая линия
+}
 function lineStats(){
   computeChemistryNow();
   const fp=fieldPlayers();
@@ -1385,7 +1408,8 @@ function lineStats(){
   for(const p of fp){
     if(!p) continue;
     const line=lineOf(p.pos);
-    lines[line].sum+=((p.ovr||0)+maxUpForPid(p.id)); lines[line].n++;
+    const penalty=posPenalty(p.uid);
+    lines[line].sum+=Math.max(40,((p.ovr||0)+maxUpForPid(p.id))-penalty); lines[line].n++;
   }
   // добавка от скамейки (незаменённые запасные дают лёгкий бонус глубины)
   for(const u of benchList()){
@@ -1445,7 +1469,7 @@ function pushMatch(res,type,won){
 
 /* ============ TEXT MATCH SIMULATION ============ */
 /* 1 real minute = 5 game minutes. */
-const SIM_REAL_TO_GAME=12;  // 1 real sec = 12 game sec → 90 игровых минут ≈ 7 реальных минут (с доп. временем и пенальти ~10 мин)
+const SIM_REAL_TO_GAME=16;  // 1 реальная сек = 16 игровых → 90 игровых минут ≈ 5 реальных минут (с доп. временем и пенальти ~7 мин)
 let sim={running:false,mode:"бот",myName:"Вы",oppName:"Соперник",myGoals:0,oppGoals:0,gameMin:0,endMin:90,overtime:false,penMy:null,penOpp:null,myRating:0,oppRating:0,chem:"green",events:[],timer:0,chain:null};
 
 function simMyStarters(){
@@ -1887,9 +1911,9 @@ function simStep(){
   } else if(sim.gameMin>=90){
     sim.gameMin=90;
     if(sim.myGoals===sim.oppGoals){
-      // draw: go to extra time in competitive modes; bot friendly just ends
-      if(sim.mode==="онлайн"||sim.mode==="арена"){ simEnterOvertime(); return; }
-      simFinishNow(); return;
+      // Ничья в основное время → дополнительное время (2×15) и, при необходимости, пенальти.
+      // Так одинаково во всех режимах: бот, арена, онлайн, товарищеский, live.
+      simEnterOvertime(); return;
     }
     simFinishNow(); return;
   }
@@ -2594,19 +2618,33 @@ function autoSquad(){
   const pool=Array.isArray(S.club)?S.club.slice():[];
   const used=new Set(); const starters=[];
   const ovrOf=c=>{ const p=SGO(c.uid); return p? (p.ovr+(c.up||0)) : (c.ovr||0); };
-  // 1) закрываем каждый слот строго подходящим игроком (прямая позиция → линия → любой)
+  const best=(arr=>arr.slice().sort((a,b)=>ovrOf(b)-ovrOf(a))[0]);
+  // 1) ПЕРВЫЙ проход: строго по позиции. Каждый слот занимает сильнейший из карт,
+  //    чья позиция входит в допустимые для этого слота (SLOT_POS). Никаких «по линии».
   for(const slotPos of order){
     const ideal=(SLOT_POS[slotPos]||[]).slice();
-    const suitable=pool.filter(c=>!used.has(c.uid));
-    // подходящие: прямая позиция слота → линия слота → прочие
-    const natural=suitable.filter(c=>ideal.includes(formationOf(c.uid)));
-    const sameLine=suitable.filter(c=>!natural.includes(c)&&lineOf(formationOf(c.uid))===lineOf(slotPos));
-    const any=suitable.filter(c=>!natural.includes(c)&&!sameLine.includes(c));
-    const best=(arr=>arr.sort((a,b)=>ovrOf(b)-ovrOf(a))[0]);
-    const pick=best(natural)||best(sameLine)||best(any);
+    const natural=pool.filter(c=>!used.has(c.uid)&&ideal.includes(formationOf(c.uid)));
+    const pick=best(natural);
     if(pick){ used.add(pick.uid); starters.push(pick.uid); } else starters.push(null);
   }
-  // 2) свободные слоты (если мало игроков) — оставляем null; далее скамейка = топ-5 оставшихся
+  // 2) ВТОРОЙ проход: свободные слоты (не найдено точной позиции) — добиваем лучшими оставшимися,
+  //    но так, чтобы в каждой линии был кто-то (вратарь обязателен).
+  // глобальный вратарь: если в старте нет GK, ставим лучшего GK из неиспользованных
+  if(!starters.some(u=>u&&formationOf(u)==="GK")){
+    const gk=best(pool.filter(c=>!used.has(c.uid)&&formationOf(c.uid)==="GK"));
+    if(gk){
+      const gi=starters.findIndex((x,i)=>order[i]!=="GK"&&!x);
+      if(gi>=0){ used.add(gk.uid); starters[gi]=gk.uid; }
+      else if(starters.some((x,i)=>x===null)){ const k=starters.indexOf(null); used.add(gk.uid); starters[k]=gk.uid; }
+    }
+  }
+  for(let i=0;i<starters.length;i++){
+    if(starters[i]) continue;
+    const rest=pool.filter(c=>!used.has(c.uid)).sort((a,b)=>ovrOf(b)-ovrOf(a));
+    const pick=best(rest);
+    if(pick){ used.add(pick.uid); starters[i]=pick.uid; }
+  }
+  // 3) скамейка = топ-5 оставшихся
   const bench=pool.filter(c=>!used.has(c.uid)).sort((a,b)=>ovrOf(b)-ovrOf(a)).slice(0,5).map(c=>c.uid);
   S.starters=starters; S.bench=bench; save();
   if(typeof computeChemistryNow==="function") computeChemistryNow();
@@ -2786,8 +2824,10 @@ function viewSquad(){
   const lcell=(uid,i,pos)=>{
     const p=uid?SGO(uid):null;
     const cg=uid?(chemistryCache[i]||2):1;
+    const pen=uid?posPenalty(uid):0;
+    const penBadge=pen>0?`<span class="pospen" title="Не на своей позиции — рейтинг −${pen}">−${pen}</span>`:"";
     return `<div class="lslot"><div class="lcell ${p?"":"empty"}" onclick="squadClick(${i})">
-      ${p?`<div class="lovr">${p.ovr}</div><div class="lnm">${esc(p.name)}</div><div class="lcl">${p.pos} · ${esc(p.clubName)}</div><div class="ldot"><span class="chemdot ${chemDot(cg)}"></span></div>`
+      ${p?`<div class="lovr">${p.ovr}${penBadge}</div><div class="lnm">${esc(p.name)}</div><div class="lcl">${p.pos} · ${esc(p.clubName)}</div><div class="ldot"><span class="chemdot ${chemDot(cg)}"></span></div>`
         :`<div class="lpos">${pos}</div><div class="lnm" style="color:var(--muted)">пусто</div>`}
     </div></div>`;
   };
@@ -4194,9 +4234,15 @@ function openXmasQuest(){
 }
 
 function authUid(){ try{ return (window.FB&&FB.auth&&FB.auth.currentUser)?FB.auth.currentUser.uid:null; }catch(e){ return null; } }
+// Стало true, когда onAuthStateChanged определился впервые (сессия восстановлена либо её нет).
+// Нужно, чтобы после перезагрузки модалка входа НЕ всплывала, пока Firebase ещё восстанавливает сессию.
+let authSettled=false;
 // Требование регистрации: пока нет входа — показываем модалку и возвращаем false.
 function requireAuth(){
   if(authUid()) return true;
+  // пока сессия ещё не восстановилась (идёт загрузка страницы) — не показываем модалку,
+  // чтобы не пугать при живой сессии; после восстановления authUid() станет непустым и всё заработает.
+  if(!authSettled){ return false; }
   openAuthModal("login");
   return false;
 }
@@ -4803,6 +4849,7 @@ async function submitAuth(mode){
 function initAuth(){
   if(!(window.FB&&FB.auth)) return;
   FB.onAuth(FB.auth, async (user)=>{
+    authSettled=true;   // сессия определилась: восстановлена или её нет
     if(user){
       // Мгновенно определяем роль создателя по email вошедшего пользователя —
       // не дожидаясь записи в players/{uid} и не завися от её заполненности.
