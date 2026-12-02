@@ -4074,9 +4074,15 @@ async function meRoleSub(){
 function meRoleFromData(d){
   // создатель определяется по email (не редактируется никем)
   const em=(d&&d.email||"").toLowerCase();
-  if(em===CREATOR_EMAIL){ meRole="creator"; }
-  else { meRole=d&&d.role==="mod"?"mod":"user"; }
+  if(em===CREATOR_EMAIL){ meRole="creator"; return; }
+  // если уже установлен создатель по email вошедшего, а в документе email пуст/не тот —
+  // не понижаем (Google-вход мог не записать email в players на момент чтения)
+  if(meRole==="creator" && authEmailIsCreator()) return;
+  meRole=d&&d.role==="mod"?"mod":"user";
   meBannedUntil=(d&&d.bannedUntil)||0;
+}
+function authEmailIsCreator(){
+  try{ const u=window.FB&&FB.auth&&FB.auth.currentUser; return !!(u&&u.email&&String(u.email).toLowerCase()===CREATOR_EMAIL); }catch(e){ return false; }
 }
 async function meRefresh(){ await meRoleSub(); if(typeof render==="function") render(); }
 function ensureMeRole(){ if(meRole==null){ meRoleSub(); } return meRole; }
@@ -4439,6 +4445,9 @@ function initAuth(){
         return;
       }
       syncProfileToCloud(user);
+      // Мгновенно определяем роль создателя по email вошедшего пользователя —
+      // не дожидаясь записи в players/{uid} и не завися от её заполненности.
+      if(user.email && String(user.email).toLowerCase()===CREATOR_EMAIL){ meRole="creator"; }
       meRoleSub();
       // после входа выпускаем из гейта: если стояли на dashboard — перерисовываем навигацию
       renderNav(); render();
