@@ -599,12 +599,13 @@ body.x-noSnowman .xmas .snowman{display:none}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, query, orderBy, limit, onSnapshot, deleteDoc, runTransaction, getAggregateFromServer, count } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, deleteUser, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, deleteUser, GoogleAuthProvider, signInWithPopup, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const FB={};
 FB.config={ apiKey:"AIzaSyANL25ZrHf0IbH3mp0nxiOJWgg2pKQSla4", authDomain:"soccer-web-5e644.firebaseapp.com", projectId:"soccer-web-5e644", storageBucket:"soccer-web-5e644.firebasestorage.app", messagingSenderId:"53065232831", appId:"1:53065232831:web:713d84bd57ffb64175310a" };
 try{ FB.app=initializeApp(FB.config); FB.db=getFirestore(FB.app);
   FB.collection=collection; FB.doc=doc; FB.getDoc=getDoc; FB.getDocs=getDocs; FB.setDoc=setDoc; FB.query=query; FB.orderBy=orderBy; FB.limit=limit; FB.onSnapshot=onSnapshot; FB.deleteDoc=deleteDoc; FB.runTransaction=runTransaction; FB.getAggregateFromServer=getAggregateFromServer; FB.count=count;
-  FB.auth=getAuth(FB.app); FB.onAuth=onAuthStateChanged; FB.signUp=createUserWithEmailAndPassword; FB.signIn=signInWithEmailAndPassword; FB.signOut=signOut; FB.deleteUser=deleteUser; FB.GProv=GoogleAuthProvider; FB.signInPopup=signInWithPopup;
+  FB.auth=getAuth(FB.app); FB.onAuth=onAuthStateChanged; FB.signUp=createUserWithEmailAndPassword; FB.signIn=signInWithEmailAndPassword; FB.signOut=signOut; FB.deleteUser=deleteUser; FB.GProv=GoogleAuthProvider; FB.signInPopup=signInWithPopup; FB.setPersistence=setPersistence; FB.browserLocalPersistence=browserLocalPersistence;
+  try{ FB.setPersistence(FB.auth, FB.browserLocalPersistence); }catch(e){ console.log("persistence",e); }
   FB.ready=true; console.log("firebase online");
 }catch(e){ FB.ready=false; console.log("firebase fail",e); }
 window.FB=FB;
@@ -1564,7 +1565,7 @@ function actionPhrase(p,side){
 }
 /* start a new attack chain occupying D game-minutes (5..15) */
 function chainBegin(mFrom){
-  const D=5+Math.floor(Math.random()*11);   // 5..15 game minutes
+  const D=3+Math.floor(Math.random()*6);   // 3..8 game minutes — чаще смены эпизодов, живее комментарий
   sim.chain={start:mFrom, end:mFrom+D, side:Math.random()<0.5?0:1, stepIdx:-1};
 }
 // случайный игрок команды по приоритету позиций (для ассистов/фолов/отборов)
@@ -1609,12 +1610,17 @@ function chainResolve(c){
     simEvent({m,txt:`🟢 Голевой момент: ${commentaryDanger(true,sim.oppName)}`});
     const attPow=attackPower();
     const oppDef=simOppDefense();
-    // качество момента: сильная атака vs оборону соперника → выше xG (+ удача)
-    const xg=Math.min(0.55,Math.max(0.08,0.08+(attPow-oppDef)*0.006+luck()*0.02));
-    const chance=Math.min(0.62,Math.max(0.10,xg));
     const fp=fieldPlayers();
     const shooters=fp.filter(p=>p.pos!=="GK"&(lineOf(p.pos)==="ATT"||lineOf(p.pos)==="MID"));
     const shooter=pickByPrio(shooters,["ATT","MID"])||pickByPrio(fp,["ATT","MID","DEF"]);
+    /* Система xG (обновлённая):
+       - качество момента тем выше, чем сильнее твоя атака против обороны соперника (diff);
+       - вес силы самого бьющего (shootBias) и микродоля удачи;
+       - для равных команд xG около 0.14–0.20 за удар — реалистичный тотал за матч. */
+    const diff=(attPow-oppDef)/100;                       // ~-0.5..+0.5
+    const shootBias=shooter?((shooter.ovr-oppDef)/100):0; // ~-0.5..+0.5
+    const xg=Math.min(0.60,Math.max(0.05,0.16+diff*0.25+shootBias*0.15+luck()*0.05));
+    const chance=Math.min(0.70,Math.max(0.05,xg));        // шанс близок к xG, сглажен
     sim.stat.myShots++; sim.stat.myXg+=xg;
     if(shooter&&sim.perf[shooter.id]){ sim.perf[shooter.id].shots++; sim.perf[shooter.id].xG+=xg; }
     if(Math.random()<chance){
@@ -1634,8 +1640,9 @@ function chainResolve(c){
     const defPow=defensePower();
     const myGK=fieldPlayers().some(p=>p.pos==="GK");
     const oppAttack=simOppAttack();
-    const xg=Math.min(0.55,Math.max(0.08,0.08+(oppAttack-defPow)*0.006+luck()*0.02));
-    let chance=Math.min(0.62,Math.max(0.10,xg));
+    const diff=(oppAttack-defPow)/100;
+    const xg=Math.min(0.60,Math.max(0.05,0.16+diff*0.25+luck()*0.05));
+    let chance=Math.min(0.70,Math.max(0.05,xg));
     if(!myGK) chance=0.98; // без вратаря — почти каждый опасный момент в гол
     sim.stat.oppShots++; sim.stat.oppXg+=xg;
     if(Math.random()<chance){
@@ -1886,11 +1893,11 @@ function simStep(){
     }
     simFinishNow(); return;
   }
-  // inside chain: release buildup events at ~40% and ~70% of window
+  // inside chain: release buildup events at ~25%, ~55% and ~80% of window
   if(sim.chain){
     const c2=sim.chain;
     const f=(sim.gameMin-c2.start)/(Math.max(0.001,c2.end-c2.start));
-    const idx= f<0.6?0:1;
+    const idx= f<0.4?0: f<0.7?1:2;
     if(idx>c2.stepIdx){
       c2.stepIdx=idx;
       const side=c2.side;
