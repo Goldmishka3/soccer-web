@@ -226,10 +226,10 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .xmas .snowflake.deco-trigger{cursor:pointer;text-shadow:0 0 4px rgba(255,255,255,.4);user-select:none;transition:transform .2s}
 /* расширенная зона клика: невидимая подложка вокруг секретной снежинки */
 .xmas .snowflake.deco-trigger::after{content:"";position:absolute;left:50%;top:50%;width:88px;height:88px;transform:translate(-50%,-50%);z-index:-1}
-.xmas .snowflake.deco-trigger:hover{transform:scale(1.3)}
-/* очень лёгкая пульсация свечения секретной снежинки (не мешает анимации падения fall) */
-.xmas .snowflake.secret{animation-name:fall,secretGlow;animation-duration:40s,3s;animation-delay:0s,0s}
-@keyframes secretGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.08)}}
+.xmas .snowflake.deco-trigger:hover{transform:scale(1.45);filter:brightness(1.6)}
+/* очень заметное серебряное свечение секретной снежинки (яркая пульсация, не мешает падению) */
+.xmas .snowflake.secret{color:#ffffff;opacity:1;text-shadow:0 0 10px #fff,0 0 20px rgba(191,219,254,.9),0 0 34px rgba(147,197,253,.75);animation-name:fall,secretGlow;animation-duration:40s,1.6s;animation-delay:0s,0s;animation-timing-function:linear,linear}
+@keyframes secretGlow{0%,100%{filter:drop-shadow(0 0 4px rgba(255,255,255,.9)) brightness(1.15)}50%{filter:drop-shadow(0 0 12px rgba(255,255,255,1)) brightness(1.7)}}
 .xmas .flake2{animation-name:fall2}
 @keyframes fall{to{transform:translateY(104vh)}}
 @keyframes fall2{to{transform:translateY(104vh) rotate(360deg)}}
@@ -4786,6 +4786,7 @@ function initAuth(){
         meRole=null; meBannedUntil=0; renderNav(); render(); refreshRes();
         return;
       }
+      await restoreFromCloud(user.uid);   // если localStorage потерян — вернуть состав из облака
       syncProfileToCloud(user);
       // Мгновенно определяем роль создателя по email вошедшего пользователя —
       // не дожидаясь записи в players/{uid} и не завися от её заполненности.
@@ -4891,6 +4892,53 @@ function syncProfileToCloud(user){
   if(!(window.FB&&FB.ready)||!user) return;
   claimDevice(user.uid);
   try{ FB.setDoc(FB.doc(FB.db,"players",user.uid), onlineMySnapshot()).then(()=>{}).catch(e=>console.log(e)); }catch(e){ console.log(e); }
+}
+/* Восстановление из облака: если локальное состояние потеряно/пусто (сброшен localStorage —
+   другая вкладка, очистка данных, инкогнито), при входе подтягиваем состав и ключевые данные
+   из документа players/{uid}, чтобы игрок не терял команду после перезагрузки. */
+async function restoreFromCloud(uid){
+  if(!(window.FB&&FB.ready)||!uid) return;
+  try{
+    // если локальный состав полноценный (11 стартеров) — нечего восстанавливать
+    const haveStarters=Array.isArray(S.starters)?S.starters.filter(Boolean).length:0;
+    const haveClub=Array.isArray(S.club)?S.club.length:0;
+    if(haveStarters>=11 && haveClub>0) return;
+    const snap=await FB.getDoc(FB.doc(FB.db,"players",uid));
+    if(!snap.exists()) return;
+    const d=snap.data();
+    const sq=d.squad;
+    if(!(sq&&Array.isArray(sq.st))) return;
+    // собираем коллекцию карт из облачного состава (старт + скамейка)
+    const pids=sq.st.filter(Boolean).concat((Array.isArray(sq.bn)?sq.bn:[]).filter(Boolean));
+    let restored=false;
+    if(pids.length && haveClub===0){
+      const stub=[]; const used=new Set();
+      for(const pid of pids){ if(pid&&!used.has(pid)){ used.add(pid); const p=pidPlayer(pid); if(p) stub.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0}); } }
+      if(stub.length){ S.club=stub; restored=true; }
+    }
+    // восстанавливаем стартовые и скамейку по pid из облака
+    if(Array.isArray(sq.st)&&sq.st.length===11){
+      const starters=sq.st.map(pid=>{ if(!pid) return null; const c=S.club.find(c=>c.pid===pid); return c?c.uid:null; });
+      if(starters.some(Boolean)){
+        S.starters=starters;
+        if(Array.isArray(sq.bn)){
+          const bnPids=sq.bn.filter(Boolean);
+          const bench=[]; const stIds=S.starters.filter(Boolean);
+          for(const pid of bnPids){ const c=S.club.find(c=>c.pid===pid); if(c&&!stIds.includes(c.uid)&&bench.length<5) bench.push(c.uid); }
+          S.bench=bench;
+        }
+        restored=true;
+      }
+    }
+    if(restored){
+      if(typeof d.name==="string"&&d.name){ S.name=d.name; }
+      const setNum=(k,v)=>{ if(typeof v==="number"){ S[k]=v; } };
+      setNum("trophies",d.trophies); setNum("wins",d.wins); setNum("credits",d.credits);
+      save(); 
+      if(typeof render==="function") render();
+      if(typeof computeChemistryNow==="function") computeChemistryNow();
+    }
+  }catch(e){ console.log("restoreFromCloud",e); }
 }
 
 const NICK_CHANGE_COST=250000;
