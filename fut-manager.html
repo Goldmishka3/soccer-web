@@ -1265,6 +1265,39 @@ function lineOf(pos){ if(!pos)return"MID"; if(pos==="GK")return"GK"; if(["LB","C
 const SAVED="fut_manager_v2";
 function save(){ S.savedAt=Date.now(); try{ localStorage.setItem(SAVED,JSON.stringify(S)); }catch(e){} const d=el("saveInfo"); if(d)d.textContent="💾 Сохранено "+new Date(Date.now()).toLocaleTimeString("ru-RU"); }
 function load(){ try{ const raw=localStorage.getItem(SAVED); if(raw){ const d=JSON.parse(raw); if(d&&typeof d.credits==="number")S=d; } }catch(e){ } if(!Array.isArray(S.bench))S.bench=[]; }
+/* Аудит начислений: каждая операция с кредитами дублируется в облачный журнал txlog/cf_<ts>.
+   Позволяет создателю в админке видеть историю начислений по нику (аудит, ловля накрутки).
+   Потолок на разовую запись — в правилах Firestore (≤ 50 000). */
+const TXLOG_MAX_CREATE=50000;
+function changeCredits(delta, reason){
+  const deltaN=Math.round(Number(delta)||0);
+  if(deltaN===0) return;
+  S.credits+=deltaN;
+  save(); refreshRes();
+  txlogWrite("credits", deltaN, reason);
+  return deltaN;
+}
+// Журнал изменений опыта (аудит в админке).
+function changeXp(delta, reason){
+  const deltaN=Math.round(Number(delta)||0);
+  if(deltaN===0) return;
+  S.xp+=deltaN;
+  save(); refreshRes();
+  txlogWrite("xp", deltaN, reason);
+  return deltaN;
+}
+// Общая запись в облачный журнал txlog (kind: "credits"|"xp"). Отказ не ломает игру.
+function txlogWrite(kind, delta, reason){
+  try{
+    if(window.FB&&FB.ready&&authUid()){
+      const me=onlineId();
+      FB.setDoc(FB.doc(FB.db,"txlog", me+"_"+"cf_"+Date.now()+"_"+Math.floor(Math.random()*1e4)), {
+        to:me, name:(S.name||"?"), kind:kind||"credits", delta:Math.round(Number(delta)||0),
+        reason:String(reason||"")||"", at:Date.now()
+      }).catch(()=>{});
+    }
+  }catch(e){}
+}
 function equipInitial(){
   if(S.club.length>=11) return;
   S.club=[];
@@ -2036,13 +2069,13 @@ function finishSimMatch(){
     const base=won?lvlCoins.bot + target*6 : draw?lvlCoins.bot*0.45:lvlCoins.bot*0.22;
     coins=Math.round(base);
     xp=won?lvlXp:draw?Math.round(lvlXp*0.8):Math.round(lvlXp*0.5);
-    if(won||draw)S.credits+=coins;
+    if(won||draw)changeCredits(coins, "Матч (бот)");
   } else if(mode==="арена"){
     if(won){
       const pts=10+Math.floor(S.arenaWins/3);
       S.trophies+=pts; S.arenaWins++; S.arenaStreak++;
       if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak;
-      coins=Math.round(lvlCoins.arena + target*8); S.credits+=coins; xp=lvlXp*5;
+      coins=Math.round(lvlCoins.arena + target*8); changeCredits(coins, "Матч (арена)"); xp=lvlXp*5;
     } else { S.arenaStreak=0; xp=Math.round(lvlXp); }
   } else if(mode==="онлайн"){
     // онлайн сложнее: случайный матч — самый сложный → наибольшие награды
@@ -2053,7 +2086,7 @@ function finishSimMatch(){
       const diff=(target||0)-(sim.myRating||0);
       const power=Math.max(1, 1+diff*0.06);   // каждый балл рейтинга превосходства +=6%
       coins=Math.round((harder?lvlCoins.onlineRand:lvlCoins.onlinePick) + target*(harder?10:8)*power);
-      S.credits+=coins; xp=harder?lvlXp*7:lvlXp*4.5;
+      changeCredits(coins, harder?"Матч (онлайн случайный)":"Матч (онлайн)"); xp=harder?lvlXp*7:lvlXp*4.5;
     } else { S.arenaStreak=0; xp=harder?lvlXp*1.4:Math.round(lvlXp); }
   } else if(mode==="live"){
     // реал-тайм — высшие награды: множитель больше всех режимов
@@ -2064,11 +2097,11 @@ function finishSimMatch(){
       const diff=(target||0)-(sim.myRating||0);
       const power=Math.max(1, 1+diff*0.06);
       coins=Math.round(lvlCoins.onlineRand + (won? target*14*power : target*4));
-      S.credits+=coins; xp=Math.round(lvlXp*(won?9:(draw?3.5:2)));
+      changeCredits(coins, won?"Матч (реал-тайм)":"Матч (реал-тайм, ничья)"); xp=Math.round(lvlXp*(won?9:(draw?3.5:2)));
     } else { S.arenaStreak=0; xp=Math.round(lvlXp*2); }
   } else { xp=3; }
   // apply event bonuses from starter cards (coins %, xp %)
-  if(won&&sbonus.coins>0){ const add=Math.round(coins*sbonus.coins/100); S.credits+=add; coins+=add; }
+  if(won&&sbonus.coins>0){ const add=Math.round(coins*sbonus.coins/100); changeCredits(add, "Бонус карт"); coins+=add; }
   if(sbonus.xp>0){ const add=Math.round(xp*sbonus.xp/100); xp+=add; }
   S.xp+=xp;
   checkLevelUp();
@@ -2218,7 +2251,7 @@ function openPack(tier){
     S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
     cards.push(p);
   }
-  S.packOpens++; S.xp+=n; checkLevelUp(); save(); refreshRes(); return cards;
+  S.packOpens++; changeXp(n,"Открытие пака"); checkLevelUp(); save(); refreshRes(); return cards;
 }
 const STANDARD_PACK_PRICE=45000;
 const JUMBO_PACK_PRICE=80000;
@@ -2238,7 +2271,7 @@ function openPackXmas(){
     S.club.push({pid:pick.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
     cards.push(pick);
   }
-  S.packOpens++; S.xp+=3; checkLevelUp(); save(); refreshRes();
+  S.packOpens++; changeXp(3,"Открытие пака"); checkLevelUp(); save(); refreshRes();
   return cards;
 }
 function claimCard(){
@@ -2259,7 +2292,7 @@ function daily(){
   const lvlBonus=(S.level-1);
   const dailyCoins=15000+lvlBonus*400;
   const dailyXp=100+lvlBonus*4;
-  S.credits+=dailyCoins; S.xp+=dailyXp; checkLevelUp(); save();
+  changeXp(dailyXp,"Дневная награда"); checkLevelUp(); save(); changeCredits(dailyCoins,"Дневная награда");
   refreshRes();
   toast("💰 Дневная награда: +"+fmt(dailyCoins)+" кредитов, +"+fmt(dailyXp)+" опыта","#fbbf24");
 }
@@ -2296,7 +2329,7 @@ function levelPrize(lv){
     return {kind:"case", name:t==="case1"?"🗝 Стальной кейс":"🗝 Золотой кейс"};
   }
 }
-function checkLevelUp(){ while(S.xp>=xpNeed(S.level)){ S.xp-=xpNeed(S.level); S.level++; const rw=levelReward(S.level); const prize=levelPrize(S.level); if(prize){ S.credits+=rw; refreshRes(); toast("📈 Уровень "+S.level+"! Награда: 💰 +"+fmt(rw)+" и "+prize.name," #fbbf24"); } else if(rw>0){ S.credits+=rw; refreshRes(); toast("📈 Уровень "+S.level+"! Награда: 💰 +"+fmt(rw)," #fbbf24"); } else { toast("📈 Уровень "+S.level+"!","#fbbf24"); } } }
+function checkLevelUp(){ while(S.xp>=xpNeed(S.level)){ S.xp-=xpNeed(S.level); S.level++; const rw=levelReward(S.level); const prize=levelPrize(S.level); if(prize){ changeCredits(rw,"Награда за уровень"); refreshRes(); toast("📈 Уровень "+S.level+"! Награда: 💰 +"+fmt(rw)+" и "+prize.name," #fbbf24"); } else if(rw>0){ changeCredits(rw,"Награда за уровень"); refreshRes(); toast("📈 Уровень "+S.level+"! Награда: 💰 +"+fmt(rw)," #fbbf24"); } else { toast("📈 Уровень "+S.level+"!","#fbbf24"); } } }
 
 /* ============ MINIGAMES ============ */
 function minigameStake(){
@@ -2308,16 +2341,16 @@ const MG_STEPS=[1000,2500,5000,7500,10000,15000,20000,25000];
 function mgStakeHTML(){
   return `<select id="mgStake" onchange="render()" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px;margin-right:8px">${MG_STEPS.map(s=>`<option value="${s}">${fmt(s)}</option>`).join("")}</select>`;
 }
-function flip(){ const stake=minigameStake(); if(S.credits<stake){ toast("Недостаточно кредитов ("+fmt(stake)+")"); return; } const now=Date.now(); if(now-S.lastFlip<3000){ toast("Подождите секунду"); return; } S.lastFlip=now; const win=Math.random()<0.5; if(win){ const pr=Math.round(stake*0.9); S.credits+=pr; toast("🪙 Орёл! +"+fmt(pr),"#34d399"); } else { S.credits-=stake; toast("🔻 Решка... −"+fmt(stake),"#f87171"); } S.xp+=1; checkLevelUp(); save(); refreshRes(); render(); }
-function gamble(){ const stake=minigameStake(); if(S.credits<stake){ toast("Недостаточно кредитов ("+fmt(stake)+")"); return; } const win=Math.random()<0.45; if(win){ const pr=Math.round(stake*1.9); S.credits+=Math.round(pr*0.9); toast("🎰 Выигрыш +"+fmt(Math.round(pr*0.9)),"#34d399"); } else { S.credits-=stake; toast("🎰 Проигрыш −"+fmt(stake),"#f87171"); } S.xp+=2; checkLevelUp(); save(); refreshRes(); render(); }
-function rob(){ const stake=minigameStake(); if(S.credits<stake){ toast("Мало кредитов"); return; } const win=Math.random()<0.5; const am=Math.round(stake+Math.random()*(stake*1.5)); if(win){ S.credits+=am; S.xp+=3; toast("🦹 Выкрал "+fmt(am)+" кредитов","#34d399"); } else { S.credits-=Math.round(stake*0.6); toast("🚨 Попался! −"+fmt(Math.round(stake*0.6)),"#f87171"); } checkLevelUp(); save(); refreshRes(); render(); }
+function flip(){ const stake=minigameStake(); if(S.credits<stake){ toast("Недостаточно кредитов ("+fmt(stake)+")"); return; } const now=Date.now(); if(now-S.lastFlip<3000){ toast("Подождите секунду"); return; } S.lastFlip=now; const win=Math.random()<0.5; if(win){ const pr=Math.round(stake*0.9); changeCredits(pr,"Орёл (мини-игра)"); toast("🪙 Орёл! +"+fmt(pr),"#34d399"); } else { changeCredits(-stake,"Решка (мини-игра)"); toast("🔻 Решка... −"+fmt(stake),"#f87171"); } S.xp+=1; checkLevelUp(); save(); refreshRes(); render(); }
+function gamble(){ const stake=minigameStake(); if(S.credits<stake){ toast("Недостаточно кредитов ("+fmt(stake)+")"); return; } const win=Math.random()<0.45; if(win){ const pr=Math.round(stake*1.9); changeCredits(Math.round(pr*0.9),"Слот (выигрыш)"); toast("🎰 Выигрыш +"+fmt(Math.round(pr*0.9)),"#34d399"); } else { changeCredits(-stake,"Слот (проигрыш)"); toast("🎰 Проигрыш −"+fmt(stake),"#f87171"); } S.xp+=2; checkLevelUp(); save(); refreshRes(); render(); }
+function rob(){ const stake=minigameStake(); if(S.credits<stake){ toast("Мало кредитов"); return; } const win=Math.random()<0.5; const am=Math.round(stake+Math.random()*(stake*1.5)); if(win){ changeCredits(am,"Кража (успех)"); S.xp+=3; toast("🦹 Выкрал "+fmt(am)+" кредитов","#34d399"); } else { changeCredits(-Math.round(stake*0.6),"Кража (провал)"); toast("🚨 Попался! −"+fmt(Math.round(stake*0.6)),"#f87171"); } checkLevelUp(); save(); refreshRes(); render(); }
 
 /* ===== НГ-игра «Снежный тир» (вход 10к, взрывные шары) ===== */
 const SNOW_RANGE_COST=10000;
 const HOLIDAY_TIR_COST=15000;
 function startSnowRange(){
   if(S.credits<SNOW_RANGE_COST){ toast("Мало кредитов: нужно "+fmt(SNOW_RANGE_COST)); return; }
-  S.credits-=SNOW_RANGE_COST; save(); refreshRes();
+  changeCredits(-SNOW_RANGE_COST,"Снежный тир"); save(); refreshRes();
   showModal(`<div class="panel" style="max-width:460px;margin:0 auto"><h3 style="text-align:center;color:var(--gold);margin-top:0">🎄 Снежный тир <span class="small">−${fmt(SNOW_RANGE_COST)} за вход</span></h3>
     <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>⏱ <b id="srTime">15</b>с</span><span>🎯 Очки: <b id="srScore">0</b></span><span>💰 <b id="srMoney">0</b></span></div>
     <div id="srField" style="position:relative;height:320px;background:linear-gradient(180deg,#0e1a30,#1b2c4a 60%,#cfe6f5);border-radius:12px;overflow:hidden;cursor:crosshair"></div>
@@ -2364,7 +2397,8 @@ function startSnowRange(){
     running=false; exploded=true;
     clearInterval(timer); clearInterval(spawnTimer); field.innerHTML="";
     const lose=1000+Math.floor(Math.random()*49000);
-    S.credits-=lose; if(S.credits<0) S.credits=0;
+    const real=Math.min(lose, S.credits);
+    if(real>0) changeCredits(-real,"Мини-игра (провал)");
     save(); refreshRes();
     const m=document.getElementById("modal"); if(m){ closeModal(); await_t(80); }
     const r=el("snowRangeResult");
@@ -2386,7 +2420,7 @@ function startSnowRange(){
     let extra="";
     if(rewardRoll<0.12){ const pt=["standard","jumbo","xmas"][Math.floor(Math.random()*3)]; addPackToStash(pt); extra=" · <b>📦 пак!</b>"; toast("📦 Пак в награду!","#34d399"); }
     else if(rewardRoll<0.20){ const ct=["case1","case2","case3"][Math.floor(Math.random()*3)]; addCaseToStash(ct); extra=" · <b>🗝 кейс!</b>"; toast("🗝 Кейс в награду!","#ffd76a"); }
-    S.credits+=earned;
+    changeCredits(earned,"Бонус за меткость/очки");
     S.xp+=2; checkLevelUp(); save(); refreshRes();
     const r=el("snowRangeResult");
     if(r) r.innerHTML=`<div style="text-align:center;font-size:16px;font-weight:700">🎯 Итог: <b>${score}</b> очков — выигрыш <b style="color:var(--green)">+${fmt(earned)}</b> кредитов${extra}</div>`;
@@ -2399,7 +2433,7 @@ function startSnowRange(){
 /* ===== НГ-тир «6 шаров, 1 попытка» (лотерея) ===== */
 function startHolidayTir(){
   if(S.credits<HOLIDAY_TIR_COST){ toast("Мало кредитов: нужно "+fmt(HOLIDAY_TIR_COST)); return; }
-  S.credits-=HOLIDAY_TIR_COST; save(); refreshRes();
+  changeCredits(-HOLIDAY_TIR_COST,"Праздничный тир"); save(); refreshRes();
   // заранее разыгрываем приз
   const rr=Math.random();
   let prize;
@@ -2426,7 +2460,7 @@ function holidayTirPick(i){
   }
   if(i===win){
     // выигрыш
-    if(prize.kind==="money"){ S.credits+=prize.amount; toast("💰 +"+fmt(prize.amount),"#ffd76a"); }
+    if(prize.kind==="money"){ changeCredits(prize.amount,"Приз (кейс/пак)"); toast("💰 +"+fmt(prize.amount),"#ffd76a"); }
     else if(prize.kind==="pack"){ addPackToStash(prize.pack); toast("📦 "+PACK_META[prize.pack].name.split(" ")[0]+" пак!","#34d399"); }
     else { addCaseToStash(prize.case); toast("🗝 "+CASE_META[prize.case].name,"#ffd76a"); }
     S.xp+=2; checkLevelUp(); save(); refreshRes();
@@ -2440,8 +2474,8 @@ function holidayTirPick(i){
 }
 
 /* ============ BUY / SELL ============ */
-function buyById(pid){ const p=GLOBAL_POOL.find(x=>x.id===pid); if(!p)return false; if(S.credits<p.val){ toast("Недостаточно кредитов ("+fmt(p.val)+")"); return false; } S.credits-=p.val; S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0}); S.xp+=2; checkLevelUp(); save(); refreshRes(); return true; }
-function sell(uid){ const i=S.club.findIndex(c=>c.uid===uid); if(i<0)return; if(S.starters.includes(uid)){ toast("Сначала уберите из основного состава"); return; } if(benchList().includes(uid)){ toast("Сначала уберите со скамейки"); return; } const c=S.club[i]; const p=SGO(uid); if(!p)return; S.club.splice(i,1); const price=Math.round(p.val*0.55); S.credits+=price; S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("Продано: "+p.name+" +"+fmt(price),"#94a3b8"); }
+function buyById(pid){ const p=GLOBAL_POOL.find(x=>x.id===pid); if(!p)return false; if(S.credits<p.val){ toast("Недостаточно кредитов ("+fmt(p.val)+")"); return false; } changeCredits(-p.val,"Покупка карты"); S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0}); changeXp(2,"Покупка карты"); checkLevelUp(); save(); refreshRes(); return true; }
+function sell(uid){ const i=S.club.findIndex(c=>c.uid===uid); if(i<0)return; if(S.starters.includes(uid)){ toast("Сначала уберите из основного состава"); return; } if(benchList().includes(uid)){ toast("Сначала уберите со скамейки"); return; } const c=S.club[i]; const p=SGO(uid); if(!p)return; S.club.splice(i,1); const price=Math.round(p.val*0.55); changeCredits(price,"Продажа карты"); S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("Продано: "+p.name+" +"+fmt(price),"#94a3b8"); }
 // Стоимость следующего уровня прокачки карты: растёт с рейтингом игрока, с уровнем прокачки
 // и с уровнем аккаунта игрока. Чем выше базовый оверолл, тем дороже ступень (кубическая
 // зависимость); каждый следующий уровень прокачки ~1.8×; с ростом уровня аккаунта цена
@@ -2464,7 +2498,7 @@ async function upgradeCard(uid){
   if(newOvr>99){ toast("Достигнут максимум (99) — дальше качать нельзя"); return; }
   const cost=cardUpgradeCost(cur, p.ovr);
   if(S.credits<cost){ toast("Недостаточно кредитов ("+fmt(cost)+" нужно)","#f87171"); return; }
-  S.credits-=cost; c.up=cur+1; save(); refreshRes();
+  changeCredits(-cost,"Прокачка карты"); c.up=cur+1; save(); refreshRes();
   toast("⬆️ "+p.name+" улучшен до "+(p.ovr+cur+1)+" (+"+fmt(cost)+" ¢)","#38bdf8");
   render();
 }
@@ -2990,7 +3024,7 @@ function caseDropLabel(it){
   return "⭐ "+it.player.name+" ("+it.player.ovr+")";
 }
 function awardCaseDrop(it){
-  if(it.kind==="money"){ S.credits+=it.amount; toast("💰 +"+fmt(it.amount),"#ffd76a"); }
+  if(it.kind==="money"){ changeCredits(it.amount,"Приз"); toast("💰 +"+fmt(it.amount),"#ffd76a"); }
   else if(it.kind==="pack"){ addPackToStash(it.pack); toast("📦 Пак на склад!","#34d399"); }
   else if(it.kind==="case"){ addCaseToStash(it.case); toast("🗝 Кейс в инвентарь!","#ffd76a"); }
   else if(it.kind==="player"){ if(!samePidInSquad(it.player.id)) S.club.push({pid:it.player.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0}); toast("⭐ "+it.player.name+" в клубе!","#34d399"); }
@@ -3801,9 +3835,41 @@ function viewAdmin(){
     </div>
     <div id="giftTrackResult" style="margin-top:8px"></div>
   </div>`:"";
+  const historyBlock=(canManageRoles()||canBan())?`
+  <div class="panel"><h3>📒 История операций игрока</h3>
+    <div class="small" style="margin:6px 0">Аудит начислений, трат и опыта по нику игрока (журнал txlog). Доступно модераторам и создателю.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="histTrackName" type="text" placeholder="Ник игрока…" style="flex:1;min-width:180px;max-width:280px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <button class="btn primary" onclick="searchTxlog()">🔍 Показать историю</button>
+    </div>
+    <div id="histTrackResult" style="margin-top:8px"></div>
+  </div>`:"";
+  const lvlBlock=canManageRoles()?`
+  <div class="panel"><h3>📉 Снять уровни игрока</h3>
+    <div class="small" style="margin:6px 0">Убрать уровни у игрока по нику. Только создатель.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="lvlReduceNick" type="text" placeholder="Ник игрока…" style="flex:1;min-width:140px;max-width:200px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <input id="lvlReduceAmt" type="number" min="1" placeholder="Сколько уровней" style="width:130px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <input id="lvlReduceReason" type="text" placeholder="Причина" maxlength="80" style="flex:1;min-width:150px;max-width:240px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <button class="btn danger" onclick="adminReduceLevels()">📉 Снять уровни</button>
+    </div>
+    <div class="small" style="color:var(--muted);margin-top:6px">Применяется к облачному профилю; игроку придёт письмо.</div>
+  </div>`:"";
+  const delAccBlock=canManageRoles()?`
+  <div class="panel"><h3>🚨 Удалить аккаунт игрока</h3>
+    <div class="small" style="margin:6px 0">Полностью удалить и заблокировать аккаунт игрока по нику. Только создатель.</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="delAccNick" type="text" placeholder="Ник игрока…" style="flex:1;min-width:180px;max-width:260px;background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:7px;border-radius:8px">
+      <button class="btn danger" onclick="adminDeleteAccount()">🚨 Удалить аккаунт</button>
+    </div>
+    <div class="small" style="color:var(--muted);margin-top:6px">Безвозвратно: профиль, ник, привязка устройства, инвентарь. Аккаунт блокируется.</div>
+  </div>`:"";
   return `<div class="panel"><h3>🛡 Админка · вы — <b style="color:var(--accent)">${esc(roleLabel)}</b></h3>
     <div class="small" style="margin:6px 0">Управление ролями и банами чата. Модератора может назначать только создатель. Длительность бана: от 10 минут до 30 дней.</div>
     <div id="adminList"><div class="small">Загрузка списка игроков…</div></div>
+    ${historyBlock}
+    ${lvlBlock}
+    ${delAccBlock}
     ${giftBlock}
     ${fineBlock}
   </div>`;
@@ -4005,8 +4071,9 @@ function requireAuth(){
 const CREATOR_EMAIL="rozenkozahar@gmail.com";
 let meRole=null;            // "creator" | "mod" | "user" | null (неизвестно/не вошёл)
 let meBannedUntil=0;        // timestamp; если > now — в чат писать нельзя
-function isCreator(){ return meRole==="creator"; }
-function isMod(){ return (meRole==="creator")||(meRole==="mod"); }
+function isCreator(){ return meRole==="creator"||authEmailOfUser()===CREATOR_EMAIL; }
+function authEmailOfUser(){ try{ const u=window.FB&&FB.auth&&FB.auth.currentUser; return (u&&u.email)?String(u.email).toLowerCase():""; }catch(e){ return ""; } }
+function isMod(){ return (meRole==="creator")||(meRole==="mod")||authEmailOfUser()===CREATOR_EMAIL; }
 function canManageRoles(){ return isCreator(); }
 function canBan(){ return isMod(); }
 // роли ВСЕХ игроков видны всеми: кэш uid->"creator"/"mod"/"user" (заполняется из чата/почты/друзей)
@@ -4220,6 +4287,142 @@ async function searchGifts(){
     </tr>`).join("")||'<tr><td colspan="6">Ничего</td></tr>'}
   </table>
   <div class="small" style="color:var(--muted);margin-top:6px">Показаны последние ${Math.min(50,rows.length)} из ${rows.length}. Поиск по нику отправителя или получателя.</div>`;
+}
+// Аудит начислений игрока (история операций с кредитами) по нику.
+async function searchTxlog(){
+  if(!requireAuth()) return;
+  if(!canBan()&&!canManageRoles()){ toast("Недостаточно прав"); return; }
+  const query=(el("histTrackName")?el("histTrackName").value:"").trim().toLowerCase();
+  const box=el("histTrackResult"); if(!box) return;
+  if(!(window.FB&&FB.ready)){ box.innerHTML='<span class="small">Онлайн недоступен</span>'; return; }
+  if(!query){ toast("Введите ник игрока"); return; }
+  box.innerHTML='<span class="small">Поиск…</span>';
+  let uid=null;
+  try{
+    const nameDoc=await FB.getDoc(FB.doc(FB.db,"usernames",query));
+    if(nameDoc.exists()) uid=nameDoc.data().uid;
+    if(!uid){
+      const snap=await FB.getDocs(FB.collection(FB.db,"players"));
+      const hit=snap.docs.map(d=>({id:d.id,d:d.data()})).find(o=>String(o.d.name||"").toLowerCase()===query);
+      if(hit) uid=hit.id;
+    }
+  }catch(e){}
+  if(!uid){ box.innerHTML='<span class="small">Игрок «'+esc(query)+'» не найден</span>'; return; }
+  try{
+    const ref=FB.doc(FB.db,"players",uid);
+    const meDoc=await FB.getDoc(ref);
+    const balance=meDoc.exists()?(meDoc.data().credits||0):0;
+    const snap=await FB.getDocs(FB.query(FB.collection(FB.db,"txlog"), FB.limit(300)));
+    const rows=snap.docs.map(d=>d.data()).filter(r=>r&&r.to===uid).sort((a,b)=>(b.at||0)-(a.at||0));
+    if(!rows.length){ box.innerHTML='<span class="small">Операций у «'+esc(query)+'» пока нет</span>'; return; }
+    let creditsTotal=0, xpTotal=0;
+    rows.forEach(r=>{ if(r.kind==="xp") xpTotal+=(r.delta||0); else creditsTotal+=(r.delta||0); });
+    const kindBadge=k=> k==="xp"?'<span class="small" style="color:#38bdf8">опыт</span>':'<span class="small" style="color:var(--muted)">деньги</span>';
+    const signCls=d=> (d||0)>=0?'var(--green)':'#f87171';
+    box.innerHTML=`<div class="small" style="margin-bottom:6px">Баланс в облаке: <b>${fmt(balance)}</b> ¢ · операций: <b>${rows.length}</b> · деньги в журнале: <b>${fmt(creditsTotal)}</b> ¢ · опыт: <b>${fmt(xpTotal)}</b></div>
+      <div style="overflow-x:auto"><table><tr><th>Когда</th><th>Тип</th><th>Сумма</th><th>Причина</th></tr>
+      ${rows.slice(0,80).map(r=>`<tr>
+        <td style="white-space:nowrap">${r.at?new Date(r.at).toLocaleString("ru",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"—"}</td>
+        <td>${kindBadge(r.kind)}</td>
+        <td style="color:${signCls(r.delta)};font-weight:700">${(r.delta||0)>=0?'+':''}${fmt(r.delta||0)}${r.kind==="xp"?" оп":""}</td>
+        <td>${esc(r.reason||"—")}</td>
+      </tr>`).join("")||'<tr><td colspan="4">Нет данных</td></tr>'}
+      </table></div>
+      <div class="small" style="color:var(--muted);margin-top:6px">Показаны последние ${Math.min(80,rows.length)} из ${rows.length} записей (деньги и опыт).</div>`;
+  }catch(e){ box.innerHTML='<span class="small">Ошибка: '+esc(e.message||"сеть")+'</span>'; console.log(e); }
+}
+// Создатель: убрать у игрока уровни по нику (штраф за накрутку/нарушение).
+// Применяется к облачному профилю players/{uid}; применяет при следующей синхронизации,
+// т.к. основной баланс/уровень игрока хранятся локально и перезаписывают облако при входе.
+async function adminReduceLevels(){
+  if(!requireAuth()) return;
+  if(!canManageRoles()){ toast("Только создатель может убирать уровни"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  const nick=(el("lvlReduceNick")?el("lvlReduceNick").value:"") .trim();
+  const amt=parseInt(el("lvlReduceAmt")?el("lvlReduceAmt").value:"",10);
+  const reason=(el("lvlReduceReason")?el("lvlReduceReason").value:"").trim().slice(0,120);
+  if(!nick){ toast("Укажите ник игрока"); return; }
+  if(!amt||isNaN(amt)||amt<=0){ toast("Введите число уровней (больше 0)"); return; }
+  try{
+    // находим uid по нику
+    let uid=null, display=nick, curLevel=0;
+    try{
+      const nameDoc=await FB.getDoc(FB.doc(FB.db,"usernames",nick.toLowerCase()));
+      if(nameDoc.exists()) uid=nameDoc.data().uid;
+    }catch(e){}
+    if(!uid){
+      const snap=await FB.getDocs(FB.collection(FB.db,"players"), FB.limit(500));
+      const hit=snap.docs.map(d=>({id:d.id,d:d.data()})).find(o=>String(o.d.name||"").toLowerCase()===nick.toLowerCase());
+      if(hit){ uid=hit.id; display=hit.d.name||nick; }
+    }
+    if(!uid){ toast("Игрок «"+nick+"» не найден"); return; }
+    if(uid===onlineId()){ toast("Нельзя убавить уровни себе"); return; }
+    const ref=FB.doc(FB.db,"players",uid);
+    const snap=await FB.getDoc(ref);
+    const d=snap.exists()?snap.data():{};
+    if(String(d.email||"").toLowerCase()===CREATOR_EMAIL){ toast("Нельзя убавить уровни создателю"); return; }
+    curLevel=d.level||1;
+    const newLevel=Math.max(1, Math.floor(curLevel)-amt);
+    const removed=curLevel-newLevel;
+    // обновляем облачный профиль (уровень и соответствующий опыт — в ноль на этом уровне)
+    await FB.setDoc(ref,{level:newLevel, xp:0, at:Date.now()},{merge:true});
+    // системное письмо игроку
+    try{
+      await FB.setDoc(FB.doc(FB.db,"mail", uid+"_syslvl_"+Date.now()), {
+        from:"system", fromName:(S.name||"Создатель"), to:uid,
+        text:"📉 Вам снято уровней: -"+removed+" (за "+(reason||"нарушение")+"). Теперь "+newLevel+" уровень.",
+        at:Date.now(), kind:"sys", sysType:"lvl"
+      });
+    }catch(e2){}
+    toast("Игроку «"+esc(display)+"» снято "+removed+" ур. (было "+curLevel+", стало "+newLevel+")","#f87171");
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
+}
+// Создатель: полностью заблокировать/удалить аккаунт игрока по нику.
+// Удаляет данные в облаке (профиль, ник, привязку устройства) и выставляет бан,
+// чтобы игрок не мог дальше пользоваться аккаунтом. Сам Firebase Auth-аккаунт
+// окончательно удалить без сервера нельзя, поэтому делаем жёсткую зачистку + бан.
+async function adminDeleteAccount(){
+  if(!requireAuth()) return;
+  if(!canManageRoles()){ toast("Только создатель может удалять аккаунты"); return; }
+  if(!(window.FB&&FB.ready)){ toast("Онлайн недоступен"); return; }
+  if(!confirm("🚨 Удалить аккаунт игрока по нику? Данные будут стёрты безвозвратно.")) return;
+  const nick=(el("delAccNick")?el("delAccNick").value:"").trim();
+  if(!nick){ toast("Введите ник игрока"); return; }
+  const lower=nick.toLowerCase();
+  try{
+    // находим uid по нику
+    let uid=null, display=nick;
+    try{
+      const nameDoc=await FB.getDoc(FB.doc(FB.db,"usernames",lower));
+      if(nameDoc.exists()) uid=nameDoc.data().uid;
+    }catch(e){}
+    if(!uid){
+      const snap=await FB.getDocs(FB.collection(FB.db,"players"), FB.limit(500));
+      const hit=snap.docs.map(d=>({id:d.id,d:d.data()})).find(o=>String(o.d.name||"").toLowerCase()===lower);
+      if(hit){ uid=hit.id; display=hit.d.name||nick; }
+    }
+    if(!uid){ toast("Игрок «"+nick+"» не найден"); return; }
+    if(uid===onlineId()){ toast("Нельзя удалить свой аккаунт через админку"); return; }
+    // читаем профиль для email-защиты и deviceId
+    let dev=null;
+    const ref=FB.doc(FB.db,"players",uid);
+    const snap=await FB.getDoc(ref);
+    if(snap.exists()){
+      const d=snap.data();
+      if(String(d.email||"").toLowerCase()===CREATOR_EMAIL){ toast("Нельзя удалить создателя"); return; }
+      dev=d.deviceId||null;
+    }
+    // жёсткая зачистка
+    if(window.FB&&FB.ready){
+      const cols=[["players",uid],["usernames",lower]];
+      for(const [col,id] of cols){ try{ await FB.deleteDoc(FB.doc(FB.db,col,id)); }catch(e){} }
+      if(dev){ try{ await FB.deleteDoc(FB.doc(FB.db,"devices",dev)); }catch(e){} }
+      // бан-флаг, чтобы аккаунт не мог восстановиться при входе (30 лет)
+      try{ await FB.setDoc(FB.doc(FB.db,"players",uid),{bannedUntil:Date.now()+94608000000, at:Date.now()},{merge:true}); }catch(e){}
+    }
+    toast("Аккаунт игрока «"+esc(display)+"» удалён и заблокирован 🚫","#f87171");
+    render();
+  }catch(e){ toast("Ошибка: "+(e.message||"сеть")); console.log(e); }
 }
 // Смена ника игрока модератором/создателем (исправление нецензурных/оскорбительных ников).
 function adminAskRename(uid, currentName){
@@ -4616,7 +4819,7 @@ async function doChangeNick(){
     if(e&&e.message==="nocred"){ toast("Не хватает кредитов","#f87171"); return; }
     toast("Не удалось сменить ник ("+((e&&e.message)||"сеть")+")"); console.log(e); return;
   }
-  S.name=newName; S.credits-=NICK_CHANGE_COST; if(S.credits<0)S.credits=0; save(); closeModal(); render();
+  S.name=newName; changeCredits(-NICK_CHANGE_COST,"Смена ника"); if(S.credits<0)S.credits=0; save(); closeModal(); render();
   saveSquadCloud();
   toast("Ник изменён на «"+newName+"» ✅","#34d399");
 }
@@ -5069,8 +5272,8 @@ function liveGuestReward(){
   const lvlCoinsBase=1500+lvlBonus*560;
   let xp=0, coins=0;
   if(won){ S.arenaStreak++; if(S.arenaStreak>S.bestStreak)S.bestStreak=S.arenaStreak;
-    coins=Math.round(lvlCoinsBase+target*4.2); S.credits+=coins; xp=Math.round(lvlXp*6.5);
-  } else if(draw){ S.arenaStreak=0; coins=Math.round(lvlCoinsBase+target*1.2); S.credits+=coins; xp=Math.round(lvlXp*2.5); }
+    coins=Math.round(lvlCoinsBase+target*4.2); changeCredits(coins,"Матч (реал-тайм, гость)"); xp=Math.round(lvlXp*6.5);
+  } else if(draw){ S.arenaStreak=0; coins=Math.round(lvlCoinsBase+target*1.2); changeCredits(coins,"Матч (реал-тайм, гость, ничья)"); xp=Math.round(lvlXp*2.5); }
   else { S.arenaStreak=0; xp=Math.round(lvlXp*1.8); }
   S.xp+=xp; checkLevelUp(); save();
   toast((won?"🏆 Победа!":draw?"🤝 Ничья":"😞 Поражение")+" +"+fmt(coins)+" ¢ · "+xp+" опыта","#"+(won?"34d399":draw?"fbbf24":"f87171"));
@@ -5188,8 +5391,8 @@ function livePayOut(){
   else { my=live._my!=null?live._my:live.oppGoals; opp=live._opp!=null?live._opp:live.myGoals; }
   const won=my>opp, draw=my===opp;
   live._paid=true;
-  if(won){ S.credits+=(amt+amt); toast("🏆 Вы выиграли ставку! +"+fmt(amt+amt),"#34d399"); }
-  else if(draw){ S.credits+=amt; toast("Ничья — ставка возвращена","#fbbf24"); }
+  if(won){ changeCredits(amt+amt,"Выигрыш ставки PvP"); toast("🏆 Вы выиграли ставку! +"+fmt(amt+amt),"#34d399"); }
+  else if(draw){ changeCredits(amt,"Возврат ставки PvP"); toast("Ничья — ставка возвращена","#fbbf24"); }
   /* поражение: резерв уже списан, ничего не возвращаем */
   save(); render();
 }
@@ -5221,8 +5424,23 @@ function onlineCupCheck(rows){
 function _renderOnlineRows(rows, sortKey, box){
   if(!box) return;
   if(!rows.length){ box.innerHTML='<tr><td colspan="6"><div class="small">Пока пусто — нажмите «Сохранить состав в облако».</div></td></tr>'; return; }
-  const val=r=> sortKey==="w"?r.w : sortKey==="ow"?r.ow : sortKey==="lw"?r.lw : r.t;
+  const val=r=> sortKey==="w"?r.w : sortKey==="ow"?r.ow : sortKey==="lw"?r.lw : sortKey==="lv"?r.xp : sortKey==="c"?r.c : r.t;
   const sorted=[...rows].sort((a,b)=> val(b)-val(a) );
+  // таблицы по опыту (уровню) и кредитам — свои колонки
+  if(sortKey==="lv"){
+    box.innerHTML= sorted.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
+      <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""} ${x.online?'<span title="в сети" style="color:var(--green)">●</span>':'<span title="не в сети" style="color:var(--muted)">○</span>'}</td><td><b>${x.lv||0}</b></td><td>${fmt(x.xp||0)}</td><td>${x.r}</td>
+      <td>${x.isMe?'<span class="small">—</span>':(x.has?`<button class="btn small" onclick="onlineOppPick('${x.pid}')">⚔ Играть</button>`:'<span class="small">нет состава</span>')}</td>
+    </tr>`).join("");
+    return;
+  }
+  if(sortKey==="c"){
+    box.innerHTML= sorted.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
+      <td>${i+1}</td><td>${esc(x.name)}${x.isMe?" (вы)":""} ${x.online?'<span title="в сети" style="color:var(--green)">●</span>':'<span title="не в сети" style="color:var(--muted)">○</span>'}</td><td><b>${fmt(x.c||0)}</b></td><td>${x.t}</td><td>${x.r}</td>
+      <td>${x.isMe?'<span class="small">—</span>':(x.has?`<button class="btn small" onclick="onlineOppPick('${x.pid}')">⚔ Играть</button>`:'<span class="small">нет состава</span>')}</td>
+    </tr>`).join("");
+    return;
+  }
   // для таблицы PvP показываем доп. колонку «ничьи»
   if(sortKey==="lw"){
     box.innerHTML= sorted.map((x,i)=>`<tr ${x.isMe?'style="background:rgba(251,191,36,.12)"':""}>
@@ -5244,6 +5462,8 @@ function onlineRenderAll(){
   _renderOnlineRows(rows,"ow",el("lbOnlineW"));
   _renderOnlineRows(rows,"w",el("lbArenaW"));
   _renderOnlineRows(rows,"lw",el("lbLiveW"));
+  _renderOnlineRows(rows,"lv",el("lbOnlineXp"));
+  _renderOnlineRows(rows,"c",el("lbOnlineCr"));
   const sc=el("rSquadCount"); if(sc){ sc.textContent=onlineRows_.length; }
 }
 function onlineCountSquads(){
@@ -5262,14 +5482,14 @@ function onlineCountSquads(){
   }catch(e){ const sc4=el("rSquadCount"); if(sc4) sc4.textContent=onlineRows_.length; }
 }
 async function onlineLoadLeaderboard(mine){
-  if(!(window.FB&&FB.ready)){ const b=el("lbOnline"); if(b) b.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; const b2=el("lbOnlineW"); if(b2) b2.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; const b3=el("lbArenaW"); if(b3) b3.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; return; }
+  if(!(window.FB&&FB.ready)){ const b=el("lbOnline"); if(b) b.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; const b2=el("lbOnlineW"); if(b2) b2.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; const b3=el("lbArenaW"); if(b3) b3.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети). Состав можно играть локально.</div></td></tr>'; const b5=el("lbOnlineXp"); if(b5) b5.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети).</div></td></tr>'; const b6=el("lbOnlineCr"); if(b6) b6.innerHTML='<tr><td colspan="6"><div class="small">Онлайн недоступен (нет сети).</div></td></tr>'; return; }
   try{
     const qref=FB.query(FB.collection(FB.db,"players"), FB.limit(100));
     const snap=await Promise.race([FB.getDocs(qref), new Promise(r=>setTimeout(()=>r("__TIMEOUT__"),8000))]);
     if(snap==="__TIMEOUT__"){ throw new Error("timeout"); }
     lbTries=0;
     const now=Date.now(); const ONLINE_WINDOW=120*1000; // «в сети» — обновлялся за последние 2 мин
-    const rows=snap.docs.map(d=>{ const x=d.data(); const isMe=d.id===onlineId(); const has=(x.squad&&x.squad.st&&x.squad.st.some(Boolean)); const online=!!x.at && (now-(x.at||0))<ONLINE_WINDOW; return {pid:d.id,name:x.name||"?",t:x.trophies||0,w:x.wins||0,ow:x.onlineWins||0,lw:x.liveWins||0,ld:x.liveDraws||0,c:x.credits||0,r:x.rating||0,isMe,has,online}; });
+    const rows=snap.docs.map(d=>{ const x=d.data(); const isMe=d.id===onlineId(); const has=(x.squad&&x.squad.st&&x.squad.st.some(Boolean)); const online=!!x.at && (now-(x.at||0))<ONLINE_WINDOW; return {pid:d.id,name:x.name||"?",t:x.trophies||0,w:x.wins||0,ow:x.onlineWins||0,lw:x.liveWins||0,ld:x.liveDraws||0,c:x.credits||0,lv:x.level||1,xp:x.xp||0,r:x.rating||0,isMe,has,online}; });
     onlineRows_=rows;
     onlineRenderAll();
     onlineCupCheck(rows);
@@ -5279,6 +5499,8 @@ async function onlineLoadLeaderboard(mine){
     const b2=el("lbOnlineW"); if(b2) b2.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
     const b3=el("lbArenaW"); if(b3) b3.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
     const b4=el("lbLiveW"); if(b4) b4.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров. Проверьте правила Firestore.</div></td></tr>';
+    const b5=el("lbOnlineXp"); if(b5) b5.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров.</div></td></tr>';
+    const b6=el("lbOnlineCr"); if(b6) b6.innerHTML='<tr><td colspan="6"><div class="small">Не удалось загрузить лидеров.</div></td></tr>';
     console.log(e);
     if(lbTries<3){ lbTries++; setTimeout(()=>onlineLoadLeaderboard(mine),3000); }
   }
@@ -5364,6 +5586,12 @@ function viewLeaderboard(){
     <table><tr><th>#</th><th>Игрок</th><th>Ярлыки</th><th>Побед</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnline"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
   <div class="panel"><h3>✅ Победы в онлайне</h3>
     <table><tr><th>#</th><th>Игрок</th><th>Онлайн побед</th><th>Ярлыки</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnlineW"><tr><td colspan="5"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
+  <div class="panel"><h3>✨ Опыт онлайн-игроков</h3>
+    <table><tr><th>#</th><th>Игрок</th><th>Уровень</th><th>Опыт</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnlineXp"><tr><td colspan="6"><div class="small">Загрузка...</div></td></tr></tbody></table>
+    <div class="small" style="margin-top:4px;color:var(--muted)">Сортировка по опыту (уровень игроков).</div></div>
+  <div class="panel"><h3>💎 Кредиты онлайн-игроков</h3>
+    <table><tr><th>#</th><th>Игрок</th><th>Кредиты</th><th>Ярлыки</th><th>Рейтинг</th><th></th></tr><tbody id="lbOnlineCr"><tr><td colspan="6"><div class="small">Загрузка...</div></td></tr></tbody></table>
+    <div class="small" style="margin-top:4px;color:var(--muted)">Сортировка по накопленным кредитам.</div></div>
   <div class="panel"><h3>🔴 Победы в реал-тайм (PvP)</h3>
     <table><tr><th>#</th><th>Игрок</th><th>PvP побед</th><th>Ничьих</th><th>Ярлыки</th><th></th></tr><tbody id="lbLiveW"><tr><td colspan="6"><div class="small">Загрузка...</div></td></tr></tbody></table></div>
   <div class="panel"><h3>🛡 Победы в арене</h3>
@@ -5523,7 +5751,7 @@ async function buyMarket(docId){
       tx.set(mRef,{status:"sold",buyer,at:Date.now()},{merge:true});
     });
     // транзакция прошла — синхронизируем локально (покупатель)
-    S.credits-=m.price;
+    changeCredits(-m.price,"Покупка на рынке");
     if(m.type==="player"){
       // карту добавляем в клуб
       const pid=m.pid||m.item;
@@ -5759,9 +5987,9 @@ function spawnSecretSnow(){
   s.style.left=(4+Math.random()*92)+"vw";       // случайное место по горизонтали
   s.style.top=(-6+Math.random()*40)+"vh";        // случайное место по вертикали
   s.style.fontSize="26px";
-  s.style.opacity="0.6";
-  s.style.color="#dbeafe";
-  s.style.textShadow="0 0 10px rgba(207,245,255,.35), 0 0 20px rgba(125,211,252,.22)";
+  s.style.opacity="0.8";
+  s.style.color="#e8f4ff";
+  s.style.textShadow="0 0 12px rgba(207,245,255,.55), 0 0 24px rgba(125,211,252,.40), 0 0 36px rgba(125,211,252,.25)";
   s.style.animationDuration="30s";
   s.style.animationDelay=(-1.2)+"s";
   s.addEventListener("click",function(ev){ ev.stopPropagation(); openDecoPanel(); });
