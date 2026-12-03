@@ -3204,8 +3204,15 @@ function startSimTick(){
 /* called by page to advance; render text feed */
 function simRenderInto(){
   // современная лента событий с иконками
+  // Оптимизация: тяжёлую перестройку DOM ленты делаем только когда реально
+  // добавились/изменились события, иначе каждый тик (120мс) пересоздавал бы
+  // весь список и тормозил трансляцию. Счётчик длины позволяет это отследить.
   const v=el("simEvents");
-  if(v) v.innerHTML=sim.events.slice(0,14).map((e,i,a)=>simEvHTML(e,i,a)).join("");
+  const evLen=sim.events.length;
+  if(v && (evLen!==(sim._evLen||-1))){
+    v.innerHTML=sim.events.slice(0,14).map((e,i,a)=>simEvHTML(e,i,a)).join("");
+    sim._evLen=evLen;
+  }
   // часы
   const mins=Math.min(120,Math.floor(sim.gameMin));
   const clock=el("simClock"); if(clock) clock.textContent=String(mins).padStart(2,"0")+"′"+(sim.overtime?"+":"");
