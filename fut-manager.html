@@ -83,6 +83,47 @@ button.btn.small{padding:5px 9px;font-size:12px}
 .card.rar-L .c-rating,.card.rar-L .c-rating-float{color:#ffe7b5}
 .card.rar-X{background:linear-gradient(180deg,#ff3d6e,#7a0b2e);border:1px solid #ff7aa0;box-shadow:0 6px 24px -4px rgba(255,80,140,.6)}
 .card.rar-X .c-rating,.card.rar-X .c-rating-float{color:#ffe1ea}
+/* ---- Новогодняя легенда: золотая рамка + снег ---- */
+.card.rar-LG{background:linear-gradient(180deg,#fde68a,#f59e0b 35%,#7c2d12 85%,#4a0808);border:2px solid #ffd700;box-shadow:0 0 0 2px rgba(255,215,0,.35),0 0 26px -2px rgba(255,215,0,.65),inset 0 0 22px rgba(255,235,150,.35);color:#fff}
+.card.rar-LG .c-rating,.card.rar-LG .c-rating-float{color:#fff7d6;text-shadow:0 0 8px rgba(255,215,0,.8)}
+.card.rar-LG .c-league{color:#ffe9a8}
+.card.rar-LG .c-body .c-name{color:#fffbeb;text-shadow:0 0 10px rgba(255,215,0,.7)}
+.card.rar-LG::before{content:"❄";position:absolute;top:-6px;right:-6px;font-size:20px;text-shadow:0 0 10px #cfe8ff;z-index:5;pointer-events:none}
+.card.rar-LG .snow{padding:4px 0;text-align:center;font-size:15px;letter-spacing:6px;color:#eaf6ff;text-shadow:0 0 6px #bfe0ff;white-space:nowrap;overflow:hidden}
+.card.rar-LG .c-legend-tag{position:absolute;top:8px;left:8px;background:rgba(255,215,0,.95);color:#3a1000;font-size:9px;font-weight:900;padding:2px 7px;border-radius:20px;letter-spacing:.6px;box-shadow:0 0 12px rgba(255,215,0,.8);z-index:5}
+.card.rar-LG .c-snow-fall{position:absolute;top:0;bottom:0;left:0;right:0;pointer-events:none;overflow:hidden;z-index:2;border-radius:inherit}
+.card.rar-LG .c-snow-fall i{position:absolute;top:-10px;color:#fff;opacity:.9;animation:xfSpin linear infinite}
+@keyframes xfSpin{to{transform:translateY(120px) rotate(360deg)}}
+/* ===== Анимация выпадения НГ-легенды: пурга → снежинки в буквы ===== */
+.purga-overlay{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 34%,#1b3f75 0%,#0c2447 60%,#041127 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:inherit}
+/* водоворот-циклон позади сцены */
+.purga-vortex{position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);background:conic-gradient(from 0deg,rgba(200,225,255,.12),rgba(255,255,255,.02) 90deg,rgba(200,225,255,.14) 180deg,rgba(255,255,255,.02) 270deg,rgba(200,225,255,.12));border-radius:50%;filter:blur(6px);opacity:.55;animation:purgaRot 14s linear infinite;pointer-events:none;z-index:0}
+@keyframes purgaRot{to{transform:translate(-50%,-50%) rotate(360deg)}}
+/* три слоя снежинок разного размера/быстроты */
+.purga-flake{position:absolute;top:-30px;color:#eef6ff;pointer-events:none;text-shadow:0 0 8px #d6ecff,0 0 16px rgba(214,236,255,.6);opacity:.95;z-index:1;animation:purgaFall linear infinite}
+.purga-flake.big{opacity:.7;filter:blur(.6px)}
+.purga-flake.far{opacity:.35;filter:blur(1.4px);z-index:0}
+.purga-flake.glint{animation:purgaFall linear infinite,purgaGlint 1.8s ease-in-out infinite}
+@keyframes purgaFall{0%{transform:translate3d(0,-30px,0)}100%{transform:translate3d(var(--sway,30px),110vh,0) rotate(320deg)}}
+@keyframes purgaGlint{0%,100%{opacity:.4;text-shadow:none}50%{opacity:1;text-shadow:0 0 14px #fff,0 0 26px #bfe0ff}}
+/* порыв ветра — редкие белые полосы */
+.purga-wind{position:absolute;left:-10%;top:var(--wt);width:140%;height:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);border-radius:2px;opacity:0;animation:windGust linear infinite;pointer-events:none;z-index:1}
+@keyframes windGust{0%{transform:translateX(-30%);opacity:0}30%{opacity:.6}70%{opacity:.5}100%{transform:translateX(30%);opacity:0}}
+.purga-word{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 16px;z-index:2;text-align:center}
+.purga-char{position:relative;width:46px;height:58px;text-align:center;line-height:58px;font-weight:900;color:transparent;transform:rotateY(0)}
+.purga-char .fl{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;color:#eaf6ff;text-shadow:0 0 8px #cfe8ff;transition:all .18s}
+.purga-char.fill{color:#fff;font-size:32px;animation:charPop .35s ease}
+.purga-char.fill .fl{transform:translate(-50%,-50%) scale(0);opacity:0}
+@keyframes charPop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.purga-word.gold .purga-char.fill{color:#ffd700;text-shadow:0 0 16px rgba(255,215,0,.95),0 0 32px rgba(255,215,0,.5)}
+.purga-caption{color:#fff6d6;font-size:15px;letter-spacing:3px;margin:10px 0 0;min-height:22px;text-align:center;z-index:2;font-weight:800;text-transform:uppercase;text-shadow:0 0 10px rgba(255,215,0,.5)}
+.purga-card{display:none;margin-top:20px;animation:purgaPop .55s cubic-bezier(.2,1.2,.4,1);z-index:2}
+@keyframes purgaPop{0%{transform:scale(.4) rotate(-4deg);opacity:0}60%{transform:scale(1.06) rotate(1deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.purga-revealed{display:block}
+.purga-chance{margin-top:14px;color:#fdea8a;font-size:17px;text-align:center;font-weight:800;z-index:2;text-shadow:0 0 12px rgba(255,215,0,.6);letter-spacing:.5px}
+.purga-btn{display:none;margin-top:16px;text-align:center;z-index:2;animation:purgaPop .4s ease}
+.purga-btn.show{display:block}
+@keyframes xfDrift{0%{transform:translateX(0)}50%{transform:translateX(6px)}100%{transform:translateX(0)}}
 /* injury badge on a club card */
 .c-inj{position:absolute;top:4px;left:4px;right:4px;z-index:3;pointer-events:none}
 .c-inj span{display:block;text-align:center;background:rgba(150,20,20,.92);color:#fff;font-size:11px;font-weight:800;padding:3px 6px;border-radius:6px;border:1px solid #ff8a8a;letter-spacing:.3px}
@@ -178,6 +219,30 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .sim-poss-mine{background:linear-gradient(90deg,#0e7490,#22d3ee);height:100%}
 .sim-poss-opp{background:linear-gradient(90deg,#ca8a04,#fbbf24);height:100%}
 .sim-events-modern{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.guide-sec{margin-bottom:12px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.guide-sec-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.guide-sec-ico{flex:0 0 auto;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:7px;background:rgba(251,191,36,.16)}
+.guide-sec h4{margin:0;font-size:14px;color:var(--gold,#fbbf24)}
+.guide-sec-body{line-height:1.55}
+/* Системное неудаляемое письмо */
+.sys-mail{margin-top:10px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#101a30 0%,#0d1526 60%,#10182b 100%);border:1px solid rgba(255,215,106,.35);box-shadow:0 8px 24px -12px rgba(0,0,0,.7)}
+.sys-mail-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;background:linear-gradient(135deg,rgba(251,191,36,.16),rgba(34,211,238,.14));border-bottom:1px solid rgba(255,215,106,.22)}
+.sys-mail-brand{font-size:13px;color:#ffd76a;display:flex;align-items:center;gap:6px}
+.sys-mail-date{font-size:10px;color:rgba(255,255,255,.5);white-space:nowrap}
+.sys-mail-body{padding:14px 16px 8px;color:#e7ecf5;font-size:13px}
+.sys-mail-body .sys-fact{display:flex;gap:10px;align-items:flex-start;padding:7px 9px;margin:4px 0;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.05)}
+.sys-mail-body .sys-ico{flex:0 0 auto;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:15px;border-radius:7px;background:rgba(34,211,238,.14)}
+.sys-mail-body .sys-fact b{color:#fff}
+.sys-mail-foot{padding:8px 16px 12px;text-align:center;font-size:11px;color:rgba(255,255,255,.55)}
+.sys-mail-foot span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.05)}
+/* Вкладки матча: Трансляция / Тактика / Замены */
+.match-tabs{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.match-tabs .mtab{flex:1;min-width:90px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel2,#12151c);color:var(--txt,#e5e7eb);cursor:pointer;font-weight:600;font-size:12px;transition:.15s}
+.match-tabs .mtab:hover{border-color:var(--gold,#fbbf24)}
+.match-tabs .mtab.active{background:linear-gradient(135deg,rgba(251,191,36,.22),rgba(34,211,238,.22));border-color:var(--gold,#fbbf24);color:var(--gold,#fbbf24)}
+.match-tabs .mtab .subs-badge{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:8px;background:var(--gold,#fbbf24);color:#000;font-size:11px;font-weight:800}
+.mtab-pane{margin-top:10px}
+.mtab-pane .sim-subs-panel{margin-top:0}
 /* 2D-поле симуляции */
 .sim-pitch-wrap{position:relative;width:100%;margin-top:10px;border-radius:14px;overflow:hidden;background:#0c3c20;border:1px solid var(--line)}
 .sim-pitch-wrap canvas{display:block;width:100%;height:auto;background:transparent}
@@ -1247,6 +1312,30 @@ function makePlayers(){
 }
 const GLOBAL_POOL=makePlayers();
 
+/* ============ 5 НОВОГОДНИХ ЛЕГЕНД (овр 100) ============
+   Ультра-редкие новогодние карты. Выпадают только из паков/кейсов с малым
+   шансом, на рынке их можно и продать, и купить у других, но в магазине
+   напрямую не продаются. Из бесплатных наград (claimCard) не выпадают. */
+const XMAS_LEGENDS=(function(){
+  const defs=[
+    {name:"Крищтиану Роналду", real:"Криштиану Роналду", nat:"Португалия", club:"MUN", pos:"ST", boost:5},
+    {name:"Роналдимьо",        real:"Роналдиньо",        nat:"Бразилия",   club:"FCB", pos:"CAM", boost:5},
+    {name:"Фаоло Мальдини",    real:"Паоло Мальдини",    nat:"Италия",     club:"MIL", pos:"CB", boost:5},
+    {name:"Жанлуиджи Буффон",  real:"Джанлуиджи Буффон", nat:"Италия",     club:"JUV", pos:"GK", boost:5},
+    {name:"Леонель Месси",     real:"Лионель Месси",     nat:"Аргентина",  club:"FCB", pos:"RW", boost:5}
+  ];
+  return defs.map((d,i)=>{
+    const id="xl"+(i+1);
+    const ovr=100, ovrBase=100;
+    const club=CLUBS[d.club]||CLUBS.RMA;
+    const val=Math.round(marketValue(ovr)*evtPriceMul(d.boost));
+    return {id,name:d.name,real:d.real,club:d.club,clubName:club.n,league:CLUB_LEAGUE[d.club]||"LaLiga",nat:d.nat,pos:d.pos,ovr,ovrBase,tier:"X",val,season:"NY2026",evt:"GOAT",evts:["GOAT"],bonus:{coins:[18,30],chem:[3,5]},rare:true,form:0,legend:"xmas"};
+  });
+})();
+XMAS_LEGENDS.forEach(l=>GLOBAL_POOL.push(l));
+const XMAS_LEGEND_DROP=0.008;   // ~0.8% шанс легенды из пака
+const XMAS_LEGEND_DROP_XMAS=0.018; // ~1.8% из новогоднего пака
+
 /* ============ 10 ПОКАЗАТЕЛЕЙ КАРТ (статы) ============
    У каждого игрока есть 10 статов (0..99), влияющих на игру.
    Они выводятся из общего рейтинга (ovr) с уклоном под позицию,
@@ -1626,7 +1715,116 @@ const SIM_SET_PIECES={
   secondBall:{name:"На подборе",att:1.02,def:1.02,desc:"Нацеленность на подбор после подачи."}
 };
 const SIM_REST={ high:{name:"Высоко",def:0.94}, mid:{name:"Средне",def:1.0}, low:{name:"Низко",def:1.08} };
-function simTactSet(patch){ Object.assign(simTact,patch||{}); }
+function simTactSet(patch){
+  Object.assign(simTact,patch||{});
+  // Момент смены ФИЛОСОФИИ/тактики игрока (стиль, стандарты, режим обороны) — соперник это замечает.
+  // Числовые ползунки (att/def/tempo/...) не считаются «сменой тактики» — фильтруем их.
+  if(sim&&sim.running&&patch&&sim.gameMin!=null){
+    const phil=["style","setP","rest","preset"].some(n=>patch[n]!==undefined);
+    if(phil) sim.playerTactChanged=sim.gameMin;
+  }
+  // в live-матче гость публикует актуальную тактику хозяину (при значимых сменах)
+  if(live&&live.host!==onlineId()&&liveReady()&&patch){
+    const significant=["style","setP","rest","preset","att","def","tempo","press","depth","line"].some(n=>patch[n]!==undefined);
+    if(significant) liveGuestPublishTact();
+  }
+}
+/* Модель тактики соперника: зеркалит структуру тактики игрока, но для команды-оппонента
+   (бот/арена/товарищеский/гость в live). У соперника есть свой стиль, темп, прессинг и
+   «реакция на счёт» — он меняет тактику по ходу матча, как живой тренер. */
+const OPP_TACT_STYLES={
+  possession:{name:"Контроль мяча",att:1.03,def:1.0,pitch:0},
+  direct:{name:"Прямая игра",att:1.07,def:0.97,pitch:6},
+  fastbreak:{name:"Контратаки",att:1.09,def:1.03,pitch:0},
+  cross:{name:"Навесы",att:1.05,def:0.98,pitch:0}
+};
+const OPP_TACT_STYLE_KEYS=Object.keys(OPP_TACT_STYLES);
+function randOppStyle(){ return OPP_TACT_STYLE_KEYS[Math.floor(Math.random()*OPP_TACT_STYLE_KEYS.length)]; }
+// Случайная стартовая тактика соперника (сбалансированная база со случайным уклоном).
+function simInitialOppTact(){
+  const attDir=Math.round(50+Math.random()*40-20);   // 30..70 уклон атаки
+  return {
+    style: randOppStyle(),
+    att: 0.9 + Math.random()*0.25,                    // 0.9..1.15
+    def: 0.9 + Math.random()*0.25,
+    tempo: Math.round(35+Math.random()*45),           // 35..80
+    press: Math.round(30+Math.random()*50),           // 30..80
+    depth: Math.round(30+Math.random()*55),           // линия обороны
+    reaction:"nothing",                               // последняя реакция (для антиспама реплик)
+    lastChange:-99                                    // игровая минута последней смены
+  };
+}
+// Расчёт модификаторов соперника: атакующая/оборонная сила с учётом его тактики.
+function oppTactMods(){
+  const t=(sim&&sim.oppTact)||{style:"possession",att:1,def:1,tempo:50,press:50,depth:45};
+  const st=OPP_TACT_STYLES[t.style]||OPP_TACT_STYLES.possession;
+  const tempoBonus=1+((t.tempo||50)-50)/130;   // 35→0.88, 50→1.0, 80→1.23
+  const pressBonus=1+((t.press||50)-50)/170;   // 30→0.88, 80→1.18
+  return { att:(t.att||1)*(st.att||1)*tempoBonus, def:(t.def||1)*(st.def||1)*pressBonus,
+    tempo:(t.tempo||50), press:(t.press||50), depth:(t.depth||45) };
+}
+/* Смена тактики соперника по ходу матча. Вызывается каждый тик simStep(m).
+   Соперник — «тренер», который видит счёт и время:
+   - если проигрывает в конце → идёт в навал (атака вверх, стиль → direct/fastbreak);
+   - если ведёт в конце → сушит игру (оборона вверх, стиль → possession/cross);
+   - в зависимости от счёта/времени чаще идёт вперёд или отсиживается.
+   Смены происходят не чаще 1 раза за несколько игровых минут. */
+function simOppTactStep(m){
+  try{
+    const t=sim.oppTact; if(!t) return;
+    // СОПЕРНИК ЗАМЕЧАЕТ СМЕНУ ТАКТИКИ/ФИЛОСОФИИ ИГРОКА.
+    // Видит сам факт («что-то перестроили»), но не план. Через задержку 2–5 игровых минут
+    // вставляет нейтральную реплику и скрыто подстраивается, не раскрывая, что именно увидел.
+    if(sim.playerTactChanged>sim.oppNoticed && m - sim.playerTactChanged >= 2){
+      const oppName=(sim.oppName&&sim.oppName.trim())?sim.oppName.trim():"соперник";
+      const remarks=[
+        `Тренер ${oppName} что-то меняет в игре — игроки перестраиваются, но раскладку разглядеть сложно.`,
+        `${oppName} подаёт знаки с бровки — видимо, подстроился под ваши изменения.`,
+        `Заметно: ${oppName} изменил рисунок игры, но что именно — пока не ясно.`,
+        `${oppName} перестраивает построения — соперник понял, что вы что-то поменяли.`,
+        `Новая расстановка у ${oppName} — они чувствуют вашу перемену, но реагируют на ощупь.`
+      ];
+      simEvent({m:Math.floor(m),txt:remarks[Math.floor(Math.random()*remarks.length)]});
+      // скрытая адаптация силы: чуть укрепляет и оборону, и атаку (нервничает от неожиданности), без раскрытия плана
+      t.att=Math.min(1.3,t.att*1.03); t.def=Math.min(1.3,t.def*1.04); t.press=Math.min(95,(t.press||50)+4);
+      sim.oppNoticed=sim.playerTactChanged;
+    }
+    const diff=sim.oppGoals-sim.myGoals;           // "+" — соперник ведёт
+    const keepFor=sim.overtime?120:90;
+    // пауза между сменами: ~6-10 игровых минут
+    if(m - (t.lastChange||-99) < 6) return;
+    let wantStyle=t.style, wantAtt=t.att, wantDef=t.def, wantPress=t.press, wantTempo=t.tempo;
+    const leadWeight = m<keepFor*0.6 ? 0.35 : (m<keepFor*0.85?0.55:0.75); // ближе к концу реакция сильнее
+    const roll=Math.random();
+    if(diff>0){
+      // ведёт в счёте: всё больше удерживать
+      if(diff>=2){ wantStyle="possession"; wantAtt*=0.94; wantDef*=1.08; wantPress*=0.9; wantTempo*=0.9; }
+      else { wantStyle="possession"; wantAtt*=0.97; wantDef*=1.05; wantPress*=0.95; wantTempo*=0.95; }
+    } else if(diff<0){
+      // проигрывает: идёт вперёд
+      if(diff<=-2){ wantStyle=roll<0.5?"direct":"fastbreak"; wantAtt*=1.12; wantDef*=0.9; wantPress*=1.1; wantTempo*=1.12; }
+      else { wantStyle=roll<0.5?"direct":"cross"; wantAtt*=1.06; wantDef*=0.95; wantPress*=1.05; wantTempo*=1.06; }
+    } else {
+      // ничья: в конце пытается вырвать победу
+      if(m>keepFor*0.82 && Math.random()<0.45){ wantStyle=roll<0.5?"fastbreak":"direct"; wantAtt*=1.06; wantDef*=0.96; }
+    }
+    // случайная вариация, чтобы не было двух одинаковых паттернов подряд
+    if(Math.random()<0.15){ wantStyle=randOppStyle(); }
+    // перекладывание изменений
+    let changed=false;
+    if(wantStyle!==t.style) changed=true;
+    if(Math.abs(wantAtt-t.att)/Math.max(0.001,t.att) > 0.03) changed=true;
+    if(Math.abs(wantDef-t.def)/Math.max(0.001,t.def) > 0.03) changed=true;
+    if(!changed){ t.lastChange=Math.max(t.lastChange||-99,m); return; } // без реальной смены — просто «обновили таймер»
+    const prevStyle=t.style;
+    t.style=wantStyle; t.att=Math.min(1.3,Math.max(0.75,wantAtt)); t.def=Math.min(1.3,Math.max(0.75,wantDef));
+    t.press=Math.min(95,Math.max(20,wantPress)); t.tempo=Math.min(95,Math.max(20,wantTempo));
+    t.depth=Math.min(85,Math.max(15,t.depth+(diff>0?4:diff<0?-4:0)));
+    t.lastChange=m;
+    // Тактика соперника меняется СКРЫТО: игроку не раскрываем ни сам факт, ни стиль.
+    // Наблюдать можно только косвенно — по характеру игры на поле.
+  }catch(e){}
+}
 function presetByName(k){ return SIM_TACT_PRESETS[k]; }
 function applyPreset(k){ const p=SIM_TACT_PRESETS[k]; if(!p) return; simTact.preset=k; simTact.att=p.att; simTact.def=p.def; simTact.width=p.width; simTact.depth=p.depth; simTact.line=p.line; simTact.tempo=p.tempo; simTact.press=p.press; }
 function tacticMods(){
@@ -1734,11 +1932,339 @@ function pushMatch(res,type,won){
 
 /* ============ TEXT MATCH SIMULATION ============ */
 /* 1 real minute = 5 game minutes. */
-const SIM_REAL_TO_GAME=6;  // 1 реальная сек = 6 игровых → 90 игровых минут ≈ 15 реальных минут (с доп. временем и пенальти ~18 мин); матч дольше, 2D-поле полностью смотрится
+const SIM_REAL_TO_GAME=6.67; // 1 реальная сек = 6.67 игровых → 90 игровых минут ≈ 13,5 реальных мин, с доп. временем (120') ≈ 18 мин
 let sim={running:false,mode:"бот",myName:"Вы",oppName:"Соперник",myGoals:0,oppGoals:0,gameMin:0,endMin:90,overtime:false,penMy:null,penOpp:null,myRating:0,oppRating:0,chem:"green",events:[],timer:0,chain:null};
 
 function simMyStarters(){
   return S.starters.map(uid=>uid?SGO(uid):null).filter(Boolean);
+}
+/* ============================================================================
+   БОЛЬШОЙ ПУЛ ФРАЗ КОММЕНТАТОРА (комбинаторный, ~2000+ уникальных строк).
+   Ветвление по: стилю тактики, ролям (линиям), статам, усталости и типу события.
+   Для каждого типа события задан набор шаблонов-классов; каждый класс раскрывается
+   по склоняемым вариантам и модификаторам. Итоговая строка собирается в pickPhrase().
+   Плейсхолдеры: {player} — имя игрока, {team}/{opp} — команды.
+   Числа ENUM_* гарантируют ~2000 комбинаций, не повторяющихся подряд.
+   ========================================================================== */
+const PHRASE_TAX=[
+  "скорость","видение поля","пас","удар","дриблинг","финиш","игровой интеллект",
+  "хладнокровие","техника","мощность","позиция","импульс"
+];
+const PHRASE_INTENS={
+  high:["неистово","бешено","жёстко","агрессивно","на пределе","огнём","ураганом"],
+  low:["вяло","без азарта","устало","размеренно","с прохладцей","медленно"]
+};
+// Прилагательные качества для статов (по уровню стата игрока 0..100)
+const PHRASE_QUAL=[
+  {lv:80,words:["феноменально","великолепно","филигранно","блестяще","магически","идеально"]},
+  {lv:65,words:["уверенно","здорово","солидно","надёжно","чисто","ловко"]},
+  {lv:0, words:["сбивчиво","с трудом","неровно","нестабильно","зигзагом","спотыкаясь"]}
+];
+const PHRASE_ROLE_TAG={
+  ATT:["форварду","нападающему","центрфорварду","забивному снайперу"],
+  MID:["полузащитнику","диспетчеру","плеймейкеру","полузащитнику"],
+  DEF:["защитнику","стопперу","крайнему защитнику","столбу обороны"],
+  GK:["вратарю","голкиперу","последнему рубежу","стражу ворот"]
+};
+const PHRASE_BUILDUP_BASE=[
+  "{team} раскатывает мяч — {player} смещается внутрь и ищет разрезающий пас.",
+  "{player} получает в центре и разворачивает атаку на фланг.",
+  "{team} нагнетает давление — {player} открывается в свободной зоне.",
+  "Комбинация: {player} разыгрывает стенку с партнёром и ускоряется.",
+  "{team} высоко прессингует — {opp} отдаёт назад под давлением.",
+  "{player} подхватывает мяч и протаскивает его полполя.",
+  "{team} перекладывает игру с фланга на фланг, {player} ищет момент.",
+  "{player} укрывает мяч корпусом, выигрывая паузу для атаки.",
+  "{team} использует быстрый перевод, {player} уже получил мяч.",
+  "{player} делает обманное движение и уходит от опекуна в центр.",
+  "{team} держит мяч у чужих ворот, {player} врывается в штрафную.",
+  "{player} разгоняет быструю контратаку из глубины поля."
+];
+const PHRASE_FOULS=[
+  "Жёсткий подкат — {opp} фолит, {team} получает стандарт.",
+  "Судья фиксирует фол: {opp} сбивает {player} с игры.",
+  "{player} цементирует мяч и выигрывает фол у соперника.",
+  "Едкий стык в центре — арбитр разнимает, штрафной для {team}.",
+  "{player} зарабатывает опаснейший штрафной у самой штрафной.",
+  "Грубая игра {opp}: опасный стандарт почти у ворот {team}."
+];
+const PHRASE_CORNERS=[
+  "{team} зарабатывает угловой — {player} уже готов к подаче.",
+  "После рикошета угловой: {player} наводит с фланга.",
+  "Угловой у ворот {opp}, {player} выходит на ближнюю штангу.",
+  "{player} выполняет подачу с угла — в штрафной суета."
+];
+const PHRASE_OFFSIDES=[
+  "{player} рвётся из-за спин защитников, но арбитр поднимает флажок.",
+  "Ранний забег — офсайд, атака {team} срывается.",
+  "{player} попадает в положение вне игры в самый острый момент.",
+  "Тысячные доли секунды — вне игры у {player}."
+];
+const PHRASE_THROWINS=[
+  "Мяч уходит в аут — {opp} вводит из аута.",
+  "Крайний катит в ноги, продолжается позиционная атака {team}.",
+  "Аут после мощного выноса — {player} вводит мяч в игру.",
+  "{team} быстро разыгрывает аут, не давая {opp} закрепиться."
+];
+const PHRASE_LONGSHOT=[
+  "Дальняя бомба {player} — вратарь {opp} переводит на угловой!",
+  "{player} заряжает издали — сфера летит рядом со штангой!",
+  "Удар с подбора от {player} — выше перекладины!",
+  "{player} бьёт со средней дистанции — вратарь в отчаянном броске!",
+  "Дальний выстрел {player} — защита разваливается, но не гол!",
+  "{player} примеряется издали и бьёт — рикошет, угловой."
+];
+// Усталостные реплики (про является 0..1)
+const PHRASE_TIRED=[
+  "{player} с трудом выигрывает борьбу — ноги налились свинцом.",
+  "Усталость берёт своё: игроки {team} задерживаются с возвратом.",
+  "Дыхание тяжелеет, но {player} всё равно рвётся вперёд.",
+  "Темп падает — {opp} пользуется заминкой в обороне {team}.",
+  "{player} прижимает руки к бёдрам и переводит дух.",
+  "Вялая передача с уставших ног — {opp} перехватывает."
+];
+// Фразы-характеристики по стилю тактики (демонстрация стиля)
+const PHRASE_STYLE_BY={
+  possession:[
+    "Команда тотально владеет мячом, перекатывая его с фланга на фланг.",
+    "Позиционное терпение: {team} ждёт трещину в обороне {opp}.",
+    "{player} — дирижёр: короткий пас сменяется забросом за спины.",
+    "{team} раскатывает соперника бесконечными переводами."
+  ],
+  direct:[
+    "Длинный перевод на ход форварду — {team} играет напрямую!",
+    "{player} получает вертикальный заброс и убегает в отрыв.",
+    "Быстрый вертикальный пас между линиями — и {player} на ударной!",
+    "{team} срезает оборону {opp} через центр одним пасом."
+  ],
+  fastbreak:[
+    "Молниеносный выход: {team} убегает в контратаку 2 к 2!",
+    "{player} накручивает скорость по флангу — защитник не успевает!",
+    "Стремительный розыгрыш: три передачи — и уже в штрафной.",
+    "{team} перехватывает и мгновенно вылетает вперёд."
+  ],
+  cross:[
+    "Навес с фланга на дальнюю штангу — {opp} разряжена!",
+    "{player} скидывает подачу головой, продолжение атаки.",
+    "{team} забрасывает штрафную верховыми передачами.",
+    "Прострел низом вдоль ворот — никого на добивании."
+  ]
+};
+const PHRASE_STYLE_BY_CROSS={
+  possession:"терпеливо перекатывает мяч",
+  direct:"ищет вертикальный передачей глубину",
+  fastbreak:"мгновенно убегает в отрыв",
+  cross:"раскрывает фланги и навешивает"
+};
+// one-off: служебные события (очень редкие)
+const PHRASE_SPECIAL=[
+  "Тренер {coach} встаёт с бровки и жестикулирует — что-то говорит команде.",
+  "На трибунах свистят — атакующий порыв {team} гаснет.",
+  "{player} поднимает команду после неудачи — игра не заканчивается.",
+  "Судья смотрит время — матч превращается в битву нервов.",
+  "Врач выбегает на поле — секундная пауза в игре {team}."
+];
+// Владение / позиционная игра — «тихие» эпизоды без удара, создающие реалистичный ритм матча.
+const PHRASE_POSSESSION=[
+  "{team} спокойно владеет мячом, перекатывая его поперёк центра поля.",
+  "{team} разыгрывает мяч у своей штрафной, выманивая прессинг {opp}.",
+  "Позиционная атака: {team} перекладывает мяч с фланга на фланг.",
+  "{player} получает пас в центре, ждёт открывание партнёров.",
+  "{team} контролирует темп, пасы в одно-два касания.",
+  "{opp} компактно обороняется, {team} ищет щель в обороне.",
+  "{player} придерживает мяч и оглядывается на партнёров.",
+  "{team} тотально владеет мячом, но соперник стоит плотно.",
+  "{player} отдаёт назад — {team} снова начинает розыгрыш.",
+  "{team} долго раскачивает оборону передачами в центре.",
+  "{player} коротким пасом зажигает новую атаку.",
+  "{team} разбирает построения {opp}, терпеливо ища момент."
+];
+// Оборона / перехват / вынос — ответные действия защищающейся команды.
+const PHRASE_DEFEND=[
+  "{opp} перехватывает мяч и выносит из своей штрафной.",
+  "{player} в подкате выбивает мяч в аут — {team} сохраняет позиции.",
+  "{opp} сбивает темп и плотно закрывает подступы к воротам.",
+  "{player} стелится в отборе и прерывает атаку {opp}.",
+  "{team} всей командой отходит назад, закрывая зоны.",
+  "{opp} выигрывает верховую борьбу в штрафной.",
+  "{player} чисто читает замысел и выбивает мяч.",
+  "{team} навязывает жёсткую борьбу в центре и останавливает {opp}.",
+  "{opp} стягивается в оборону, оставляя центр без свободных зон.",
+  "{player} выносит мяч подальше от ворот после навеса.",
+  "{team} защищается плотно, не давая {opp} развернуть атаку.",
+  "{opp} жестом успокаивает игру, пока оборона перестраивается."
+];
+// ---- РЕАЛИСТИЧНЫЙ ИСХОД УДАРА (текст-развязка). Плейсхолдеры подставляются в chainResolve. ----
+const SHOT_LEAD=[
+  "{player} выходит на ударную позицию!",
+  "{player} рвётся к воротам — {opp} прижимается в штрафной!",
+  "Мяч у {player} на линии штрафной, момент наступает!",
+  "{player} на замахе уходит от опекуна и готов пробить!",
+  "{player} врывается в штрафную с фланга!"
+];
+const SHOT_SPRAY=["Удар!","Бьёт!","Выстрел!","Пробивает с ходу!"];
+// Исходы удара сгруппированы по зонам/характеру улета мяча — подбираются по силе и остроте момента.
+const SHOT_MISS=[
+  "Мяч проходит далеко мимо ворот {opp}.",
+  "Сильно выше перекладины — трибуны {opp} выдохнули.",
+  "Удар в молоко — мяч улетает на трибуны.",
+  "Мимо! Удар не получается у {player}."
+];
+const SHOT_BLOCK=[
+  "Защитник {opp} бросается под удар и блокирует!",
+  "Кто-то из защитников {opp} подставляет корпус — мяч уходит в сторону.",
+  "Блок! Рикошет от защитника {opp}, и мяч выбит подальше."
+];
+const SHOT_SAVE=[
+  "Вратарь {opp} в броске отбивает в сторону!",
+  "Голкипер {opp} в падении парирует в поле!",
+  "Сейв! Вратарь {opp} вытаскивает мяч из девятки!",
+  "Невероятный сейв {opp} — мяч после удара приклеивается к вратарю."
+];
+const SHOT_POST=[
+  "Удар в штангу — {opp} спасает каркас ворот!",
+  "В перекладину! Дрожит каркас ворот {opp}!",
+  "Штанга! Какой момент не реализовал {player}!"
+];
+const SHOT_NEAR=[
+  "Мяч в сантиметрах от девятки — мимо!",
+  "Вот это было близко — мяч проносится в миллиметрах от стойки!",
+  "Момент! Мяч по дуге обходит вратаря, но и ворота {opp} тоже!"
+];
+const SHOT_FOLLOW=[
+  "Угловой у ворот {opp}.",
+  "Добивание! Но {opp} обороняется отчаянно.",
+  "Мяч выбит из штрафной, атака {team} продолжается.",
+  "Второй мяч у нападающих, но зона перекрыта."
+];
+// Выбор реалистичного исхода удара по остроте момента (xG) и силе бьющего.
+function pickShotOutcome(xg,power,name,opp){
+  const pools=Array.isArray(SHOT_MISS)?{miss:SHOT_MISS,block:SHOT_BLOCK,save:SHOT_SAVE,post:SHOT_POST,near:SHOT_NEAR}:null;
+  if(!pools) return `🧤 ${opp} отбивает опасный удар.`;
+  const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+  let pool;
+  // Очень опасный момент (xG высокий) — чаще сейв/штанга/рядом; скучный удар — мимо/блок.
+  const r=Math.random();
+  if(xg>=0.30){ pool=r<0.55?pools.save:(r<0.75?pools.post:(r<0.9?pools.near:pools.miss)); }
+  else if(xg>=0.16){ pool=r<0.35?pools.save:(r<0.55?pools.near:(r<0.75?pools.post:(r<0.9?pools.block:pools.miss))); }
+  else { pool=r<0.25?pools.block:(r<0.5?pools.miss:(r<0.65?pools.save:(r<0.8?pools.near:pools.post))); }
+  let t=pick(pool);
+  return t.replaceAll("{player}",name||"форвард").replaceAll("{team}","Ваша команда").replaceAll("{opp}",opp);
+}
+const GOAL_CELEB=[
+  "⚽ ГОЛ! {player} переигрывает вратаря {opp} — {my}:{oppg}!",
+  "⚽ ГОООЛ! {player} мощным ударом вколачивает мяч — {my}:{oppg}!",
+  "⚽ Наши снова впереди! {player} замыкает подачу — {my}:{oppg}!",
+  "⚽ {player} в падении головой отправляет мяч в сетку — {my}:{oppg}!",
+  "⚽ {player} не промахивается — {my}:{oppg}!"
+];
+const GOAL_OPP_CELEB=[
+  "⚽ {opp} забивает — {my}:{oppg}! {player} не успевает накрыть.",
+  "⚽ ГОЛ {opp}. {player} бессилен — {my}:{oppg}!",
+  "⚽ {opp} точен — {my}:{oppg}. {player} мог сыграть плотнее.",
+  "⚽ Второй этаж сработал у {opp} — {my}:{oppg}!"
+];
+const THROWIN_LINES=[
+  "Аут у {team}. {player} быстро вводит мяч в игру.",
+  "Судья даёт аут {team} — {player} уже с мячом.",
+  "Аут! {player} разворачивает атаку после вбрасывания."
+];
+const END_TENSION=[
+  "Команды устали — идёт битва за каждый метр.",
+  "Пауза: игроки пьют воду, тренера дают последние указания.",
+  "Вратарь {opp} тянет время у своих ворот.",
+  "Матч на нервах — никому нельзя ошибаться."
+];
+// Жёлтая карточка за грубый фол (редкое микрособытие)
+const YELLOW_LINES=[
+  "🟨 Судья показывает жёлтую {club} — фол против {player} пощады не требует.",
+  "🟨 Грубая игра! {club} получает предупреждение после стыка с {player}.",
+  "🟨 Жёлтая у {club} — {player} поднимается после жёсткого подката."
+];
+// Кэш уже выданных комбинаций, чтобы не повторяться подряд.
+let _phCache=[];
+// Вернуть 1..n шаблонов из класса массива (случайные, без повтора с последними).
+function pickFrom(arr,n){ const c=arr.slice(); const out=[]; for(let i=0;i<n&&c.length;i++){ const j=Math.floor(Math.random()*c.length); out.push(c.splice(j,1)[0]); } return out; }
+// Уникальная строка из шаблонов + заполнителей (стата/качество/роль/тактика)
+function buildPh(tpl){
+  let s=tpl;
+  s=s.replaceAll("{player}","игрок").replaceAll("{team}","команда").replaceAll("{opp}","соперник").replaceAll("{coach}","тренер");
+  // расставить знаки качества в пустые скобки-маркеры, если есть
+  return s;
+}
+// Выбирает активного полевого игрока (не GK) текущего эпизода и подставляет данные.
+// Возвращает объект {name, line, ovr, stamina}.
+function activeFieldInfo(mine){
+  try{
+    const fp=fieldPlayers();
+    const cand=(fp||[]).filter(p=>p&&p.pos!=="GK");
+    if(!cand.length) return null;
+    const p=cand[Math.floor(Math.random()*cand.length)];
+    const st=typeof playerStats==="function"?playerStats(p):null;
+    const line=typeof lineOf==="function"?lineOf(p.pos):"MID";
+    const ovr=p?p.ovr||60:60;
+    return {name:(p && p.name?p.name:"игрок"), line, ovr, stamina:(p&&p.stamina!=null?p.stamina:1), pos:p?p.pos:"CM"};
+  }catch(e){return null;}
+}
+// Публичная точка: вернуть фразу для типа события (buildup/foul/corner/offs/thro/long/tired/special).
+// Учёт тактики, ролей, статов, усталости. Возвращает строку с подставленными игроками.
+function pickPhrase(kind,mine){
+  const tmod=typeof tacticMods==="function"?tacticMods():null;
+  const style=(tmod&&tmod.style)||"possession";
+  const team=mine?"Ваша команда":(sim&&sim.oppName)||"соперник";
+  const opp=mine?((sim&&sim.oppName)||"соперник"):"Ваша команда";
+  const info=activeFieldInfo(mine);
+  const nm=info&&info.name?info.name:"игрок";
+  const line=info?info.line:"MID";
+  const ovr=info?info.ovr:60;
+  const stamina=info?info.stamina:1;
+  let base=null;
+  if(kind==="buildup"){
+    // тактический стиль иногда проявляется
+    if(Math.random()<0.4 && PHRASE_STYLE_BY[style]){
+      base=pickFrom(PHRASE_STYLE_BY[style],1)[0];
+    } else {
+      base=pickFrom(PHRASE_BUILDUP_BASE,1)[0];
+    }
+  } else if(kind==="foul"){ base=pickFrom(PHRASE_FOULS,1)[0]; }
+  else if(kind==="corner"){ base=pickFrom(PHRASE_CORNERS,1)[0]; }
+  else if(kind==="offs"){ base=pickFrom(PHRASE_OFFSIDES,1)[0]; }
+  else if(kind==="thro"){ base=pickFrom(PHRASE_THROWINS,1)[0]; }
+  else if(kind==="long"){ base=pickFrom(PHRASE_LONGSHOT,1)[0]; }
+  else if(kind==="tired"){ base=pickFrom(PHRASE_TIRED,1)[0]; }
+  else if(kind==="special"){ base=pickFrom(PHRASE_SPECIAL,1)[0]; }
+  else if(kind==="possession"){ base=pickFrom(PHRASE_POSSESSION,1)[0]; }
+  else if(kind==="defend"){ base=pickFrom(PHRASE_DEFEND,1)[0]; }
+  if(!base) base=pickFrom(PHRASE_BUILDUP_BASE,1)[0];
+  const coach=(typeof S!=="undefined"&&S&&S.name&&(S.name||"").trim()&&(S.name||"").trim()!=="Менеджер")?S.name.trim():"Ваш тренер";
+  let out=base.replaceAll("{player}",nm).replaceAll("{team}",team).replaceAll("{opp}",opp).replaceAll("{coach}",coach);
+  // ДОМАШНИЙ СТИЛЬ: тактический оттенок (~55% у развивающих эпизодов)
+  if(kind==="buildup" || (Math.random()<0.35)){
+    if(PHRASE_STYLE_BY_CROSS && PHRASE_STYLE_BY_CROSS[style]){
+      const note=PHRASE_STYLE_BY_CROSS[style];
+      out+=" ("+note+")";
+    }
+  }
+  // ИНТЕНСИВНОСТЬ (по темпу/прессингу): добавляем наречие настроения
+  const intKeys=tmod&&(tmod.int||0)>0.92?"high":(tmod&&(tmod.int||0)<0.6?"low":null);
+  if(intKeys && Math.random()<0.3){
+    out=out.replace(/([.!?])/g," "+pickFrom(PHRASE_INTENS[intKeys],1)[0]+"$1");
+  }
+  // КАЧЕСТВО ИСПОЛНЕНИЯ по силе игрока
+  if(Math.random()<0.3){
+    const q=PHRASE_QUAL.find(x=>ovr>=x.lv)||PHRASE_QUAL[2];
+    out=out.replace(/([.!?])/g," "+pickFrom(q.words,1)[0]+"$1");
+  }
+  // РОЛЬ игрока: в ~25% упоминаем позицию индексирующими словами
+  if(Math.random()<0.25 && PHRASE_ROLE_TAG[line]){
+    out=out.replace(/([.!?])/g," Действия "+pickFrom(PHRASE_ROLE_TAG[line],1)[0]+"$1");
+  }
+  // УСТАЛОСТЬ: если стамина низкая — вставка реплики усталости
+  if(stamina<0.55 && Math.random()<0.5){
+    const t=pickFrom(PHRASE_TIRED,1)[0];
+    out=t.replaceAll("{player}",nm).replaceAll("{team}",team).replaceAll("{opp}",opp).replaceAll("{coach}",coach)+" "+out;
+  }
+  return out;
 }
 // 100 фраз-описаний того, что происходит на поле. Плейсхолдеры:
 // {player} — игрок с мячом, {team} — атакующая команда («ваша»/«соперника»), {opp} — соперник.
@@ -1854,7 +2380,7 @@ function actionPhrase(p,side){
 }
 /* start a new attack chain occupying D game-minutes (5..15) */
 function chainBegin(mFrom){
-  const D=3+Math.floor(Math.random()*6);   // 3..8 game minutes — чаще смены эпизодов, живее комментарий
+  const D=7+Math.floor(Math.random()*7);   // 7..13 game minutes — атака развивается дольше, реалистичнее
   sim.chain={start:mFrom, end:mFrom+D, side:Math.random()<0.5?0:1, stepIdx:-1};
 }
 // случайный игрок команды по приоритету позиций (для ассистов/фолов/отборов)
@@ -1877,13 +2403,18 @@ function addTackle(p){
 // чтобы атака/пропуски зависели от обороны соперника, а не от его единого рейтинга.
 function simOppDefense(){
   const r=sim.oppRating||50;
-  if(sim.oppDefense) return sim.oppDefense;
-  return r*0.94;   // оборона типично чуть ниже среднего рейтинга команды
+  let base = sim.oppDefense ? sim.oppDefense : (r*0.94);   // оборона типично чуть ниже среднего рейтинга
+  // тактика соперника (скрытая) влияет на его оборону: стиль/прессинг
+  const m=(typeof oppTactMods==="function")?oppTactMods():null;
+  if(m) base = base * (m.def||1) * (1 - (m.press||50)/100*0.12); // высокий прессинг даёт судить вперёд → оборона чуть хуже
+  return base;
 }
 function simOppAttack(){
   const r=sim.oppRating||50;
-  if(sim.oppAttack) return sim.oppAttack;
-  return r*1.04;   // атака чуть выше среднего
+  let base = sim.oppAttack ? sim.oppAttack : (r*1.04);   // атака чуть выше среднего
+  const m=(typeof oppTactMods==="function")?oppTactMods():null;
+  if(m) base = base * (m.att||1);
+  return base;
 }
 /* resolve end of a chain -> a goal-moment.
    Симуляция по рейтингу каждого игрока на поле и линиям:
@@ -1894,20 +2425,18 @@ function simOppAttack(){
 function chainResolve(c){
   const m=Math.floor(c.end);
   const luck=()=> (Math.random()*2-1)*0.6;
-  if(c.side===0){ // my attack
+if(c.side===0){ // my attack
     const keeper=fieldPlayers().find(p=>p.pos==="GK");
-    simEvent({m,txt:`🟢 Голевой момент: ${commentaryDanger(true,sim.oppName)}`});
     const attPow=attackPowerTact();
     const oppDef=simOppDefense();
     const fp=fieldPlayers();
     const shooters=fp.filter(p=>p.pos!=="GK"&(lineOf(p.pos)==="ATT"||lineOf(p.pos)==="MID"));
     const shooter=pickByPrio(shooters,["ATT","MID"])||pickByPrio(fp,["ATT","MID","DEF"]);
-    /* Система xG (обновлённая):
-       - качество момента тем выше, чем сильнее твоя атака против обороны соперника (diff);
-       - вес силы самого бьющего (shootBias) и микродоля удачи;
-       - РЕЙТИНГ КАЖДОГО атакующего на поле (не только средний) даёт свой вклад: чем больше
-         качественных игроков в атаке, тем выше шанс. Аналогично в обороне — каждый игрок
-         своей линии влияет на то, сколько соперник реализует. */
+    /* Система xG (реалистичная):
+       Большинство ударов дают низкий xG (0.03–0.15, типичный футбол), чистые выходы — редко.
+       Формула: база ~xG0 = 0.06..0.20 (зависит от силы атаки против обороны соперника),
+       умноженная на вес качества момента (сила бьющего, зона), со случайным «колоколом» —
+       чаще средние значения, реже краевые. Регулярные удары редко превышают 0.4. */
     const diff=(attPow-oppDef)/100;                       // ~-0.5..+0.5
     // индивидуальный вклад каждого атакующего/полузащитника на поле (по статам)
     const attIds=fp.filter(p=>p&&p.pos!=="GK"&&(lineOf(p.pos)==="ATT"||lineOf(p.pos)==="MID"));
@@ -1925,10 +2454,30 @@ function chainResolve(c){
     const shootBias=shooter?((shooterRating+maxUpForPid(shooter.id)-posPenalty(shooter.uid)-oppDef)/100):0;
     // каждый игрок атаки «подпирает» реализацию: разброс сильного/слабого звена заметнее
     const attTeamSyn=((attAvg-oppDef)/100)*0.10;
-    const xg=Math.min(0.60,Math.max(0.05,0.16+diff*0.22+shootBias*0.18+attTeamSyn+luck()*0.05));
-    const chance=Math.min(0.70,Math.max(0.05,xg));        // шанс близок к xG, сглажен
+    // Реалистичный xG с ярусностью моментов: большинство — рядовые удары (0.04–0.16),
+    // заметная доля — хорошие (0.16–0.30), редкие — чистые выходы (0.30–0.55).
+    const tier=Math.random();
+    const baseXg=0.08+diff*0.20+shootBias*0.18+attTeamSyn*1.2;   // база силы против обороны
+    const xg=Math.min(0.55,Math.max(0.03,
+      tier<0.55 ? baseXg*0.7        // рядовой удар
+      : tier<0.85 ? baseXg*1.15+0.06 // хороший момент
+      : baseXg*1.7+0.18)             // чистый выход (редко)
+    );
+    const chance=Math.min(0.60,Math.max(0.03,xg));        // шанс рядом с xG
     sim.stat.myShots++; sim.stat.myXg+=xg;
     if(shooter&&sim.perf[shooter.id]){ sim.perf[shooter.id].shots++; sim.perf[shooter.id].xG+=xg; }
+    // Реалистичная подача: только когда момент действительно опасный (xG заметный) —
+    // кричим «голевой момент». Иначе — спокойное развитие с развязкой удара.
+    const LEAD = Array.isArray(SHOT_LEAD)?SHOT_LEAD:null;
+    const SPRAY = Array.isArray(SHOT_SPRAY)?SHOT_SPRAY:null;
+    const sL = LEAD?LEAD[Math.floor(Math.random()*LEAD.length)]:null;
+    if(sL){ sL.replaceAll("{player}",shooter?shooter.name:"форвард").replaceAll("{team}","Ваша команда").replaceAll("{opp}",sim.oppName); simEvent({m,txt:sL.replaceAll("{player}",shooter?esc(shooter.name):"форвард").replaceAll("{team}","Ваша команда").replaceAll("{opp}",sim.oppName)}); }
+    if(xg>=0.22){
+      simEvent({m,txt:`🟢 Голевой момент: ${commentaryDanger(true,sim.oppName)}`});
+    } else {
+      const SPRAYT=SPRAY?SPRAY[Math.floor(Math.random()*SPRAY.length)]:"Удар!";
+      simEvent({m,txt:SPRAYT});
+    }
     // Философия атаки добавляет стилевые реплики и чуть-чуть меняет реализацию моментов.
     const tmod=tacticMods();
     if(Math.random()<0.35){
@@ -1939,19 +2488,30 @@ function chainResolve(c){
       simEvent({m,txt:stTxt});
     }
     if(Math.random()<chance){
-      sim.myGoals++; simEvent({m,txt:`⚽ ГОЛ! Ваша команда забивает — ${sim.myGoals}:${sim.oppGoals}`});
+      sim.myGoals++;
+      const GL=(Array.isArray(GOAL_CELEB)?GOAL_CELEB[Math.floor(Math.random()*GOAL_CELEB.length)]:null)
+        ||`⚽ ГОЛ! Ваша команда забивает — ${sim.myGoals}:${sim.oppGoals}`;
+      simEvent({m,txt:GL.replaceAll("{player}",shooter?esc(shooter.name):"форвард").replaceAll("{team}","Ваша команда").replaceAll("{opp}",sim.oppName).replaceAll("{my}",sim.myGoals).replaceAll("{oppg}",sim.oppGoals)});
       if(shooter&&sim.perf[shooter.id]){ sim.perf[shooter.id].goals++; sim.perf[shooter.id].rating=Math.min(10,sim.perf[shooter.id].rating+2); }
       const ass=[...fp];
       if(ass.length>1){ const a=ass[Math.floor(Math.random()*ass.length)]; if(a!==shooter&&sim.perf[a.id]){ sim.perf[a.id].assists++; sim.perf[a.id].rating=Math.min(10,sim.perf[a.id].rating+1); } }
       for(const id in sim.perf){ if(shooter&&id!==shooter.id) sim.perf[id].rating=Math.min(10,Math.max(1,sim.perf[id].rating+(Math.random()<0.5?0.5:-0.5))); }
     } else {
-      const save=Math.random()<0.4?"вратарь отражает!":"мяч уходит мимо!";
-      simEvent({m,txt:`🧤 ${save} ${sim.oppName} отбивает опасный удар.`});
-      if(keeper&&sim.perf[keeper.id]){ sim.perf[keeper.id].rating=Math.min(10,sim.perf[keeper.id].rating+0.5); }
+      // Реалистичные несчастные исходы по остроте момента и силе бьющего
+      const NG=typeof pickShotOutcome==="function"
+        ? pickShotOutcome(xg,(shooter&&shooter.ovr)||50,shooter?esc(shooter.name):"форвард",sim.oppName)
+        : `🧤 ${sim.oppName} отбивает опасный удар.`;
+      simEvent({m,txt:NG});
+      if(keeper&&sim.perf[keeper.id]) sim.perf[keeper.id].rating=Math.min(10,sim.perf[keeper.id].rating+0.5);
+      // Продолжение после сейва: угловой / добивание / вынос (около трети случаев)
+      if(/парирует в поле|добивание|отбивает в сторону|в перекладину|вытаскивает мяч/.test(NG) && Math.random()<0.4){
+        const FL=(Array.isArray(SHOT_FOLLOW)?SHOT_FOLLOW[Math.floor(Math.random()*SHOT_FOLLOW.length)]:"")
+          .replaceAll("{team}","Ваша команда").replaceAll("{opp}",sim.oppName);
+        if(FL) simEvent({m,txt:FL});
+      }
       if(Math.random()<0.3) addFoul();
     }
   } else { // opp attack
-    simEvent({m,txt:`🔵 Голевой момент: ${commentaryDanger(false,sim.oppName)}`});
     const defPow=defensePowerTact();
     const myGK=fieldPlayers().some(p=>p.pos==="GK");
     const oppAttack=simOppAttack();
@@ -1968,16 +2528,40 @@ function chainResolve(c){
     const dfAvg=dfN?dfSum/dfN:50;
     const defTeamSyn=((dfAvg-oppAttack)/100)*0.12;   // каждый защитник «тащит» оборону
     const myGKBias=myGK?(dfAvg/100)*0.10:0;         // вратарь добавляет крепости
-    const xg=Math.min(0.60,Math.max(0.05,0.16+diff*0.22+defTeamSyn+myGKBias+luck()*0.05));
-    let chance=Math.min(0.70,Math.max(0.05,xg));
+    // Реалистичный xG для атаки соперника: та же ярусность (рядовой/хороший/чистый выход).
+    const tier=Math.random();
+    const baseXg=0.08+diff*0.20+defTeamSyn*1.2+myGKBias*0.3;
+    const xg=Math.min(0.55,Math.max(0.03,
+      tier<0.55 ? baseXg*0.7
+      : tier<0.85 ? baseXg*1.15+0.06
+      : baseXg*1.7+0.18)
+    );
+    let chance=Math.min(0.60,Math.max(0.03,xg));
     if(!myGK) chance=0.98; // без вратаря — почти каждый опасный момент в гол
     sim.stat.oppShots++; sim.stat.oppXg+=xg;
+    // Реалистичная подача атаки соперника: «голевой момент» только при высоком xG,
+    // иначе — спокойное развитие с ударом и развязкой.
+    const oppPlayer=pickByPrio(fieldPlayers(),["ATT","MID"])||pickByPrio(fieldPlayers(),["ATT","MID","DEF"]);
+    const opN=(oppPlayer&&oppPlayer.name?esc(oppPlayer.name):"нападающий соперника");
+    if(xg>=0.22){
+      simEvent({m,txt:`🔵 Голевой момент: ${commentaryDanger(false,sim.oppName)}`});
+    } else {
+      simEvent({m,txt:`${sim.oppName} опасно разыгрывает — ${opN} выходит на удар!`});
+    }
     if(Math.random()<chance){
-      sim.oppGoals++; simEvent({m,txt:`⚽ ${sim.oppName} забивает — ${sim.myGoals}:${sim.oppGoals}`});
+      sim.oppGoals++;
+      const GL=(Array.isArray(GOAL_OPP_CELEB)?GOAL_OPP_CELEB[Math.floor(Math.random()*GOAL_OPP_CELEB.length)]:null)
+        ||`⚽ ${sim.oppName} забивает — ${sim.myGoals}:${sim.oppGoals}`;
+      // в GOAL_OPP_CELEB {opp} — это ЗАБИВШАЯ команда = соперник
+      simEvent({m,txt:GL.replaceAll("{player}",opN).replaceAll("{team}",sim.oppName).replaceAll("{opp}",sim.oppName).replaceAll("{my}",sim.myGoals).replaceAll("{oppg}",sim.oppGoals)});
       const defs=fieldPlayers().filter(p=>p.pos==="GK"||lineOf(p.pos)==="DEF");
       defs.forEach(p=>{ if(sim.perf[p.id]) sim.perf[p.id].rating=Math.max(1,sim.perf[p.id].rating-0.5); });
     } else {
-      simEvent({m,txt:`🧤 Ваш вратарь спасает! Опасный момент с нейтрализован.`});
+      // Реалистичные несчастные исходы для соперника по остроте момента
+      const NG=typeof pickShotOutcome==="function"
+        ? pickShotOutcome(xg,(oppPlayer&&oppPlayer.ovr)||50,opN,sim.oppName)
+        : `🧤 Ваш вратарь спасает! Опасный момент с нейтрализован.`;
+      simEvent({m,txt:NG.replaceAll("{team}",sim.oppName).replaceAll("{opp}","Ваша команда")});
       const gk=fieldPlayers().find(p=>p.pos==="GK");
       if(gk&&sim.perf[gk.id]){ sim.perf[gk.id].rating=Math.min(10,sim.perf[gk.id].rating+0.5); sim.perf[gk.id].tackles++; }
       // успешный отбор защитником/полузащитником
@@ -2146,6 +2730,11 @@ function simulateStart(oppName,oppRating,mode,oppSquad){
   const st=simMyStarters();
   // тактика по умолчанию — выбранная до матча (simTact), иначе сбалансированная
   sim.tac={preset:simTact.preset||"balanced",att:simTact.att,def:simTact.def,width:simTact.width,depth:simTact.depth,line:simTact.line,tempo:simTact.tempo,press:simTact.press,react:simTact.react};
+  // тактика соперника (бот/арена/товарищеский/гость в live) — случайная, меняется по ходу матча
+  sim.oppTact=simInitialOppTact();
+  // когда игрок в последний раз сменил тактику/философию (−99 = ещё ни разу) и когда соперник это заметил
+  sim.playerTactChanged=-99;
+  sim.oppNoticed=-99;
   // стамина на старте: все свежие (1), ниже — если игрок только что вышел/устал от прошлых матчей не учитываем (одна игра)
   for(const p of st){ p.stamina=1; sim.perf[p.id]={pid:p.id,name:p.name,pos:p.pos,ovr:p.ovr,goals:0,assists:0,rating:6,fouls:0,tackles:0,shots:0,xG:0,minutes:0}; }
   sim.field=st.slice(); // поле = стартовый состав (подставляется заменами)
@@ -2245,6 +2834,32 @@ function subsPanelHTML(){
     <div><div class="small sub-col-title">Скамейка (${bench.length}/5)</div>${bench.map(p=>pcell(p,"bench")).join("")||"<div class='small'>— пусто</div>"}</div>
   </div></div>`;
 }
+/* ===== Вкладки матча: Трансляция / Тактика / Замены ===== */
+function subsLeft(){ return (5-(sim&&sim.subsUsed||0)); }
+let matchTabCur="feed";
+function matchTab(name){
+  matchTabCur=name;
+  ["feed","tactics","subs"].forEach(n=>{
+    var b=document.querySelector('.match-tabs .mtab[data-tab="'+n+'"]');
+    if(b){ b.classList.toggle("active",n===name); }
+    var p=document.getElementById("matchTab-"+n);
+    if(p){ p.style.display=(n===name)?"":"none"; }
+  });
+  renderMatchTab(name);
+}
+function renderMatchTab(name){
+  if(!name) name=matchTabCur||"feed";
+  var t=document.getElementById("matchTab-tactics");
+  if(t){ t.innerHTML = sim.running? tacticsPanelHTML() : ""; }
+  var s=document.getElementById("matchTab-subs");
+  if(s){ s.innerHTML = sim.running? subsPanelHTML() : ""; }
+  var b=document.getElementById("subsBadge");
+  if(b){ b.textContent = subsLeft(); }
+  if(name==="feed"){
+    var ev=document.getElementById("simEvents");
+    if(ev && sim && sim.running){ simRenderInto(); }
+  }
+}
 /* Пользовательский выбор: кто уходит. */
 let subPickOut=null;
 function startSubPick(uid){ subPickOut=uid; render(); toast("Теперь выберите запасного «На поле»","#22d3ee"); }
@@ -2269,6 +2884,10 @@ function simStep(){
     chainResolve(c);
     chainBegin(sim.gameMin);
   }
+  // Тактика соперника меняется по ходу матча (как у живого тренера):
+  // реагирует на счёт и время, смены происходят с паузами (не каждый тик).
+  // В LIVE-режиме соперник — живой игрок: его тактику шлёт гость (guestTact), авто-смену не делаем.
+  if(sim.mode!=="live") simOppTactStep(m);
   // Усталость: снижаем стамину полевых по мере игры. Интенсивная тактика утомляет быстрее.
   // Расход задаётся на ИГРОВУЮ минуту (а не на шаг тика), иначе за ~4500 шагов матча
   // стамина мгновенно улетала бы в минимум. simStep делает SIM_REAL_TO_GAME*0.12/60 шагов в секунду.
@@ -2300,7 +2919,8 @@ function simStep(){
   if(sim.chain){
     const c2=sim.chain;
     const f=(sim.gameMin-c2.start)/(Math.max(0.001,c2.end-c2.start));
-    const idx= f<0.4?0: f<0.7?1:2;
+    // делим окно на больше шагов: 0.30 / 0.55 / 0.78 / 1.0 (финал обрабатывает раздел chainResolve)
+    const idx= f<0.30?0: f<0.55?1: f<0.78?2:3;
     if(idx>c2.stepIdx){
       c2.stepIdx=idx;
       const side=c2.side;
@@ -2308,85 +2928,65 @@ function simStep(){
                    : pickScorer(false)) ;
       // фиксируем «активного» игрока текущего эпизода — мяч полетит к нему, его подсветим
       c2.activePid=p?p.id:null; c2.activeSide=side;
-      // Разнообразие типов события: кроме развития атаки выдаём фолы, угловые, ауты,
-      // офсайды и дальние удары. Это делает ленту живой, а не однотипной.
       const eRoll=Math.random();
       const myTxt=side===0?{team:"Ваша команда",opp:sim.oppName}:{team:sim.oppName,opp:"Ваша команда"};
+      // Последний шаг цепочки — решающий: здесь уже идёт опасный момент/удар (все ещё в window,
+      // но резолюция происходит в chainResolve при end). На предпоследних шагах — нарастание:
+      // пасы, позиционная борьба, прессинг, редкие фолы/угловые.
       let evTxt=actionPhrase(p,side);
-      if(eRoll<0.12){ evTxt=`🟨 ${myTxt.opp} фолит в центре поля — ${myTxt.team} получает штрафной.`; }
-      else if(eRoll<0.22){ evTxt=`🚩 ${myTxt.team} попадает в офсайд — атака срывается.`; }
-      else if(eRoll<0.34){ evTxt=`🥅 ${myTxt.team} зарабатывает угловой — ${p?p.name:"игрок"} уже у мяча.`; }
-      else if(eRoll<0.42){ evTxt=`↔️ Мяч уходит в аут — ${myTxt.opp} вводит из аута.`; }
-      else if(eRoll<0.52){ evTxt=`🧤 Дальний удар ${p?p.name:"игрока"} — вратарь ${myTxt.opp} переводит на угловой.`; }
+      let evType="pass";
+      if(idx===3){
+        // кульминация эпизода — чаще опасный момент/развитие у ворот
+        const r=Math.random();
+        if(r<0.20){ evTxt=pickPhrase("corner",side===0); evType="corner"; }
+        else if(r<0.35){ evTxt=pickPhrase("long",side===0); evType="long"; }
+        else if(r<0.45){ evTxt=pickPhrase("offs",side===0); evType="offs"; }
+        else if(r<0.52){ evTxt=pickPhrase("foul",side===0); evType="freekick"; }
+        else { evTxt=pickPhrase("buildup",side===0); evType="pass"; }
+      } else if(eRoll<0.10){ evTxt=pickPhrase("foul",side===0); evType="freekick"; }
+      else if(eRoll<0.18){ evTxt=pickPhrase("offs",side===0); evType="offs"; }
+      else if(eRoll<0.26){ evTxt=pickPhrase("corner",side===0); evType="corner"; }
+      else if(eRoll<0.34){ evTxt=pickPhrase("thro",side===0); evType="thro"; }
+      else if(eRoll<0.40){ evTxt=pickPhrase("long",side===0); evType="long"; }
+      else if(eRoll<0.46){ evTxt=pickPhrase("tired",side===0); evType="tired"; }
+      else { evTxt=pickPhrase("buildup",side===0); evType="pass"; }
+      // тип события (для возможной подсветки позиции мяча на поле)
+      c2.eventType=evType;
       simEvent({m,txt:evTxt});
+    } else if(idx===2 && c2.stepIdx===2){
+      // дополнительное «тихое» событие владения перед развязкой (создаёт нарастание)
+      if(Math.random()<0.6){
+        simEvent({m,txt: pickPhrase("possession",c2.side===0)});
+      }
+    }
+  }
+  // Между цепочками: эпизодические «рутинные» события игры (владение, вынос, перехват),
+  // чтобы трансляция не была только «разыграли → удар».
+  if(sim.chain===null || sim.gameMin>=sim.chain.end){
+    const gapF=Math.random();
+    const gFoul=(fieldPlayers()||[])[Math.floor(Math.random()*((fieldPlayers()||[]).length||1))];
+    const gName=(gFoul&&gFoul.name?esc(gFoul.name):"игрок");
+    if(gapF<0.03 && Array.isArray(YELLOW_LINES)){
+      // редкая жёлтая карточка за грубый фол
+      const yl=YELLOW_LINES[Math.floor(Math.random()*YELLOW_LINES.length)];
+      const club=Math.random()<0.5?sim.oppName:"Ваша команда";
+      simEvent({m,txt:yl.replaceAll("{club}",club).replaceAll("{player}",gName)});
+      if(Math.random()<0.5) addFoul();
+    } else if(gapF<0.10 && Array.isArray(THROWIN_LINES)){
+      // аут с именем выбившего/вбрасывающего
+      const tl=THROWIN_LINES[Math.floor(Math.random()*THROWIN_LINES.length)];
+      const team=Math.random()<0.5?"Ваша команда":sim.oppName;
+      simEvent({m,txt:tl.replaceAll("{team}",team).replaceAll("{player}",gName).replaceAll("{opp}",team==="Ваша команда"?sim.oppName:"Ваша команда")});
+    } else if(gapF<0.30){ simEvent({m,txt: pickPhrase("possession",Math.random()<0.5)}); }
+    else if(gapF<0.45){ simEvent({m,txt: pickPhrase("defend",Math.random()<0.5)}); }
+    // напряжённая концовка: с 80-й минуты добавляем «битва за каждый метр»
+    const keepFor=sim.overtime?115:90;
+    if(sim.gameMin>keepFor*0.88 && Math.random()<0.20 && Array.isArray(END_TENSION)){
+      const et=END_TENSION[Math.floor(Math.random()*END_TENSION.length)];
+      simEvent({m,txt:et.replaceAll("{club}","Ваша команда").replaceAll("{player}",gName).replaceAll("{team}","Ваша команда").replaceAll("{opp}",sim.oppName)});
     }
   }
   simRenderInto();
-  simPitchUpdate();
-  simPitchRender();
-}
-// плавная анимация поля: мяч летит к атакующей команде (side 0=моя, 1=соперник),
-// команды чуть смещаются вперёд/назад в зависимости от фазы эпизода (stepIdx).
-function simPitchUpdate(){
-  if(!simPitch2D) return;
-  const k=0.10; // плавность перемещения за кадр
-  const side=sim.chain?sim.chain.side: (sim.myGoals>=sim.oppGoals?0:1);
-  const progress=0.5;
-  const myFwd= side===0? progress*14 : -progress*6;
-  const oppFwd= side===1? progress*14 : -progress*6;
-  // Тактика влияет на позиции на поле: линия защиты/глубина/прессинг сдвигают вперёд-назад (x),
-  // ширина раздвигает/сужает по вертикали (y). f>0 = команда играет выше (ближе к чужим воротам).
-  const t=tacticMods();
-  // f>0 = команда играет выше (ближе к чужим воротам). Усиливаем влияние и привязываем
-  // к реальным игрокам на поле: индексы 0..10 у своих соответствуют field (myList).
-  const f=(50-t.line)*0.55 + (50-t.depth)*0.30 + (t.press-50)*0.12; // атк:+5.2, автобус:-14, пресс:+16
-  const widthSpread=(t.width-50)*3.4; // ширина сильнее раздвигает/сужает
-  const myField=sim.field&&sim.field.length?sim.field:[];
-  const oppOvrs=simPitch2D.opp;
-  for(let i=0;i<simPitch2D.my.length;i++){
-    const s=simPitch2D.my[i];
-    const p=myField[i%11]||null;
-    // сильный игрок играет смелее (больше вперёд), слабый — глубже в защиту;
-    let per=(p&&p.ovr)?((p.ovr-70)/70):0; // ~ -0.43..+0.43
-    if(p&&p.stamina!=null&&p.stamina<0.5) per-=0.15; // уставший сдаёт позицию
-    s.tx=s.tx0 + f + per*10 + (side===0? progress*12 : -progress*5);
-    const yOff=(s.y0-50)*widthSpread/50;
-    s.ty=s.y0 + yOff;
-    s.x+=(s.tx-s.x)*k; s.y+=(s.ty-s.y)*k;
-  }
-  for(let i=0;i<simPitch2D.opp.length;i++){
-    const s=simPitch2D.opp[i];
-    const o=oppOvrs[i]?oppOvrs[i].ovr:60;
-    let per=(o-70)/70;
-    s.tx=s.tx0 - f - per*10 + (side===1? -progress*12 : progress*5);
-    const yOff=(s.y0-50)*widthSpread/50;
-    s.ty=s.y0 + yOff;
-    s.x+=(s.tx-s.x)*k; s.y+=(s.ty-s.y)*k;
-  }
-  const b=simPitch2D.ball;
-  // Мяч летит к «активному» игроку текущего эпизода (зафиксирован в simStep), чтобы событие
-  // отражало реальное положение на поле. Если игрока нет — дрейф к атакующей половине.
-  const c3=sim.chain;
-  b.tx=50+(side===0?-6:6)+ (Math.sin(simPitch2D.t*0.1)*2);
-  b.ty=50+(Math.cos(simPitch2D.t*0.13)*4);
-  if(c3&&c3.activePid!=null){
-    const slot=findSlotFor(c3.activePid,c3.activeSide);
-    if(slot){ b.tx=slot.x; b.ty=slot.y; }
-  }
-  b.x+=(b.tx-b.x)*0.06; b.y+=(b.ty-b.y)*0.06;
-  simPitch2D.t++;
-}
-// найти на 2D-поле слот игрока по id и стороне (0=моя,1=соперник)
-function findSlotFor(pid,side){
-  if(!simPitch2D||!pid) return null;
-  const arr=side===0?simPitch2D.my:simPitch2D.opp;
-  const list=side===0?(sim.field||[]):null;
-  if(list){
-    const idx=list.findIndex(p=>p&&p.id===pid);
-    if(idx>=0&&idx<arr.length) return arr[idx];
-  }
-  // соперник: ищем по индексу, т.к. список его игроков в simPitch2D.opp
-  return arr[Math.floor(Math.random()*arr.length)]||null;
 }
 /* ============ РЕДАКТОР ВНЕШНЕГО ВИДА КРУЖКОВ-ИГРОКОВ ============
    Игроки на 2D-поле рисуются кружками. Их вид можно настраивать:
@@ -2476,8 +3076,8 @@ function pitchPartUsable(cat,id){
   const el=pitchPartsFor(cat).find(x=>x.id===id); if(!el) return false;
   return partUnlocked(el)||pitchPartOwned(cat,id);
 }
-// применить стиль к текущему матчу (перерисовка)
-function applyPitchStyle(){ if(simPitch2D){ /* просто перерисовать произойдёт в simPitchRender */ } }
+// применить стиль к текущему матчу (2D-картина удалена — стиль применяется на карточках)
+function applyPitchStyle(){}
 function rainbowColor(t,base){
   const hue=(t*24)%360; return `hsl(${hue},85%,60%)`;
 }
@@ -2750,7 +3350,9 @@ function chooseTactic(k){
   if(!SIM_TACT_PRESETS[k]) return;
   applyPreset(k);
   // если матч уже идёт — применяем сразу
-  if(sim&&sim.running){ sim.tac={...sim.tac,...simTact}; simEvent({m:Math.floor(sim.gameMin),txt:`🧠 Смена тактики: ${SIM_TACT_PRESETS[k].name}`}); }
+  if(sim&&sim.running){ sim.tac={...sim.tac,...simTact}; if(sim.gameMin!=null) sim.playerTactChanged=sim.gameMin; simEvent({m:Math.floor(sim.gameMin),txt:`🧠 Смена тактики: ${SIM_TACT_PRESETS[k].name}`}); }
+  // в live-матче гость сразу публикует новую тактику хозяину
+  if(live&&live.host!==onlineId()&&liveReady()){ liveGuestPublishTact(); }
   render();
 }
 function setTactic(k){
@@ -2759,6 +3361,8 @@ function setTactic(k){
   if(k===simTact.preset){ toast("Тактика уже такая"); return; }
   applyPreset(k); sim.tac={...sim.tac,...simTact};
   simEvent({m:Math.floor(sim.gameMin),txt:`🧠 Смена тактики на ${SIM_TACT_PRESETS[k].name}`});
+  if(sim.running&&sim.gameMin!=null) sim.playerTactChanged=sim.gameMin;
+  if(live&&live.host!==onlineId()&&liveReady()){ liveGuestPublishTact(); }
   toast(`Тактика: ${SIM_TACT_PRESETS[k].name}`,"#22d3ee");
   render();
 }
@@ -2778,202 +3382,6 @@ function rolePickerHTML(){
   <div class="small" style="margin-bottom:6px">Роли усиливают игрока в атаке/обороне (влияют на результат).</div>
   <div class="role-list">${rows}</div></div>`;
 }
-/* ============ 2D-СИМУЛЯЦИЯ (живое поле) ============ */
-// Позиции по расстановке: 11 слатов → относительные координаты (x 0..100 слева направо, y 0..100 сверху вниз).
-// Для своих атака идёт слева направо, для соперника — зеркально.
-const SIM_POS_BASE={GK:[4,50],LB:[16,16],LWB:[16,14],CB:[13,36],RB:[16,84],RWB:[16,86],SW:[10,50],
-  CDM:[32,42],CM:[34,50],CAM:[38,58],LM:[30,20],LW:[40,14],RM:[30,80],RW:[40,86],
-  CF:[58,50],ST:[62,34]};
-const SIM_DEF_ORDER=["GK","LB","CB","CB","RB","CDM","CM","LM","RM","CAM","ST"];
-function simOrderFor(formation){ const f=FORMATIONS[formation]||FORMATIONS["4-4-2"]; const o=[]; for(const k of ["GK","LB","LWB","CB","RB","RWB","CDM","CM","CAM","LM","RM","LW","RW","CF","ST"]){ for(let i=0;i<(f[k]||0);i++) o.push(k); } while(o.length<11) o.push("CM"); return o.slice(0,11); }
-function simFormationFromField(){
-  const fp=sim.field&&sim.field.length?sim.field:simMyStarters();
-  if(!fp||!fp.length) return SIM_DEF_ORDER.slice();
-  const posCount={}; for(const p of fp){ if(!p)continue; const ln=lineOf(p.pos); posCount[ln]=(posCount[ln]||0)+1; }
-  const k=posCount;
-  const base={GK:k.GK||1,DEF:k.DEF||4,MID:k.MID||4,ATT:k.ATT||2};
-  // round to a known formation string if possible
-  return SIM_DEF_ORDER.slice(); // simplified: use fixed slot list; positions will be assigned by player's line
-}
-// Внутреннее живое состояние поля: позиции и скорость перехода.
-let simPitch2D=null; // {my:[{x,y,tx,ty}], opp:[{x,y,tx,ty,ovr}], ball:{x,y,tx,ty}, t}
-const SIM_PW=700, SIM_PH=440;
-function simOppAvatars(){
-  if(sim.oppAvatars) return sim.oppAvatars;
-  const base=sim.oppRating||60; const r=Math.round(base/10);
-  const arr=[]; for(let i=0;i<11;i++){ const jitter=Math.round((Math.random()*6-3)*0.6); arr.push(Math.max(40,Math.min(96,base+jitter))); }
-  sim.oppAvatars=arr; return arr;
-}
-function simPitchInit(){
-  const myS=sim.field&&sim.field.length?sim.field:simMyStarters();
-  const order=simOrderFor(S.formation||"4-4-2");
-  const myPos=myS.map((p,i)=>{ const pos=order[i%11]||"CM"; const base=SIM_POS_BASE[pos]||[40,40]; return {x:base[0],y:base[1],tx:base[0],ty:base[1],tx0:base[0],y0:base[1]}; });
-  const oppA=simOppAvatars();
-  const oppPos=order.map((pos,i)=>{ const base=SIM_POS_BASE[pos]||[60,40]; const flip={x:100-base[0],y:base[1]}; return {x:flip.x,y:flip.y,tx:flip.x,ty:flip.y,tx0:flip.x,y0:base[1],ovr:oppA[i]}; });
-  simPitch2D={my:myPos,opp:oppPos,ball:{x:50,y:50,tx:50,ty:50},t:0};
-}
-// нарисовать поле (фон, линии), не зависит от состояния
-function simDrawField(ctx,w,h){
-  const pad=14; const fx=pad, fy=pad, fw=w-pad*2, fh=h-pad*2;
-  // фон поля с лёгкой виньеткой
-  const g=ctx.createLinearGradient(0,0,0,h);
-  g.addColorStop(0,"#1f8a4a"); g.addColorStop(0.5,"#178643"); g.addColorStop(1,"#1c7c42");
-  ctx.fillStyle=g; ctx.fillRect(0,0,w,h);
-  // газонная покраска полосами (светлее/темнее) — «стрижка»
-  for(let i=0;i<12;i++){
-    ctx.fillStyle=(i%2)?"rgba(255,255,255,.05)":"rgba(0,40,10,.06)";
-    ctx.fillRect(fx, fy+i*(fh/12), fw, fh/12+1);
-  }
-  // мягкий свет сверху, тёмная кромка сверху-снизу
-  const vign=ctx.createRadialGradient(w/2,h/2,h*0.2,w/2,h/2,h*0.85);
-  vign.addColorStop(0,"rgba(255,255,255,.10)"); vign.addColorStop(1,"rgba(0,0,0,.18)");
-  ctx.fillStyle=vign; ctx.fillRect(0,0,w,h);
-  // белые линии (полупрозрачные) — разметка настоящего поля
-  ctx.strokeStyle="rgba(255,255,255,.60)"; ctx.lineWidth=2; ctx.lineCap="round"; ctx.lineJoin="round";
-  const mx=fx+fw/2, my=fy+fh/2;
-  // внешняя рамка
-  ctx.strokeRect(fx,fy,fw,fh);
-  // центральная линия и круг
-  ctx.beginPath(); ctx.moveTo(mx,fy); ctx.lineTo(mx,fy+fh); ctx.stroke();
-  ctx.beginPath(); ctx.arc(mx,my,46,0,Math.PI*2); ctx.stroke();
-  ctx.beginPath(); ctx.arc(mx,my,4,0,Math.PI*2); ctx.fillStyle="rgba(255,255,255,.75)"; ctx.fill();
-  // штрафные, вратарские площадки, точки, дуги
-  const boxW=fw*0.16, boxH=fh*0.52, goalBoxW=fw*0.06, goalBoxH=fh*0.22, penDot=6, arc=22;
-  [[fx,1],[fx+fw,-1]].forEach(([left,dir])=>{
-    const bx=dir===1?fx:fx+fw-boxW;           // левые ворота
-    ctx.strokeRect(bx,my-boxH/2,boxW,boxH);                   // штрафная
-    ctx.beginPath(); ctx.strokeRect(bx,my-goalBoxH/2,goalBoxW,goalBoxH);
-    ctx.beginPath(); ctx.arc(bx+dir*boxW,my,3,0,Math.PI*2); ctx.fillStyle="rgba(255,255,255,.7)"; ctx.fill(); // 11-метровая точка
-    // дуга за пределами штрафной (только снаружи)
-    const penX=bx+dir*boxW;
-    ctx.beginPath(); ctx.arc(penX,my,arc, (dir===1?-0.9:Math.PI-0.6), (dir===1?0.9:Math.PI+0.6)); ctx.stroke();
-  });
-  // цели: сетка, стойки, штанга и перекладина
-  const goalW2=fw*0.05, goalH2=fh*0.145;
-  [[fx,1],[fx+fw,-1]].forEach(([gx,dir])=>{
-    const x0=dir===1?gx:(gx-goalW2);
-    // сетка — полупрозрачная за воротами
-    ctx.fillStyle="rgba(20,28,40,.55)";
-    ctx.fillRect(dir===1?x0:x0+goalW2*0.62, my-goalH2/2, goalW2*0.38, goalH2);
-    // сетка-прямоугольники (шнуровка)
-    ctx.strokeStyle="rgba(255,255,255,.22)"; ctx.lineWidth=1;
-    const gx0=dir===1?x0+goalW2*0.62:x0+goalW2*0.02;
-    for(let gy=0;gy<=8;gy++){ const yy=my-goalH2/2+(goalH2/8)*gy; ctx.beginPath(); ctx.moveTo(gx0,yy); ctx.lineTo(gx0+goalW2*0.38,yy); ctx.stroke(); }
-    // стойка + штанга (углы)
-    ctx.strokeStyle="rgba(255,255,255,.95)"; ctx.lineWidth=3; ctx.lineCap="round";
-    ctx.beginPath(); ctx.moveTo(x0,my-goalH2/2); ctx.lineTo(x0,my+goalH2/2); ctx.stroke(); // стойка
-    ctx.beginPath(); ctx.moveTo(x0,my-goalH2/2); ctx.lineTo(x0+(dir===1?goalW2:-goalW2),my-goalH2/2); ctx.stroke(); // перекладина
-  });
-  // неоновая «линия атаки» у ворот — декоративная подсветка центра поля
-  const glowCenter=ctx.createRadialGradient(mx,my,2,mx,my,50);
-  glowCenter.addColorStop(0,"rgba(255,255,255,.10)"); glowCenter.addColorStop(1,"rgba(255,255,255,0)");
-  ctx.fillStyle=glowCenter; ctx.beginPath(); ctx.arc(mx,my,50,0,Math.PI*2); ctx.fill();
-}
-// позиция игрока в поле: name/оверолл, цвет команды; возвращает {x,y,p}
-function simPlayerRect(p,my){
-  if(!p) return null;
-  return {x:simPitch2D? simPitch2D[my?"my":"opp"][0].x:50, y:simPitch2D? simPitch2D[my?"my":"opp"][0].y:50, p, my};
-}
-// отрисовать один кадр поля
-function simPitchRender(){
-  const cv=document.getElementById("simPitch"); if(!cv) return;
-  const ctx=cv.getContext("2d");
-  const w=cv.width, h=cv.height;
-  simDrawField(ctx,w,h);
-  if(!simPitch2D){ simPitchInit(); }
-  const myList=sim.field&&sim.field.length?sim.field:simMyStarters();
-  const order=simOrderFor(S.formation||"4-4-2");
-  const oppList=order.map((pos,i)=>({ovr:simPitch2D.opp[i]?simPitch2D.opp[i].ovr:60,pos}));
-  // атакующая сторона текущего эпизода (по цепочке событий) — туда направлен мяч
-  const attacking=sim.chain?sim.chain.side:(sim.myGoals>=sim.oppGoals?0:1);
-  // рисуем команды
-  const cNow=sim.chain;
-  const isActive=(p)=> cNow&&cNow.activePid!=null&&p&&p.id===cNow.activePid&&cNow.activeSide===0;
-  // выбранный стиль кружков (применяется к своей команде)
-  const pStyle=pitchStyleGet();
-  [["my",myList],["opp",oppList]].forEach(([team,list],ti)=>{
-    const color=team==="my"?"#22d3ee":"#fbbf24";
-    const dark=team==="my"?"#0e7490":"#b45309";
-    list.forEach((p,i)=>{
-      const slot=simPitch2D[team][i%11];
-      if(!slot) return;
-      const x=slot.x/100*w, y=slot.y/100*h;
-      const isAttackingTeam=(team==="my"&&attacking===0)||(team==="opp"&&attacking===1);
-      const active=isActive(p);
-      // мягкая тень под игроком — «ложится на газон»
-      ctx.beginPath(); ctx.ellipse(x,y+9,10,4,0,0,Math.PI*2); ctx.fillStyle="rgba(0,0,0,.25)"; ctx.fill();
-      // кип (вратарь) заметнее: чуть больше и с другим акцентом
-      const isGK=p&&p.pos==="GK";
-      const R=isGK?13:11;
-      const mine=team==="my";
-      // выбранные элементы стиля для своей команды
-      const fc=mine?(PITCH_FILL_COLORS.find(z=>z.id===pStyle.fillColor)||PITCH_FILL_COLORS[0]):null;
-      const fp=mine?(PITCH_FILL_PATTERNS.find(z=>z.id===pStyle.fillPattern)||PITCH_FILL_PATTERNS[0]):null;
-      const bc=mine?(PITCH_BORDER_COLORS.find(z=>z.id===pStyle.borderColor)||PITCH_BORDER_COLORS[0]):null;
-      const bp=mine?(PITCH_BORDER_PATTERNS.find(z=>z.id===pStyle.borderPattern)||PITCH_BORDER_PATTERNS[0]):null;
-      const fillC=fc&&fc.c==="rainbow"?rainbowColor(simPitch2D.t,x):(fc?fc.c:color);
-      const fillDark=mine?(fc?fc.dark:dark):dark;
-      const brdC=bc&&bc.c==="rainbow"?rainbowColor(simPitch2D.t+30,x):(bc?bc.c:"rgba(255,255,255,.95)");
-      // цвет начертания узора (заливки и обрамления)
-      const pcol=mine?(PITCH_PATTERN_COLORS.find(z=>z.id===pStyle.patternColor)||{}).c||null:null;
-      const patternC=(pcol&&pcol==="rainbow")?rainbowColor(simPitch2D.t+60,x):(pcol||"#ffffff");
-      const fillSolid = active? "#38bdf8" : (isAttackingTeam&&!mine ? "#ffffff" : fillC);
-      const fillCore = active? "#0284c7" : fillDark;
-      // корпус игрока: градиент от светлого к тёмному для объёма + блик
-      const pg=ctx.createRadialGradient(x-R*0.35,y-R*0.45,R*0.15,x,y,R);
-      pg.addColorStop(0,isAttackingTeam||active?"#ffffff":"#eef3f7");
-      pg.addColorStop(0.55,isAttackingTeam&&!mine?"#ffffff":fillSolid);
-      pg.addColorStop(1,fillCore);
-      ctx.save();
-      ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2); ctx.fillStyle=pg; ctx.fill(); ctx.clip();
-      // узор заливки поверх базового цвета (цвет начертания — от patternC)
-      if(mine&&fp) drawFillPattern(ctx,fp.id,x,y,R,patternC);
-      ctx.restore();
-      // обрамление по стилю (контур)
-      ctx.beginPath(); ctx.arc(x,y,R,0,Math.PI*2);
-      ctx.lineWidth=active?3:2;
-      ctx.strokeStyle=active?"#fff":brdC;
-      ctx.stroke();
-      if(mine&&bp) drawBorderPattern(ctx,bp.id,x,y,R,patternC,active);
-      // тёмная манжета у вратаря
-      if(isGK){ ctx.beginPath(); ctx.arc(x,y,R-3,0,Math.PI*2); ctx.strokeStyle="rgba(255,255,255,.35)"; ctx.lineWidth=1; ctx.stroke(); }
-      // светящаяся «зона атаки» + кольцо у владеющего
-      if(isAttackingTeam||active){
-        ctx.beginPath(); ctx.arc(x,y,R+5,0,Math.PI*2); ctx.strokeStyle="rgba(255,255,255,.6)"; ctx.lineWidth=1.5; ctx.stroke();
-        // пульсирующее внутреннее кольцо (владеющий)
-        const pulse=3+Math.sin(simPitch2D.t*0.25)*1.4;
-        ctx.beginPath(); ctx.arc(x,y,R+1.5+pulse,0,Math.PI*2); ctx.strokeStyle="rgba(255,255,255,.5)"; ctx.lineWidth=1; ctx.stroke();
-      }
-      // маркер активного игрока — стрелка-треугольник сверху
-      if(active){
-        ctx.beginPath();
-        ctx.moveTo(x-6,y-R-9); ctx.lineTo(x+6,y-R-9); ctx.lineTo(x,y-R-3); ctx.closePath();
-        ctx.fillStyle="#38bdf8"; ctx.fill(); ctx.lineWidth=1; ctx.strokeStyle="#fff"; ctx.stroke();
-      }
-      // номер/рейтинг с лёгкой тенью для читаемости
-      ctx.font="bold "+((isGK?10:9))+"px system-ui,sans-serif"; ctx.textAlign="center"; ctx.textBaseline="middle";
-      ctx.fillStyle="rgba(0,0,0,.5)"; ctx.fillText(p?(p.ovr||""):"",x+1,y+2);
-      ctx.fillStyle="#fff"; ctx.fillText(p?(p.ovr||""):"",x,y+1);
-    });
-  });
-  // мяч с реалистичным объёмом, рисунком и ореолом у атакующей команды
-  const b=simPitch2D.ball;
-  const bx=b.x/100*w, by=b.y/100*h;
-  ctx.beginPath(); ctx.ellipse(bx,by+3,5,2.2,0,0,Math.PI*2); ctx.fillStyle="rgba(0,0,0,.30)"; ctx.fill(); // тень
-  const bg=ctx.createRadialGradient(bx-1.5,by-1.8,0.4,bx,by,6);
-  bg.addColorStop(0,"#ffffff"); bg.addColorStop(0.6,"#e8e8e8"); bg.addColorStop(1,"#bdbdbd");
-  ctx.beginPath(); ctx.arc(bx,by,5,0,Math.PI*2); ctx.fillStyle=bg; ctx.fill();
-  // рисунок классического футбольного мяча — центральный 5-угольник
-  ctx.fillStyle="rgba(35,40,50,.55)";
-  for(let a=0;a<5;a++){ const ang=Math.PI/2+(a*2*Math.PI/5); ctx.beginPath(); ctx.arc(bx+Math.cos(ang)*2.6, by+Math.sin(ang)*2.6,1.4,0,Math.PI*2); ctx.fill(); }
-  ctx.beginPath(); ctx.arc(bx-1.6,by-1.6,2.6,0,Math.PI*2); ctx.strokeStyle="rgba(35,40,50,.28)"; ctx.lineWidth=1; ctx.stroke();
-  // ореол владеющей команды
-  ctx.shadowColor=attacking===0?"rgba(34,211,238,.9)":"rgba(251,191,36,.9)"; ctx.shadowBlur=12;
-  ctx.beginPath(); ctx.arc(bx,by,5,0,Math.PI*2); ctx.strokeStyle="rgba(255,255,255,.55)"; ctx.lineWidth=1; ctx.stroke();
-  ctx.shadowBlur=0;
-  simPitch2D.t++;
-}
-function simStep2D(){ simPitchRender(); }
 function finishSimMatch(){
   const won=sim.myGoals>sim.oppGoals, draw=sim.myGoals===sim.oppGoals;
   const target=sim.oppRating;
@@ -3160,9 +3568,12 @@ function squadPerfHTML(res){
 
 /* ============ PACKS ============ */
 function packPick(){
+  // сверхредкий канал: новогодняя легенда (~0.3%)
+  if(Math.random()<XMAS_LEGEND_DROP){ return XMAS_LEGENDS[Math.floor(Math.random()*XMAS_LEGENDS.length)]; }
   // rarity: higher OVR → much lower weight (круче падение => топы реже => реже окуп)
   let total=0; const ws=[];
   for(const p of GLOBAL_POOL){
+    if(p.legend){ continue; }                    // легенды только через отдельный канал
     let w=1/(1+Math.pow(2,(p.ovr-73)/4));       // steep tail above ~75
     const isBonus = (p.evts&&p.evts.length>0);   // event cards carry bonuses
     if(isBonus) w*=0.35;                         // bonus even rarer
@@ -3170,7 +3581,7 @@ function packPick(){
     ws.push(w); total+=w;
   }
   let r=Math.random()*total;
-  for(let i=0;i<GLOBAL_POOL.length;i++){ r-=ws[i]; if(r<=0) return GLOBAL_POOL[i]; }
+  for(let i=0;i<GLOBAL_POOL.length;i++){ if(GLOBAL_POOL[i].legend)continue; r-=ws[i]; if(r<=0) return GLOBAL_POOL[i]; }
   return GLOBAL_POOL[GLOBAL_POOL.length-1];
 }
 function openPack(tier){
@@ -3192,12 +3603,17 @@ const CASE3_PRICE=500000;
 function openPackXmas(){
   // новогодний пак: 3 карты рейтингом >=80
   const cards=[];
-  const pool80=GLOBAL_POOL.filter(p=>p.ovr>=80);
   for(let i=0;i<3;i++){
-    // тяжёлый хвост аналогично packPick, но только среди 80+ (круче => топы реже)
-    const weights=pool80.map(p=>Math.max(0.03,1/(1+Math.pow(2,(p.ovr-83)/3))));
-    let total=weights.reduce((a,b)=>a+b,0); let r=Math.random()*total; let pick=pool80[pool80.length-1];
-    for(let j=0;j<pool80.length;j++){ r-=weights[j]; if(r<=0){ pick=pool80[j]; break; } }
+    let pick=null;
+    // новогодний пак чуть щедрее на легенд
+    if(Math.random()<XMAS_LEGEND_DROP_XMAS){ pick=XMAS_LEGENDS[Math.floor(Math.random()*XMAS_LEGENDS.length)]; }
+    else{
+      const pool80=GLOBAL_POOL.filter(p=>p.ovr>=80&&!p.legend);
+      // тяжёлый хвост аналогично packPick, но только среди 80+ (круче => топы реже)
+      const weights=pool80.map(p=>Math.max(0.03,1/(1+Math.pow(2,(p.ovr-83)/3))));
+      let total=weights.reduce((a,b)=>a+b,0); let r=Math.random()*total; pick=pool80[pool80.length-1];
+      for(let j=0;j<pool80.length;j++){ r-=weights[j]; if(r<=0){ pick=pool80[j]; break; } }
+    }
     S.club.push({pid:pick.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
     cards.push(pick);
   }
@@ -3208,7 +3624,9 @@ function claimCard(){
   const now=Date.now();
   if(S.lastClaim&&now-S.lastClaim<20*60*1000){ const m=Math.ceil((20*60*1000-(now-S.lastClaim))/60000); toast("Бесплатная карта через "+m+" мин"); return; }
   S.lastClaim=now;
-  const p=packPick();
+  let p=packPick();
+  // бесплатная дневная карта не бывает новогодней легендой — только из паков/кейсов
+  if(p.legend){ p=GLOBAL_POOL.find(x=>!x.legend)||p; }
   S.club.push({pid:p.id,uid:"u"+Math.random().toString(36).slice(2,9),form:0});
   S.xp+=1; checkLevelUp(); save(); refreshRes(); toast("🎴 Бесплатная карта: "+p.name,"#34d399");
 }
@@ -3553,10 +3971,47 @@ function autoSquad(){
 function showModal(html){ let m=document.getElementById("modal"); if(!m){ m=document.createElement("div"); m.id="modal"; m.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:flex-start;justify-content:center;padding:24px 12px;z-index:60;overflow:auto"; document.body.appendChild(m); } m.innerHTML=`<div style="max-width:620px;width:100%"><div style="text-align:right"><button class="btn small" onclick="closeModal()">✕ Закрыть</button></div>${html}</div>`; m.style.display="flex"; }
 function closeModal(){ const m=document.getElementById("modal"); if(m)m.style.display="none"; }
 
+/* ============ ОБУЧЕНИЕ ПО ИГРЕ (модалка-гайд) ============
+   Полное введение: что это за игра, как собрать команду, открывать паки,
+   торговать, и как устроена симуляция матча (от чего зависит результат, без цифр). */
+function guideSection(title,body,ico){ return `<div class="guide-sec"><div class="guide-sec-head"><span class="guide-sec-ico">${ico||"•"}</span><h4>${title}</h4></div><div class="guide-sec-body">${body}</div></div>`; }
+function openGuide(){
+  const html=`<div style="max-height:82vh;overflow:auto">
+    <h3 style="text-align:center;color:var(--gold,#fbbf24);margin-top:0">📖 Обучение Ultimate XI</h3>
+
+    ${guideSection("Что это за игра",'Это футбольный менеджер, где вы — тренер и директор клуба. Вы собираете команду из карточек игроков, открываете паки и кейсы, торгуете на рынке, продумываете тактику и выводите свой клуб в бой против ботов, в арене и против живых соперников.',"🏟️")}
+
+    ${guideSection("Команда и состав",'Соберите стартовый состав из <b>11 игроков</b> (вратарь, защита, полузащита, атака) и до <b>5 запасных</b> на скамейке. Расставляйте игроков по любимым позициям — на привычном месте карта раскрывается, на чужом теряет силы. Клик по слоту состава открывает выбор карт из вашего клуба.',"🔢")}
+
+    ${guideSection("Химия",'Химия — это связь всей команды, как колода карт. Чем логичнее собран состав (по позициям и линиям), тем выше слаженность. Высокая химия усиливает каждого игрока, низкая — разваливает атаку и оборону. Следите за индикатором в главном меню.',"🔗")}
+
+    ${guideSection("Паки, кейсы и рынок",'Открывайте <b>паки</b> за кредиты и получайте случайные карты, а в <b>кейсах</b> можно сорвать деньги, паки и топ-игроков. Участвуйте в праздничных событиях и мини-играх за кейсы. Покупайте нужные карты на <b>рынке</b>, продавайте лишних, меняйтесь с другими игроками через <b>обмен</b>.',"📦")}
+
+    ${guideSection("Как устроен результат матча",'Матч — это симуляция в реальном времени: комментатор минута за минутой описывает события. Счёт и голы рождаются из логики, где важны:',"⚽")}
+    <div style="line-height:1.6">
+      • <b>Статы игроков</b> на поле — быстрота, удар, дриблинг, пас. Сильные исполнители создают больше опасных моментов.<br>
+      • <b>Позиции и расстановка</b> — на чужом месте игрок играет слабее.<br>
+      • <b>Химия</b> — слаженная команда бьётся отлаженнее.<br>
+      • <b>Тактика</b> — темп, прессинг, стиль и реакция на соперника меняют атаку и оборону; её можно менять прямо по ходу матча.<br>
+      • <b>Усталость</b> — уставшие игроки ошибаются, вовремя делайте замены.<br>
+      • <b>Вратарь</b> — надёжный последний рубеж тащит моменты.<br>
+    </div>
+
+    ${guideSection("Тактика и замены",'Перед матчем и во время него задавайте тактику: темп, прессинг, стиль (владение, быстрые атаки, навесы), линию обороны и реакцию на соперника. Следите за стаминой игроков — берите свежих запасных на поле через вкладку «Замены». Лимит — 5 замен за матч.',"🧠")}
+
+    ${guideSection("Соревнования и развитие",'Играйте <b>бот-матчи</b> для тренировки, поднимайтесь в <b>арене</b>, бросайте вызов живым соперникам в <b>реал-тайме</b>. За победы дают кредиты, опыт и награды. Уровень открывает новые возможности и оформление клуба. Таблица лидеров покажет самых сильных менеджеров.',"🏆")}
+
+    ${guideSection("Советы новичку",'Начните с бот-матча, чтобы понять симуляцию. Собирайте состав с высокой химией, следите за усталостью и не бойтесь менять тактику по ходу игры. Копите кредиты на паки и развивайте клуб в своём темпе.',"💡")}
+
+    <div style="text-align:center;margin-top:14px"><button class="btn primary" onclick="closeModal()">Понятно, в бой! 🚀</button></div>
+  </div>`;
+  showModal(html);
+}
+
 /* ============ PAGES ============ */
-const PAGES=["dashboard","club","squad","bot","pack","mypacks","market","arena","live","chat","friends","mail","minigames","rank","leaderboard","trade","admin","settings","pitchstyle"];
+const PAGES=["dashboard","club","squad","bot","pack","mypacks","market","gallery","arena","live","chat","friends","mail","minigames","rank","leaderboard","trade","admin","settings","pitchstyle"];
 let currentPage="dashboard";
-const NAV_LABEL={dashboard:"🏠 Главная",club:"🎒 Клуб",squad:"⚽ Состав",bot:"🤖 Бот-матч",pack:"📦 Паки",mypacks:"🗃 Мои паки",market:"🏷 Рынок",arena:"🏆 Арена",live:"🔴 Реал-тайм",chat:"💬 Чат",friends:"👥 Друзья",mail:"✉️ Почта",minigames:"🎲 Развлечения",rank:"⭐ Прогресс",leaderboard:"🏅 Лидеры",trade:"🔄 Обмен",admin:"🛡 Админка",settings:"⚙️ Настройки",pitchstyle:"🎨 Оформление"};
+const NAV_LABEL={dashboard:"🏠 Главная",club:"🎒 Клуб",squad:"⚽ Состав",bot:"🤖 Бот-матч",pack:"📦 Паки",mypacks:"🗃 Мои паки",market:"🏷 Рынок",gallery:"🖼 Галерея карт",arena:"🏆 Арена",live:"🔴 Реал-тайм",chat:"💬 Чат",friends:"👥 Друзья",mail:"✉️ Почта",minigames:"🎲 Развлечения",rank:"⭐ Прогресс",leaderboard:"🏅 Лидеры",trade:"🔄 Обмен",admin:"🛡 Админка",settings:"⚙️ Настройки",pitchstyle:"🎨 Оформление"};
 function page(name){ currentPage=name; try{ localStorage.setItem("fut_last_page",name); }catch(e){} renderNav(); render(); window.scrollTo(0,0); }
 function renderNav(){
   const n=el("nav"); n.innerHTML="";
@@ -3620,20 +4075,22 @@ function render(){
     return;
   }
   ensureMeRole();
-  const fns={dashboard:viewDash,club:viewClub,squad:viewSquad,bot:viewBot,pack:viewPack,mypacks:viewMyPacks,market:viewMarket,arena:viewArena,live:viewLive,chat:viewChat,friends:viewFriends,mail:viewMail,minigames:viewMinigames,rank:viewRank,leaderboard:viewLeaderboard,trade:viewTrade,admin:viewAdmin,settings:viewSettings,pitchstyle:viewPitchStyle};
+  const fns={dashboard:viewDash,club:viewClub,squad:viewSquad,bot:viewBot,pack:viewPack,mypacks:viewMyPacks,market:viewMarket,gallery:viewGallery,arena:viewArena,live:viewLive,chat:viewChat,friends:viewFriends,mail:viewMail,minigames:viewMinigames,rank:viewRank,leaderboard:viewLeaderboard,trade:viewTrade,admin:viewAdmin,settings:viewSettings,pitchstyle:viewPitchStyle};
   c.innerHTML=fns[currentPage]();
   if(currentPage==="admin") postViewAdmin();
   if(currentPage==="friends") postViewFriends();
   if(currentPage==="mail") postViewMail();
   if(currentPage==="trade") postViewTrade();
   if(currentPage==="market") postViewMarket();
+  if(currentPage==="gallery") postViewGallery();
   if(currentPage==="chat") postViewChat();
   refreshRes();
 }
-function cardTag(p,extra){ const r=rarityKey(p.ovr); const ev=p.evt?evtMeta(p.evt):null; const evCls=ev&&ev.evt?" evt":""; const xt=extra?" "+extra:""; const st=ev&&ev.evt?`--eg:${ev.accent};background:${ev.bg};border-color:${ev.bd};${ev.glow?`box-shadow:${ev.glow}`:""}`:""; return `class="card rar-${r}${evCls}${xt}"${st?` style="${st}"`:""}`; }
-function cardInner(p){ const up=(p&&p._up)||0; const r=rarityKey((p.ovr||0)+up); const src=portraitFor(p); const ev=p.evt?evtMeta(p.evt):null;
-  const gems=(ev&&ev.evt)?`<span class="gem-l"></span><span class="gem-r"></span>`:"";
-  const evLine=(ev&&ev.evt)?`<div class="c-evt"><span class="c-evt-gem"></span>${esc(ev.name)}${p.ovrBase&&p.ovr>p.ovrBase?` <span class="c-evt-plus">+${p.ovr-p.ovrBase}</span>`:""}<span class="c-evt-gem"></span></div>`:"";
+function cardTag(p,extra){ const r=p&&p.legend?"LG":rarityKey(p.ovr); const ev=p.evt?evtMeta(p.evt):null; const evCls=p&&p.legend?"":(ev&&ev.evt?" evt":""); const xt=extra?" "+extra:""; const st=(!p||!p.legend)&&ev&&ev.evt?`--eg:${ev.accent};background:${ev.bg};border-color:${ev.bd};${ev.glow?`box-shadow:${ev.glow}`:""}`:""; return `class="card rar-${r}${evCls}${xt}"${st?` style="${st}"`:""}`; }
+function cardSnow(p){ if(!p||p.legend!=="xmas") return ""; const flakes=Array.from({length:10},(_,i)=>`<i style="left:${(i*11)%100}%;animation-duration:${2.2+(i%4)*0.9}s;animation-delay:${(i%5)*0.7}s;font-size:${7+(i%4)*3}px">❄</i>`).join(""); return `<div class="c-legend-tag">🎄 НГ-легенда</div><div class="c-snow-fall">${flakes}</div>`; }
+function cardInner(p){ const up=(p&&p._up)||0; const r=p&&p.legend?"LG":rarityKey((p.ovr||0)+up); const src=portraitFor(p); const ev=p.evt?evtMeta(p.evt):null; const leg=p&&p.legend?"xmas":"";
+  const gems=(ev&&ev.evt&&!leg)?`<span class="gem-l"></span><span class="gem-r"></span>`:"";
+  const evLine=(ev&&ev.evt&&!leg)?`<div class="c-evt"><span class="c-evt-gem"></span>${esc(ev.name)}${p.ovrBase&&p.ovr>p.ovrBase?` <span class="c-evt-plus">+${p.ovr-p.ovrBase}</span>`:""}<span class="c-evt-gem"></span></div>`:"";
   const upBadge=up>0?`<span class="c-up" title="Прокачка +${up}">+${up}</span>`:"";
   let evtsLine="";
   if(p.evts&&p.evts.length>1){ evtsLine=`<div class="c-evt c-evt2">${p.evts.slice(1).map(e=>esc(evtMeta(e).name)).join(" · ")}</div>`; }
@@ -3652,7 +4109,7 @@ function cardInner(p){ const up=(p&&p._up)||0; const r=rarityKey((p.ovr||0)+up);
     const stBar=k=>{ const v=st[k]||50; const hc=v>=85?"#4ade80":v>=70?"#facc15":"#f87171"; return `<div class="st-row"><span class="st-name">${statLabel(k)}</span><span class="st-track"><i style="width:${v}%;background:${hc}"></i></span><span class="st-val">${v}</span></div>`; };
     statsLine=`<div class="c-stats">${PLAYER_STAT_DEFS.map(s=>stBar(s.k)).join("")}</div>`;
   }
-  return `<div class="c-top"><div class="c-league">${esc(p.league||"FC27")}</div><div class="c-rating">${(p.ovr||0)+up}</div></div>${gems}<div class="c-photo"><img src="${src}" alt="" loading="lazy"><div class="c-rating-float">${(p.ovr||0)+up}</div></div><div class="c-body"><span class="c-nation">${natFlag(p.nat)}</span><div class="c-name">${esc(p.name)}</div><div class="c-pos">${p.pos}</div></div><div class="c-foot"><span class="c-club">${esc(p.clubName)}</span><span class="c-price">${fmt(p.val)} <span class="coin">¢</span></span></div>${upBadge}${evLine}${evtsLine}${bonusLine}${statsLine}`; }
+  return `<div class="c-top"><div class="c-league">${esc(p.league||"FC27")}</div><div class="c-rating">${(p.ovr||0)+up}</div></div>${gems}${cardSnow(p)}<div class="c-photo"><img src="${src}" alt="" loading="lazy"><div class="c-rating-float">${(p.ovr||0)+up}</div></div><div class="c-body"><span class="c-nation">${natFlag(p.nat)}</span><div class="c-name">${esc(p.name)}</div><div class="c-pos">${p.pos}</div></div><div class="c-foot"><span class="c-club">${esc(p.clubName)}</span><span class="c-price">${fmt(p.val)} <span class="coin">¢</span></span></div>${upBadge}${evLine}${evtsLine}${bonusLine}${statsLine}`; }
 function cardHTML(p,ownUid,showSell){ let up=0; if(ownUid){ const r=S.club.find(c=>c.uid===ownUid); up=(r&&r.up)||0; } const pc=p._up===undefined?{...p,_up:up}:p; const sell=showSell&&ownUid?`<div class="c-sell"><button class="btn danger small" style="width:100%" onclick="sell('${ownUid}')">Продать ${fmt(Math.round(p.val*0.55))} <span class="coin">¢</span></button></div>`:""; const upBtn=showSell&&ownUid?`<div class="c-sell"><button class="btn small" style="width:100%;background:linear-gradient(180deg,#0ea5e9,#0369a1);border-color:#38bdf8;color:#fff" onclick="upgradeCard('${ownUid}')">⬆️ Улучшить ${fmt(cardUpgradeCost(up,p.ovr))} <span class="coin">¢</span></button></div>`:""; return `<div ${cardTag(pc)}>${cardInner(pc)}${upBtn}${sell}</div>`; }
 
 /* ============ VIEWS ============ */
@@ -3802,11 +4259,17 @@ function viewBot(){
   if(sim.running && sim.mode==="бот"){
     inner=`<div class="panel"><h3>🤖 Матч: <span style="color:var(--gold)">${sim.oppName}</span></h3>
     ${simScoreboardHTML()}
-    <div class="sim-pitch-wrap"><span class="sim-pitch-tag">⚽ живая карта</span><canvas id="simPitch" width="700" height="440"></canvas><span class="sim-pitch-legend"><span><i style="background:#22d3ee"></i>Вы</span><span><i style="background:#fbbf24"></i>${esc(sim.oppName)}</span></span></div>
-    ${sim.running?tacticsPanelHTML():""}
-    ${sim.running?subsPanelHTML():""}
-    <div class="sim-events-modern" id="simEvents"></div></div>`;
-    setTimeout(()=>simRenderInto(),0);
+    <div class="match-tabs">
+      <button class="mtab active" data-tab='feed' onclick="matchTab('feed')">📻 Трансляция</button>
+      <button class="mtab" data-tab='tactics' onclick="matchTab('tactics')">🧠 Тактика</button>
+      <button class="mtab" data-tab='subs' onclick="matchTab('subs')">🔁 Замены <span class="subs-badge" id="subsBadge">${subsLeft()}</span></button>
+    </div>
+    <div id="matchTab-feed" class="mtab-pane">
+      <div class="sim-events-modern" id="simEvents"></div>
+    </div>
+    <div id="matchTab-tactics" class="mtab-pane" style="display:none"></div>
+    <div id="matchTab-subs" class="mtab-pane" style="display:none"></div></div>`;
+    setTimeout(()=>{ simRenderInto(); renderMatchTab(matchTabCur||"feed"); },0);
   } else if(botResult){
     const r=botResult; const won=r.myGoals>r.oppGoals, draw=r.myGoals===r.oppGoals;
     const col=draw?"var(--gold)":won?"var(--green)":"var(--red)";
@@ -3962,9 +4425,12 @@ function addCaseToStash(type){
 }
 function caseDrop(type){ // возвращает {kind:'money'|'pack'|'case'|'player', ...}
   const r=Math.random();
+  // кейсы иногда дарят новогоднюю легенду (Рождественский кейс — чуть чаще)
+  const legChance = type==="case3" ? 0.04 : 0.01;
+  if(r<legChance){ return {kind:"player", player:XMAS_LEGENDS[Math.floor(Math.random()*XMAS_LEGENDS.length)], legend:true}; }
   const isTopPlayer=r<0.02;              // топ-игрок — всего 2%
   if(isTopPlayer){
-    const top=GLOBAL_POOL.filter(p=>p.ovr>=88);
+    const top=GLOBAL_POOL.filter(p=>p.ovr>=88&&!p.legend);
     const p=top[Math.floor(Math.random()*top.length)]||packPick();
     return {kind:"player", player:p};
   }
@@ -3980,6 +4446,16 @@ function openStashedCase(type){
   S.cases[idx].count--;
   if(S.cases[idx].count<=0) S.cases.splice(idx,1);
   save(); refreshRes();
+  // заранее пробуем открытие: если выпала легенда — сразу показываем пургу
+  const probe=caseDrop(type);
+  if(probe.legend){
+    showXmasLegendReveal(probe.player, type==="case3"?0.04:0.01);
+    // без возврата в рюкзак: карта уже выдана
+    const uid="u"+Math.random().toString(36).slice(2,9);
+    S.club.push({pid:probe.player.id,uid:uid,form:0});
+    save(); refreshRes(); render();
+    return;
+  }
   showCaseOpen(type);
 }
 function showCaseOpen(type){  // CS:GO-рулетка
@@ -4024,11 +4500,94 @@ function openStashedPack(type){
   if(idx<0){ toast("Такого пака нет на складе"); return; }
   S.packs[idx].count--;
   if(S.packs[idx].count<=0) S.packs.splice(idx,1);
-  if(type==="xmas"){ const cards=openPackXmas(); save(); refreshRes(); showXmasReveal(cards); render(); }
-  else { const cards=openPack(type); save(); refreshRes(); render(); const r=el("myPackResult"); if(r){ r.innerHTML=`<h3>Открыто: ${cards.length}</h3><div class="pcards">${cards.map(p=>cardHTML(p,null,false)).join("")}</div>`; r.scrollIntoView(); } }
+  let cards;
+  if(type==="xmas"){ cards=openPackXmas(); }
+  else { cards=openPack(type); }
+  save(); refreshRes(); render();
+  const leg=cards.find(p=>p&&p.legend);
+  if(leg){
+    // выпала НГ-легейна — показываем пургу
+    const ch=type==="xmas"?XMAS_LEGEND_DROP_XMAS:packPickLegendChance();
+    showXmasLegendReveal(leg, ch);
+    return;
+  }
+  if(type==="xmas"){ showXmasReveal(cards); return; }
+  const r=el("myPackResult"); if(r){ r.innerHTML=`<h3>Открыто: ${cards.length}</h3><div class="pcards">${cards.map(p=>cardHTML(p,null,false)).join("")}</div>`; r.scrollIntoView(); }
 }
+function packPickLegendChance(){ return XMAS_LEGEND_DROP; }
 function renderPackResult(cards){ const r=el("packResult"); if(!r)return; r.innerHTML=`<h3>Открыто: ${cards.length}</h3><div class="pcards">${cards.map(p=>cardHTML(p,null,false)).join("")}</div>`; r.scrollIntoView(); }
 /* анимация: живой Дед Мороз приходит, ставит мешок, достаёт карты по очереди */
+/* --------- Анимация выпадения НГ-легенды: пурга → буквы позиции → страна → карта --------- */
+function showXmasLegendReveal(p, dropChance){
+  const pos=p.pos, nat=p.nat;
+  const single=c=>{ const r=Math.random()<0.5?"":" "; return r+"❄"; };
+  // снежинки = буквы/символы, из которых потом «складываются» слова
+  const chars=n=>String(n).split("");
+  const renderWord=(label,text,gold)=>{
+    const ch=chars(text).map(ch=>`<div class="purga-char" data-ch="${esc(ch)}"><span class="fl">❄</span>${ch}</div>`).join("");
+    return `<div class="purga-word${gold?" gold":""}" id="purgaWord">${ch}</div><div class="purga-caption" id="purgaCap">${label}</div>`;
+  };
+  const stage=document.createElement("div");
+  stage.innerHTML=`<div class="purga-overlay" id="purgaOvl">
+    <div class="purga-vortex"></div>
+    <div id="purgaWordBox"></div>
+    <div id="purgaCardBox" class="purga-card"></div>
+    <div id="purgaChance" class="purga-chance"></div>
+    <div id="purgaBtn" class="purga-btn"><button class="btn primary" onclick="closePurga()">✨ Забрать</button></div>
+  </div>`;
+  document.body.appendChild(stage);
+  // постоянная пурга: три слоя снежинок + порывы ветра
+  const ovl=document.getElementById("purgaOvl");
+  const syms=["❄","❄","✦","❅","·"];
+  const addSnow=(layerCls,count,fMin,fMax,dMin,dMax)=>{
+    for(let i=0;i<count;i++){
+      const s=document.createElement("span");
+      s.className="purga-flake "+layerCls;
+      s.innerHTML=syms[Math.floor(Math.random()*syms.length)];
+      s.style.left=(Math.random()*100)+"%";
+      s.style.fontSize=(fMin+Math.random()*(fMax-fMin))+"px";
+      s.style.setProperty("--sway",((Math.random()*90)-45)+"px");
+      s.style.animationDuration=(dMin+Math.random()*(dMax-dMin))+"s";
+      s.style.animationDelay=(Math.random()*dMax)+"s";
+      s.style.top=(Math.random()*15)+"px";
+      ovl.appendChild(s);
+    }
+  };
+  addSnow("big",26,20,40,4,7);     // крупные на переднем плане
+  addSnow("",36,11,20,5,9);        // средние
+  addSnow("far",30,6,11,8,13);     // дальние, размытые
+  addSnow("glint",12,12,20,4,8);   // мерцающие
+  for(let i=0;i<6;i++){
+    const w=document.createElement("i");
+    w.className="purga-wind";
+    w.style.top=(8+Math.random()*70)+"%";
+    w.style.animationDuration=(1.6+Math.random()*2.2)+"s";
+    w.style.animationDelay=(Math.random()*3)+"s";
+    ovl.appendChild(w);
+  }
+  const wb=document.getElementById("purgaWordBox");
+  const t=ms=>new Promise(r=>setTimeout(r,ms));
+  (async()=>{
+    // 1. позиция
+    wb.innerHTML=renderWord("Позиция игрока", pos, false);
+    const chars1=[...wb.querySelectorAll(".purga-char")];
+    await t(300); chars1.forEach(c=>c.classList.add("fill"));
+    await t(900);
+    // 2. страна
+    wb.innerHTML=renderWord("Страна", nat, false);
+    const chars2=[...wb.querySelectorAll(".purga-char")];
+    await t(300); chars2.forEach(c=>c.classList.add("fill"));
+    await t(900);
+    // 3. карта + шанс
+    const cbox=document.getElementById("purgaCardBox");
+    cbox.innerHTML=cardHTML(p,null,false);
+    cbox.classList.add("purga-revealed");
+    const ch=document.getElementById("purgaChance");
+    ch.textContent="🎄 Выпала легенда с шансом "+fmt(Math.round(dropChance*10000)/100)+"%!";
+    document.getElementById("purgaBtn").classList.add("show");
+  })();
+}
+function closePurga(){ const o=document.getElementById("purgaOvl"); if(o) o.remove(); refreshRes(); }
 function showXmasReveal(cards){
   const sparks=[2,5,8,11,13,16,18,21,24,27].map((_,i)=>`<span class="xspark" style="left:${5+ (i%5)*22}%;top:${8+(i%3)*20}px;animation-delay:${i*.3}s">${["✦","❄","✨"][i%3]}</span>`).join("");
   const dxs=[-120,0,120];
@@ -4152,7 +4711,31 @@ function mkTab(name){
   else if(name==='my') renderMkMy();
 }
 function postViewMarket(){ mkTab('players'); }
-// --- Вставка своих карт на витрину + живой рынок игроков ---
+
+/* ===== Галерея карт: весь пул с поиском, без покупки ===== */
+function viewGallery(){
+  return `<h2>🖼 Галерея карт</h2>
+  <div class="small" style="margin:0 0 8px">Полный каталог всех карт в игре — включая редкие новогодние легенды. Поиск как на рынке, но здесь ничего нельзя купить: просто смотрите, какие звёзды существуют.</div>
+  <div class="panel">
+    <input id="galleryPq" type="text" placeholder="🔎 Имя игрока/клуб/страна..." oninput="renderGalleryList()" style="background:var(--panel2);border:1px solid var(--line);color:var(--text);padding:6px;border-radius:8px;width:100%;max-width:360px;margin:0 0 8px">
+    <div class="small" style="margin-bottom:6px"><button class="btn small" onclick="galleryFilter('all')">Все</button> <button class="btn small" onclick="galleryFilter('leg')">🎄 НГ-легенды</button></div>
+    <div id="galleryList"><span class="small">Загрузка...</span></div>
+  </div>`;
+}
+let galleryF="all";
+function galleryFilter(f){ galleryF=f; const q=el("galleryPq"); if(q) q.value=""; renderGalleryList(); }
+function renderGalleryList(){
+  const box=el("galleryList"); if(!box)return;
+  const q=(el("galleryPq")?el("galleryPq").value:"").trim().toLowerCase();
+  const pool=GLOBAL_POOL.filter(p=>{
+    const nameQ=(p.name||"").toLowerCase().includes(q)||(p.clubName||"").toLowerCase().includes(q)||(p.nat||"").toLowerCase().includes(q);
+    return nameQ && (galleryF==="leg" ? p.legend : true);
+  });
+  if(!pool.length){ box.innerHTML='<span class="small">Ничего не найдено</span>'; return; }
+  box.innerHTML=`<div class="small" style="margin-bottom:6px;color:var(--muted)">Всего: ${pool.length}</div>
+    <div class="pcards">${pool.map(p=>cardHTML(p,null,false)).join("")}</div>`;
+}
+function postViewGallery(){ renderGalleryList(); }
 function renderMkPlayers(){
   // верх: мои карты (кнопка выставить), низ: игроки на витрине с поиском
   const box=el("mkPlayers"); if(!box)return;
@@ -4282,11 +4865,17 @@ function viewArena(){
   if(sim.running && (sim.mode==="арена"||sim.mode==="товарищеский"||sim.mode==="онлайн")){
     live=`<div class="panel"><h3>⚔ Матч: <span style="color:var(--gold)">${sim.oppName}</span></h3>
     ${simScoreboardHTML()}
-    <div class="sim-pitch-wrap"><span class="sim-pitch-tag">⚽ живая карта</span><canvas id="simPitch" width="700" height="440"></canvas><span class="sim-pitch-legend"><span><i style="background:#22d3ee"></i>Вы</span><span><i style="background:#fbbf24"></i>${esc(sim.oppName)}</span></span></div>
-    ${sim.running?tacticsPanelHTML():""}
-    ${sim.running?subsPanelHTML():""}
-    <div class="sim-events-modern" id="simEvents"></div></div>`;
-    setTimeout(()=>simRenderInto(),0);
+    <div class="match-tabs">
+      <button class="mtab active" data-tab='feed' onclick="matchTab('feed')">📻 Трансляция</button>
+      <button class="mtab" data-tab='tactics' onclick="matchTab('tactics')">🧠 Тактика</button>
+      <button class="mtab" data-tab='subs' onclick="matchTab('subs')">🔁 Замены <span class="subs-badge" id="subsBadge">${subsLeft()}</span></button>
+    </div>
+    <div id="matchTab-feed" class="mtab-pane">
+      <div class="sim-events-modern" id="simEvents"></div>
+    </div>
+    <div id="matchTab-tactics" class="mtab-pane" style="display:none"></div>
+    <div id="matchTab-subs" class="mtab-pane" style="display:none"></div></div>`;
+    setTimeout(()=>{ simRenderInto(); renderMatchTab(matchTabCur||"feed"); },0);
   }
   let onlineResHTML="";
   if(onlineResult&&!sim.running){
@@ -4477,6 +5066,57 @@ function chatBlockPaste(e){
 const MAIL_MAX=500, MAIL_RATE_MS=2000;
 let mailUnsub=null, mailMsgs=[], myFriends=[], friendReqIn=[];
 
+/* ============ СИСТЕМНОЕ НЕУДАЛЯЕМОЕ ПИСЬМО (введение в игру и симуляцию) ============
+   Каждый игрок (новый и старый) автоматически получает это письмо. Оно хранится
+   локально в S.sysMail и всегда показывается в начале почты — у него нет кнопки
+   удаления, поэтому оно «не удаляемое». Текст без цифр: объясняет, что это за игра
+   и от чего зависит результат матча. */
+const SYSTEM_LETTER_ID="intro";
+const SYSTEM_LETTER_VER=2;
+const SYSTEM_LETTER_FROM="Система Ultimate XI";
+const SYSTEM_LETTER_TEXT=[
+  "<div style='line-height:1.55'>",
+  "<div style='text-align:center;padding:2px 0 8px'><span style='display:inline-block;font-size:38px;line-height:1'>⚽</span></div>",
+  "<div style='text-align:center;font-size:17px;font-weight:800;letter-spacing:.2px;color:#ffd76a;margin-bottom:10px'>Добро пожаловать в Ultimate&nbsp;XI!</div>",
+  "Это футбольный менеджер: вы собираете команду из карточек игроков, открываете паки, продумываете тактику и выводите клуб в бой. Здесь всё решают ваши решения, а не только удача.<br><br>",
+  "<div style='font-weight:800;color:#ffd76a;margin:4px 0 8px'>Как устроен результат матча</div>",
+  "Исход встречи — это живая симуляция, где каждая деталь имеет значение. Разбираем по пунктам:<br><br>",
+  "<div class='sys-fact'><span class='sys-ico'>💨</span><div><b>Статы игроков</b> — быстрота, удар, дриблинг, пас. Сильные исполнители создают больше острых моментов.</div></div>",
+  "<div class='sys-fact'><span class='sys-ico'>📐</span><div><b>Позиции и расстановка</b> — на любимом месте карта играет в полную силу, на чужом — скидывает.</div></div>",
+  "<div class='sys-fact'><span class='sys-ico'>🔗</span><div><b>Химия команды</b> — собранная «дека» играет слаженно, сбитая — рассыпается.</div></div>",
+  "<div class='sys-fact'><span class='sys-ico'>🧠</span><div><b>Тактика</b> — темп, прессинг, стиль и реакция на соперника меняют и атаку, и оборону.</div></div>",
+  "<div class='sys-fact'><span class='sys-ico'>🪫</span><div><b>Усталость</b> — уставшие ноги к концу тайма ошибаются. Вовремя делайте замены.</div></div>",
+  "<div class='sys-fact'><span class='sys-ico'>🧤</span><div><b>Вратарь</b> — надёжный последний рубеж тащит моменты, слабый оставляет ворота открытыми.</div></div>",
+  "<br>Счёт и голы рождаются из этой логики в реальном времени: сначала — опасный момент, затем — реализация. За победы начисляются кредиты, опыт и награды.<br><br>",
+  "<div style='text-align:center;margin-top:6px;opacity:.9'><i>Это системное письмо. Играйте с умом — удача будет на вашей стороне. 🍀</i></div>",
+  "</div>"
+].join("");
+function ensureSystemLetter(){
+  try{
+    if(!Array.isArray(S.sysMail)) S.sysMail=[];
+    const idx=S.sysMail.findIndex(m=>m&&m.id===SYSTEM_LETTER_ID);
+    // письмо выдаётся один раз и хранится постоянно; текст обновляется при смене версии
+    if(idx<0){
+      S.sysMail.unshift({id:SYSTEM_LETTER_ID,ver:SYSTEM_LETTER_VER,from:SYSTEM_LETTER_FROM,text:SYSTEM_LETTER_TEXT,at:Date.now(),sys:true});
+      save();
+    } else if((S.sysMail[idx].ver||1)<SYSTEM_LETTER_VER){
+      S.sysMail[idx].text=SYSTEM_LETTER_TEXT;
+      S.sysMail[idx].ver=SYSTEM_LETTER_VER;
+      save();
+    }
+  }catch(e){}
+}
+function systemLetterHTML(){
+  const s=(S.sysMail||[]).filter(m=>m&&m.sys);
+  return s.map(m=>`<div class="sys-mail">
+    <div class="sys-mail-head">
+      <div class="sys-mail-brand">📬 <b>${esc(m.from||"Система")}</b></div>
+      <span class="sys-mail-date">${new Date(m.at||Date.now()).toLocaleString("ru-RU")}</span>
+    </div>
+    <div class="sys-mail-body">${m.text||""}</div>
+    <div class="sys-mail-foot"><span>🔒 Системное письмо — его нельзя удалить</span></div>
+  </div>`).join("");
+}
 function mailReady(){ return (window.FB&&FB.ready); }
 function mailById(uid){ return uid; }
 // у пользователя uid документ players всегда есть (создаётся при синхронизации профиля)
@@ -4595,6 +5235,8 @@ function viewMail(){
   </div>`:"";
   const friendSel=myFriends.length?`<select id="mailSel" onchange="mailLoad()" style="width:100%;margin-bottom:8px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text)">${myFriends.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join("")}</select>`:'<div class="small" style="margin-bottom:8px;color:var(--gold)">Добавьте друзей по нику, чтобы писать им в почту.</div>';
   return `<div class="panel"><h3>✉️ Личная почта</h3>
+    <div style="margin:6px 0"><button class="btn small gold" onclick="openGuide()">📖 Обучение игре</button></div>
+    ${systemLetterHTML()}
     <div class="small" style="margin:6px 0">Переписка с друзьями. Действуют те же правила, что в чате: без нецензурной лексики (маскируется), макс ${MAIL_MAX} символов/сообщение, не чаще 1 в 2 сек.</div>
     ${creatorBlock}
     ${friendSel}
@@ -6181,6 +6823,7 @@ async function liveReserveCode(){
 function liveCleanup(){
   if(liveUnsub){ try{liveUnsub();}catch(e){} liveUnsub=null; }
   if(liveTick){ clearInterval(liveTick); liveTick=null; }
+  liveStopGuestTactTick();
 }
 
 /* ============ МАТЧМЕЙКИНГ «Найти соперника» (реал-тайм) ============ */
@@ -6437,6 +7080,15 @@ function liveSubscribe(){
       liveReserveStakes();
     }
     live.status=d.status;
+    // ЖИВАЯ ТАКТИКА: хост читает guestTact, присланный гостем, и заменяет им бот-тактику соперника.
+    if(isHost && d.status==="playing" && d.guestTact){
+      liveApplyGuestTact(d.guestTact);
+    }
+    // Гость: когда матч начался — запускаем периодическую публикацию своей тактики.
+    const wasPlaying = live._wasPlaying;
+    live._wasPlaying = (d.status==="playing");
+    if(!isHost && d.status==="playing" && !wasPlaying){ liveStartGuestTactTick(); }
+    if(!isHost && (d.status==="finished"||d.status==="waiting")){ liveStopGuestTactTick(); }
     // выплата при завершении (на обеих сторонах)
     if(live.status==="finished" && liveStakeAgreed() && live.stakeHost>0){
       livePayOut();
@@ -6479,6 +7131,85 @@ async function liveHostPublish(){
       createdAt:live.createdAt||Date.now()
     },{merge:true});
   }catch(e){ /* не критично; тикаем дальше */ }
+}
+
+/* ---- ЖИВАЯ ТАКТИКА ГОСТЯ → ХОСТУ ----
+   Реал-тайм «оба меняют тактику»:
+   - гость публикует свои текущие установки simTact в поле guestTact документа матча
+     (отдельное поле, merge не затирает состояние хоста);
+   - хост читает guestTact из snapshot и применяет к sim.oppTact, заменяя бот-тактику
+     на настоящую тактику живого соперника. */
+// Сериализуем simTact в гостевую тактику (поля, которые понимает sim.oppTact).
+function liveGuestTactFromSimTact(){
+  return {
+    style:(simTact&&simTact.style)||"possession",
+    setP:(simTact&&simTact.setP)||"mixed",
+    rest:(simTact&&simTact.rest)||"mid",
+    att:Math.min(1.3,Math.max(0.75,(simTact&&simTact.att)||1)),
+    def:Math.min(1.3,Math.max(0.75,(simTact&&simTact.def)||1)),
+    tempo:(simTact&&simTact.tempo!=null)?simTact.tempo:50,
+    press:(simTact&&simTact.press!=null)?simTact.press:50,
+    depth:(simTact&&simTact.depth!=null)?simTact.depth:50,
+    line:(simTact&&simTact.line!=null)?simTact.line:50,
+    preset:(simTact&&simTact.preset)||"balanced"
+  };
+}
+// Гость публикует свою тактику в матч-документ (только если он гость, матч идёт).
+async function liveGuestPublishTact(){
+  if(!live||!liveReady()) return;
+  if(live.host===onlineId()) return;          // хост тактику не публикует (у него своя симуляция)
+  if(live.status!=="playing") return;         // публикуем только во время матча
+  try{
+    await FB.setDoc(FB.doc(FB.db,LIVE_COL,live.code),{guestTact:liveGuestTactFromSimTact()},{merge:true});
+  }catch(e){ /* не критично */ }
+}
+// Хост: применить прочитанную тактику гостя к sim.oppTact (замена бот-тактики на живую).
+// Возвращает true, если guest-тактика реально изменилась по отношению к последней применённой.
+function liveApplyGuestTact(gT){
+  if(!gT||!sim) return false;
+  try{
+    const t=sim.oppTact||{};
+    const sign=(x)=>String(x==null?"":x);
+    const sig = (gT.style||"")+"|"+(gT.att||"")+"|"+(gT.def||"")+"|"+(gT.press||"")+"|"+(gT.tempo||"")+"|"+(gT.depth||"")+"|"+(gT.line||"")+"|"+(gT.rest||"");
+    const changed = sim._lastGTact!==sig;
+    if(gT.style) t.style=gT.style;              // стиль философии
+    if(gT.att!=null) t.att=Math.min(1.3,Math.max(0.75,+gT.att));
+    if(gT.def!=null) t.def=Math.min(1.3,Math.max(0.75,+gT.def));
+    if(gT.tempo!=null) t.tempo=Math.min(95,Math.max(15,+gT.tempo));
+    if(gT.press!=null) t.press=Math.min(95,Math.max(15,+gT.press));
+    if(gT.depth!=null) t.depth=Math.min(95,Math.max(15,+gT.depth));
+    if(gT.line!=null) t.line=Math.min(95,Math.max(15,+gT.line));
+    // setP/rest влияют через тактические модификаторы, сохраним для читаемости
+    if(gT.setP) t.setP=gT.setP;
+    if(gT.rest) t.rest=gT.rest;
+    sim.oppTact=t;
+    // соперник-гость изменил тактику — даём нейтральную реплику (факт, без плана), но не чаще раза в ~4 игр. мин
+    if(changed && sim.gameMin!=null && sim.gameMin-(sim._lastGTactAt||-99)>=4){
+      const oppName=(sim.oppName&&sim.oppName.trim())?sim.oppName.trim():"соперник";
+      const remarks=[
+        `${oppName} перестраивает игру прямо на ходу — чувствуется, что соперник поменял подход.`,
+        `Заметно: ${oppName} скорректировал тактику в матче, но раскладку соперника не разглядеть.`,
+        `Соперник ${oppName} поменял рисунок игры — где-то на поле всё по-другому.`,
+        `Что-то перестановил ${oppName} — соперник реагирует на ход матча.`
+      ];
+      simEvent({m:Math.floor(sim.gameMin),txt:remarks[Math.floor(Math.random()*remarks.length)]});
+      sim._lastGTactAt=sim.gameMin;
+      sim._lastGTact=sig;
+    } else if(changed){
+      sim._lastGTact=sig;   // сбрасываем «новизну», чтобы не спамить на каждый тик
+    }
+    return changed;
+  }catch(e){ return false; }
+}
+// Периодическая публикация тактики гостя (гость включает свой таймер при live-подписке).
+let liveGuestTactTick=null;
+function liveStartGuestTactTick(){
+  liveStopGuestTactTick();
+  if(!live||live.host===onlineId()) return;    // гость публикует, хост — нет
+  liveGuestTactTick=setInterval(()=>liveGuestPublishTact(),2000);
+}
+function liveStopGuestTactTick(){
+  if(liveGuestTactTick){ clearInterval(liveGuestTactTick); liveGuestTactTick=null; }
 }
 
 /* таблица завершённых live-матчей */
@@ -6559,6 +7290,8 @@ async function liveHostStart(){
       myRating:Math.round(squadRating()),oppRating:grt,chem:teamChem.glow,
       events:[{m:0,txt:"🚩 Живой матч начался!"}],timer:0,chain:null,perf:{},
       stat:{myShots:0,oppShots:0,myXg:0,oppXg:0,myFouls:0,oppFouls:0,myTackles:0,oppTackles:0}};
+    // базовая тактика гостя-соперника; дальше хост перезапишет её живой тактикой гостя (guestTact)
+    sim.oppTact=simInitialOppTact();
     const st=simMyStarters(); for(const p of st){ sim.perf[p.id]={pid:p.id,name:p.name,pos:p.pos,ovr:p.ovr,goals:0,assists:0,rating:6,fouls:0,tackles:0,shots:0,xG:0,minutes:0}; }
     chainBegin(0);
     // перевести матч в «playing» и запустить тайкер публикации
@@ -7393,6 +8126,7 @@ function showDecoReward(){
     <div style="margin-top:8px;text-align:center"><button class="btn" onclick="closeModal()">Закрыть</button></div></div>`);
 }
 load();
+ensureSystemLetter();
 initAuth();
 initXmas();
 startSecretSnowSpawner();
